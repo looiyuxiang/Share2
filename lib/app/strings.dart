@@ -66,8 +66,6 @@ abstract final class S {
       '$n payment${n == 1 ? '' : 's'} to check';
   static const paymentsToCheckHint =
       'Business or personal? Checking them keeps untung right.';
-  static const paymentsCheckSoon =
-      'Checking QR payments comes with TNG screenshots, in a later update.';
   static const clearSample = 'Clear the sample stall';
   static const sampleCleared = 'Sample stall cleared';
   static const sampleLoaded = 'Sample stall added. Clear it any time.';
@@ -117,6 +115,28 @@ abstract final class S {
   static const splitBySold = 'QR money and shared costs split by number sold';
   static const splitByCash = 'QR money and shared costs split by cash sales';
   static const qrPayments = 'QR payments';
+  static const qrToCheck = 'To check';
+  static const qrChecked = 'Checked';
+  static const qrHow =
+      'Business payments count in that night\'s untung. Personal ones stay '
+      'out of the stall and show in Money.';
+  static const noQr =
+      'No QR payments yet. They come from e-wallet or bank statements you '
+      'upload in Money, or add one here.';
+  static const allChecked = 'All checked.';
+  static const addQr = 'Add a QR payment';
+  static const customerPaid = 'Customer paid me';
+  static const iPaid = 'I paid';
+  static const whatForOptional = 'What for? (optional)';
+  static const time = 'Time';
+  static const markBusiness = 'Business';
+  static const markPersonal = 'Personal';
+  static const guessedBusiness = 'Counted as business (guessed)';
+  static const deleteQr = 'Delete this payment';
+  static const fromStatement = 'from a statement';
+  static String maybeSame(String what) =>
+      'Looks like a payment you already have: $what. Add it anyway?';
+  static const addAnyway = 'Add anyway';
   static const business = 'Business';
   static const personal = 'Personal';
   static const nothingThisNight = 'Nothing saved for this night.';
@@ -170,7 +190,8 @@ abstract final class S {
   static const moneyOut = 'Money out';
   static String netWorking(String net, String inn, String out) =>
       'Net $net = in $inn − out $out';
-  static const topUpsNote = 'Top-ups and rows you left out are not counted.';
+  static const topUpsNote =
+      'Top-ups, rows you left out and stall payments are not counted.';
   static const whereItWent = 'Where it went';
   static String percentWorking(String total) =>
       '% = category ÷ total spent $total';
@@ -232,6 +253,12 @@ abstract final class S {
   static const already = 'already added';
   static String addRows(int n) => 'Add $n transaction${n == 1 ? '' : 's'}';
   static String addedRows(int n) => 'Added $n transaction${n == 1 ? '' : 's'}';
+  static String qrFromStatement(int made, int matched) =>
+      '. Stall QR: $made new'
+      '${matched > 0 ? ', $matched already there (counted once)' : ''}.';
+  static const stallQrTag = 'stall QR';
+  static const sameQrTag = 'same as a QR payment you have';
+  static const stallLabel = 'Stall';
   static const yourStatements = 'Your statements';
   static String bankRange(int n, String from, String to) =>
       '$n transaction${n == 1 ? '' : 's'} · $from – $to';
@@ -310,7 +337,7 @@ abstract final class S {
   static const addTitle = 'What do you want to add?';
   static const addStartSelling = 'Start selling';
   static const addDoneTonight = 'Done for tonight';
-  static const addTngScreenshots = 'Add TNG screenshots';
+  static const addQrPayment = 'Add QR payment';
   static const addBoughtStock = 'Bought stock';
   static const addSpending = 'Add spending';
   static const addStatement = 'Upload statement';

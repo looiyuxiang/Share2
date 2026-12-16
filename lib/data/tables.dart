@@ -91,6 +91,13 @@ class QrPayments extends Table {
   /// The seller's own call: business, personal, or null = not decided.
   TextColumn get decision => text().nullable()();
   BoolColumn get sample => boolean().withDefault(const Constant(false))();
+
+  /// The statement row this payment also appears as, if any (v6). Business
+  /// payments are left out of Money's totals through this link.
+  IntColumn get txId => integer().nullable()();
+
+  /// False when only the date is known, as in most statements (v6).
+  BoolColumn get hasTime => boolean().withDefault(const Constant(true))();
 }
 
 @DataClassName('StockRow')

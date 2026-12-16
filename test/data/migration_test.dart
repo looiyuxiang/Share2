@@ -20,6 +20,19 @@ const _stallNightsV4 =
     '"resting" INTEGER NOT NULL DEFAULT 0 CHECK ("resting" IN (0, 1)), '
     'PRIMARY KEY ("night"))';
 
+/// qr_payments as versions 2 to 5 made it: today's table without the
+/// statement link and has-time flag.
+String _withoutV6Columns(String sql) {
+  final old = sql
+      .replaceFirst(', "tx_id" INTEGER NULL', '')
+      .replaceFirst(
+        ', "has_time" INTEGER NOT NULL DEFAULT 1 CHECK ("has_time" IN (0, 1))',
+        '',
+      );
+  expect(old.contains('tx_id') || old.contains('has_time'), isFalse);
+  return old;
+}
+
 /// SQL for [tables] as [version] made them. Tables that have not changed
 /// since are taken from the current schema.
 Future<List<String>> oldSchema(List<String> tables, {required int version}) async {
@@ -34,6 +47,9 @@ Future<List<String>> oldSchema(List<String> tables, {required int version}) asyn
         (r) => switch (r.read<String>('name')) {
           'profiles' when version < 4 => _profilesV2,
           'stall_nights' when version < 5 => _stallNightsV4,
+          'qr_payments' when version < 6 => _withoutV6Columns(
+            r.read<String>('sql'),
+          ),
           _ => r.read<String>('sql'),
         },
       )
@@ -53,6 +69,7 @@ const _v2Tables = [
 ];
 const _v3Tables = [..._v2Tables, 'bills', 'bill_people', 'bill_items'];
 const _v4Tables = [..._v3Tables, 'transactions'];
+const _v5Tables = _v4Tables;
 
 /// A phone on [version] with [tables] and the rows in [inserts].
 AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
@@ -75,7 +92,7 @@ Future<int> userVersion(AppDatabase db) async =>
     );
 
 void main() {
-  test('1 → 5: creates every table', () async {
+  test('1 → 6: creates every table', () async {
     final db = phoneAt(1, const [], const []);
     addTearDown(db.close);
     final tables = await db
@@ -83,7 +100,7 @@ void main() {
         .map((r) => r.read<String>('name'))
         .get();
     expect(tables, containsAll([..._v3Tables, 'transactions']));
-    expect(await userVersion(db), 5);
+    expect(await userVersion(db), 6);
 
     // And the new tables work.
     final id = await db
@@ -92,7 +109,7 @@ void main() {
     expect(id, 1);
   });
 
-  test('2 → 5: adds bills and money, keeps stall data', () async {
+  test('2 → 6: adds bills and money, keeps stall data', () async {
     final db = phoneAt(2, await oldSchema(_v2Tables, version: 2), const [
       "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
       "INSERT INTO profiles (id, seller_name) VALUES (1, 'Aina')",
@@ -107,10 +124,10 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     expect(await db.select(db.bills).get(), isEmpty);
     expect(await db.select(db.transactions).get(), isEmpty);
-    expect(await userVersion(db), 5);
+    expect(await userVersion(db), 6);
   });
 
-  test('3 → 5: adds transactions and limit settings, keeps bills', () async {
+  test('3 → 6: adds transactions and limit settings, keeps bills', () async {
     final db = phoneAt(3, await oldSchema(_v3Tables, version: 3), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Matcha Aina', 1)",
       'INSERT INTO bills (title, date, food_sen, service_sen, sst_sen, created_at) '
@@ -125,7 +142,7 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     final bill = await db.select(db.bills).getSingle();
     expect(bill.foodSen, 7500);
-    expect(await userVersion(db), 5);
+    expect(await userVersion(db), 6);
 
     await db
         .into(db.transactions)
@@ -143,7 +160,7 @@ void main() {
     expect(await db.select(db.transactions).get(), hasLength(1));
   });
 
-  test('4 → 5: stall nights get a sample flag, keeping your rest days', () async {
+  test('4 → 6: stall nights get a sample flag, keeping your rest days', () async {
     final db = phoneAt(4, await oldSchema(_v4Tables, version: 4), const [
       "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
       'INSERT INTO transactions (date, description, sen, money_in, category, '
@@ -159,6 +176,22 @@ void main() {
     expect(night.sample, isFalse); // yours, so clearing the sample keeps it
     expect((await db.select(db.transactions).getSingle()).sen, 990);
     expect((await db.select(db.profiles).getSingle()).ownDailyLimitSen, 4000);
-    expect(await userVersion(db), 5);
+    expect(await userVersion(db), 6);
+  });
+
+  test('5 → 6: QR payments get a statement link, keeping every payment', () async {
+    final db = phoneAt(5, await oldSchema(_v5Tables, version: 5), const [
+      'INSERT INTO qr_payments (at, night, description, sen, money_in, source, '
+          "guess, decision) VALUES (0, '2026-12-01', 'DuitNow QR', 800, 1, "
+          "'hand', 'business', 'business')",
+    ]);
+    addTearDown(db.close);
+
+    final q = await db.select(db.qrPayments).getSingle();
+    expect(q.sen, 800);
+    expect(q.decision, 'business');
+    expect(q.txId, isNull);
+    expect(q.hasTime, isTrue);
+    expect(await userVersion(db), 6);
   });
 }

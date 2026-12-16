@@ -10,6 +10,7 @@ class Tx {
     required this.dir,
     required this.category,
     this.leftOut = false,
+    this.stall = false,
   });
   final DateTime date;
   final String description;
@@ -22,8 +23,12 @@ class Tx {
   /// The seller chose to leave it out of totals.
   final bool leftOut;
 
+  /// A stall business payment (decision B): it belongs to the stall's
+  /// untung, so it is not your personal money in or out.
+  final bool stall;
+
   /// Top-ups just move your own money, so they never count.
-  bool get counts => category != Category.topUp && !leftOut;
+  bool get counts => category != Category.topUp && !leftOut && !stall;
   bool get isIn => dir == Direction.moneyIn;
 }
 

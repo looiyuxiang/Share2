@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
 import '../money/tx_widgets.dart';
+import '../stall/qr_screen.dart';
 import '../stall/stall_book.dart';
 import '../stall/stall_sheets.dart';
 import '../stall/stock_sheet.dart';
@@ -83,7 +84,12 @@ class _AddSheet extends ConsumerWidget {
                 S.addStartSelling,
                 () => setUp ? then(showStartSheet) : say(S.setUpFirst),
               ),
-            item(Icons.qr_code_2, S.addTngScreenshots, () => say(S.comingSoon)),
+            // TNG screenshots join this once they can be read on the phone.
+            item(
+              Icons.qr_code_2,
+              S.addQrPayment,
+              () => setUp ? then(showAddQrSheet) : say(S.setUpFirst),
+            ),
             item(
               Icons.inventory_2_outlined,
               S.addBoughtStock,

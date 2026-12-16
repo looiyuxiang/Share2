@@ -18,6 +18,8 @@ part 'database.g.dart';
 /// 4: transactions; profile daily limit and salary threshold (step 4)
 /// 5: stall nights get a sample flag, so clearing the sample stall can
 ///    remove its rest day
+/// 6: QR payments link to their statement row and say if the time is known
+///    (step 5)
 @DriftDatabase(
   tables: [
     Profiles,
@@ -38,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +70,11 @@ class AppDatabase extends _$AppDatabase {
       // Versions 2 to 4 made stall_nights without the sample flag.
       if (from >= 2 && from < 5) {
         await m.addColumn(stallNights, stallNights.sample);
+      }
+      // Versions 2 to 5 made qr_payments without these.
+      if (from >= 2 && from < 6) {
+        await m.addColumn(qrPayments, qrPayments.txId);
+        await m.addColumn(qrPayments, qrPayments.hasTime);
       }
     },
     beforeOpen: (details) async {

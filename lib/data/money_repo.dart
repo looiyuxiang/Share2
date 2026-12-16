@@ -6,6 +6,7 @@ import '../money/dates.dart';
 import '../money/duplicates.dart';
 import '../money/spending.dart';
 import 'database.dart';
+import 'qr_rules.dart';
 import 'stall_repo.dart';
 
 /// How a transaction came in.
@@ -24,7 +25,8 @@ class SavedTx {
   final String bank;
   final TxSource source;
 
-  factory SavedTx.fromRow(TxRow r) => SavedTx(
+  /// [stall]: a business QR payment is linked to this row (decision B).
+  factory SavedTx.fromRow(TxRow r, {bool stall = false}) => SavedTx(
     id: r.id,
     bank: r.bank,
     source: TxSource.values.asNameMap()[r.source] ?? TxSource.hand,
@@ -35,8 +37,11 @@ class SavedTx {
       dir: r.moneyIn ? Direction.moneyIn : Direction.moneyOut,
       category: Category.values.asNameMap()[r.category] ?? Category.others,
       leftOut: r.leftOut,
+      stall: stall,
     ),
   );
+
+  bool get isStall => tx.stall;
 
   String get key => statementKey(tx.date, tx.sen, tx.dir, tx.description);
 }
@@ -77,29 +82,39 @@ class MoneyRepo {
   MoneyRepo(this.db);
   final AppDatabase db;
 
-  /// Emits now, then again whenever transactions change. (Same pattern as
-  /// the other repos: plain table updates, no query-stream cache timers.)
+  /// Emits now, then again whenever transactions or QR payments change.
+  /// (Same pattern as the other repos: plain table updates, no query-stream
+  /// cache timers.)
   Stream<List<SavedTx>> watch() async* {
     yield await load();
     await for (final _ in db.tableUpdates(
-      TableUpdateQuery.onAllTables([db.transactions]),
+      TableUpdateQuery.onAllTables([db.transactions, db.qrPayments]),
     )) {
       yield await load();
     }
   }
 
   /// Oldest first.
-  Future<List<SavedTx>> load() async => [
-    for (final r
-        in await (db.select(db.transactions)..orderBy([
+  Future<List<SavedTx>> load() async {
+    final rows =
+        await (db.select(db.transactions)..orderBy([
               (t) => OrderingTerm.asc(t.date),
               (t) => OrderingTerm.asc(t.id),
             ]))
-            .get())
-      SavedTx.fromRow(r),
-  ];
+            .get();
+    final stall = {
+      for (final q in await (db.select(
+        db.qrPayments,
+      )..where((q) => q.txId.isNotNull())).get())
+        if (isBusiness(q)) q.txId!,
+    };
+    return [
+      for (final r in rows) SavedTx.fromRow(r, stall: stall.contains(r.id)),
+    ];
+  }
 
-  Future<void> add(
+  /// Adds rows and returns their new ids, in the same order.
+  Future<List<int>> add(
     List<NewTx> rows, {
     required TxSource source,
     required DateTime now,
@@ -107,21 +122,28 @@ class MoneyRepo {
     if (rows.any((r) => r.sen <= 0)) {
       throw ArgumentError('Amounts are always more than RM0.00');
     }
-    return db.batch((b) {
-      b.insertAll(db.transactions, [
-        for (final r in rows)
-          TransactionsCompanion.insert(
-            date: nightKey(r.date),
-            description: r.description.trim(),
-            sen: r.sen,
-            moneyIn: r.dir == Direction.moneyIn,
-            category: r.category.name,
-            bank: Value(r.bank),
-            source: source.name,
-            sample: Value(source == TxSource.sample),
-            createdAt: now,
-          ),
-      ]);
+    return db.transaction(() async {
+      final ids = <int>[];
+      for (final r in rows) {
+        ids.add(
+          await db
+              .into(db.transactions)
+              .insert(
+                TransactionsCompanion.insert(
+                  date: nightKey(r.date),
+                  description: r.description.trim(),
+                  sen: r.sen,
+                  moneyIn: r.dir == Direction.moneyIn,
+                  category: r.category.name,
+                  bank: Value(r.bank),
+                  source: source.name,
+                  sample: Value(source == TxSource.sample),
+                  createdAt: now,
+                ),
+              ),
+        );
+      }
+      return ids;
     });
   }
 
@@ -135,16 +157,45 @@ class MoneyRepo {
         ),
       );
 
-  Future<void> delete(int id) =>
-      (db.delete(db.transactions)..where((t) => t.id.equals(id))).go();
+  Future<void> delete(int id) => _deleteTxs([id]);
 
   /// Removes every row uploaded for one bank or e-wallet.
-  Future<void> deleteBank(String bank) => (db.delete(
-    db.transactions,
-  )..where((t) => t.bank.equals(bank) & t.source.isIn(['csv', 'pdf']))).go();
+  Future<void> deleteBank(String bank) async {
+    final ids =
+        await (db.selectOnly(db.transactions)
+              ..addColumns([db.transactions.id])
+              ..where(
+                db.transactions.bank.equals(bank) &
+                    db.transactions.source.isIn(['csv', 'pdf']),
+              ))
+            .map((r) => r.read(db.transactions.id)!)
+            .get();
+    await _deleteTxs(ids);
+  }
 
-  Future<void> clearSample() =>
-      (db.delete(db.transactions)..where((t) => t.sample.equals(true))).go();
+  /// QR payments that only came from these rows go with them; ones you
+  /// added yourself (by hand or screenshot) stay, just unlinked.
+  Future<void> _deleteTxs(List<int> ids) => db.transaction(() async {
+    if (ids.isEmpty) return;
+    await (db.delete(db.qrPayments)..where(
+          (q) => q.txId.isIn(ids) & q.source.equals('statement'),
+        ))
+        .go();
+    await (db.update(db.qrPayments)..where((q) => q.txId.isIn(ids))).write(
+      const QrPaymentsCompanion(txId: Value(null)),
+    );
+    await (db.delete(db.transactions)..where((t) => t.id.isIn(ids))).go();
+  });
+
+  Future<void> clearSample() async {
+    final ids =
+        await (db.selectOnly(db.transactions)
+              ..addColumns([db.transactions.id])
+              ..where(db.transactions.sample.equals(true)))
+            .map((r) => r.read(db.transactions.id)!)
+            .get();
+    await _deleteTxs(ids);
+  }
 
   /// Replaces any old sample with a fresh one ending today.
   Future<void> loadSample(List<NewTx> rows, DateTime now) =>

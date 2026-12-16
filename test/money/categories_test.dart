@@ -117,4 +117,15 @@ void main() {
     expect(colourOf(row('PAYMENT FROM X')), isNot(DayColour.salary));
     expect(colourOf(row('GAJI DISEMBER')), DayColour.salary);
   });
+
+  test('which statement rows are also stall QR payments', () {
+    const inn = Direction.moneyIn, out = Direction.moneyOut;
+    expect(isStallQrRow('DUITNOW QR RECEIVE FROM ALI', inn), isTrue);
+    expect(isStallQrRow('Payment received', inn), isTrue);
+    expect(isStallQrRow('PASAR BORONG SUSU SEGAR', out), isTrue); // supplier
+    // Your own money stays personal, so "to check" isn't flooded.
+    expect(isStallQrRow('GRABFOOD', out), isFalse);
+    expect(isStallQrRow('SALARY ABC', inn), isFalse);
+    expect(isStallQrRow('QR RELOAD REFUND', inn), isFalse);
+  });
 }

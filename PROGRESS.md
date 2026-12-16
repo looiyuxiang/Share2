@@ -11,20 +11,31 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 2 Stall | Done |
 | 3 Split bill | Done, except receipt scanning (needs real receipt photos) |
 | 4 Money | Done, plus every REVIEW.md fix |
-| 5 QR payments | Next |
-| 6 Release must-haves | After 5 |
+| 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
+| 6 Release must-haves | Next |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 233 passing, 0 failing.
+**Checks:** `flutter analyze` no issues. `flutter test` 248 passing, 0 failing.
 
 ## What you need to do or decide
 
 1. **Read the step 4 work in the app** once you can run it on a phone (see 2).
 2. **Android SDK command-line tools** are missing, so the app has never run on a phone. Install them from Android Studio (SDK Manager, SDK Tools, "Android SDK Command-line Tools"), then run `flutter doctor --android-licenses`.
-3. **Decision B** (`PLAN.md` section 5): a TNG payment marked business leaves Money's totals and shows "Stall". Not built yet; step 5 uses this as the default unless you say otherwise.
+3. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
 4. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
-5. **Real photos** for receipt scanning and TNG screenshots, when you have them.
+5. **Real photos** for receipt scanning and TNG screenshots, when you have them. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
 
 ## Done
+
+### Step 5: QR payments (17 Dec)
+
+- Uploading a statement now also feeds the stall, once a stall is set up. Rows that look like customer QR payments (DuitNow QR received, "payment received", small transfers in) or supplier payments out become stall QR payments on that date's night, guessed business. The review list tags them "stall QR".
+- The duplicate check runs across everything: a statement row that matches a payment you already have (added by hand or from another statement) is linked to it, tagged "same as a QR payment you have", and counted once. Pairing is one to one, closest time first, so three RM8.00 cups stay three. The sample stall's made-up payments never pair with a real statement.
+- Removing a bank's statement removes the QR payments it made and unlinks the ones you added yourself (they stay).
+- Stall → QR payments (or "Payments to check"): the working on what business and personal mean, "To check" cards with Business / Personal buttons, the checked list hidden until tapped. Tap a payment to change it, or delete one you added by hand.
+- + → Add QR payment: customer paid me or I paid, amount, what for, date and time, business or personal. It warns before adding one that looks the same as a saved payment.
+- Decision B default (see above): stall payments are labelled "Stall" in Money and left out of its totals.
+- Database version 6 (QR payments link to their statement row, and know when they have no time), with migration tests from every older version.
+
 
 ### Step 4: Money (17 Dec)
 
@@ -67,6 +78,8 @@ Every item in REVIEW.md is fixed, with a test:
 ## Skipped, and why
 
 - Receipt scanning (step 3) and reading statement photos: need real photos to build the text reader against.
+- Reading TNG screenshots (step 5): needs real screenshots and a phone to build the ML Kit text reader against. Until then, add QR payments by hand or upload the e-wallet statement.
+- Showing your own QR picture to customers (from step 2): needs a photo picker; left for later.
 - Running on a phone: Android command-line tools missing (see above).
 
 ## Notes

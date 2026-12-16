@@ -13,6 +13,7 @@ import '../features/split/bill_editor_screen.dart';
 import '../features/split/bill_screen.dart';
 import '../features/split/split_home_screen.dart';
 import '../features/stall/night_screen.dart';
+import '../features/stall/qr_screen.dart';
 import '../features/stall/report_screen.dart';
 import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
@@ -55,6 +56,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'report',
                   builder: (context, state) => const ReportScreen(),
+                ),
+                GoRoute(
+                  path: 'qr',
+                  builder: (context, state) => const QrScreen(),
                 ),
                 _nightRoute,
               ],

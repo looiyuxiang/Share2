@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:share2_money/data/database.dart';
 
 void main() {
-  test('a new database opens at schema version 5', () async {
+  test('a new database opens at schema version 6', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final row = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(row.read<int>('user_version'), 5);
-    expect(db.schemaVersion, 5);
+    expect(row.read<int>('user_version'), 6);
+    expect(db.schemaVersion, 6);
   });
 }

@@ -55,12 +55,12 @@ void main() {
     expect(find.text(S.addByHand), findsNothing);
     expect(find.text(S.stallEmpty), findsOneWidget);
 
-    // A choice not built yet says so.
+    // A stall choice before the stall is set up says what to do first.
     await tester.tap(find.text(S.tabAdd));
     await settle(tester);
-    await tester.tap(find.text(S.addTngScreenshots));
+    await tester.tap(find.text(S.addQrPayment));
     await settle(tester);
-    expect(find.text(S.comingSoon), findsOneWidget);
+    expect(find.text(S.setUpFirst), findsOneWidget);
   });
 
   testWidgets('works at 200% text size without overflow', (tester) async {

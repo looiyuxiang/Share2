@@ -5,13 +5,9 @@ import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/stall.dart';
 
-/// Counts as stall money: the seller said business, or hasn't decided and
-/// the guess was business.
-bool isBusiness(QrPayment q) =>
-    q.decision == 'business' || (q.decision == null && q.guess == 'business');
+export '../../data/qr_rules.dart';
 
-/// Waiting for the seller to say business or personal.
-bool needsCheck(QrPayment q) => q.decision == null && q.guess != 'business';
+import '../../data/qr_rules.dart';
 
 /// All stall nights worked out from the saved rows.
 class StallBook {

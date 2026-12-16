@@ -172,9 +172,15 @@ class _Tonight extends ConsumerWidget {
                   leading: const Icon(Icons.help_outline),
                   title: Text(S.paymentsToCheck(toCheck)),
                   subtitle: const Text(S.paymentsToCheckHint),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text(S.paymentsCheckSoon)),
-                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/stall/qr'),
+                )
+              else
+                ListTile(
+                  leading: const Icon(Icons.qr_code_2),
+                  title: const Text(S.qrPayments),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/stall/qr'),
                 ),
               ExpansionTile(
                 leading: const Icon(Icons.history),

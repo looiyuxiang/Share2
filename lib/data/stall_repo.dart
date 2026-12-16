@@ -266,12 +266,15 @@ class StallRepo {
     String guessReason = '',
     String? decision,
     bool sample = false,
+    bool hasTime = true,
+    int? txId,
   }) => db
       .into(db.qrPayments)
       .insert(
         QrPaymentsCompanion.insert(
           at: at,
-          night: nightKey(nightDateFor(at)),
+          // Without a time, the date itself is the night.
+          night: nightKey(hasTime ? nightDateFor(at) : dayOf(at)),
           sen: sen,
           moneyIn: moneyIn,
           source: source,
@@ -279,9 +282,14 @@ class StallRepo {
           guess: Value(guess),
           guessReason: Value(guessReason),
           decision: Value(decision),
+          hasTime: Value(hasTime),
+          txId: Value(txId),
           sample: Value(sample),
         ),
       );
+
+  Future<void> deleteQr(int id) =>
+      (db.delete(db.qrPayments)..where((q) => q.id.equals(id))).go();
 
   Future<void> decideQr(int id, String? decision) =>
       (db.update(db.qrPayments)..where((q) => q.id.equals(id))).write(

@@ -50,3 +50,31 @@ List<QrSeen> possibleDuplicates(QrSeen incoming, Iterable<QrSeen> saved) => [
             s.at.difference(incoming.at).abs() <= sameTimeWindow))
       s,
 ];
+
+/// Pairs each incoming payment with at most one saved payment that may be
+/// the same one, and each saved payment with at most one incoming one.
+/// Twenty RM8.00 cups on one night in both a screenshot and a statement
+/// pair up twenty to twenty, so nothing is counted twice, and three in one
+/// and five in the other leave two new ones. The closest time wins.
+/// Returns incoming id → saved id.
+Map<String, String> pairDuplicates(
+  List<QrSeen> incoming,
+  Iterable<QrSeen> saved,
+) {
+  final used = <String>{};
+  final pairs = <String, String>{};
+  for (final inc in incoming) {
+    final free = possibleDuplicates(
+      inc,
+      saved,
+    ).where((s) => !used.contains(s.id)).toList();
+    if (free.isEmpty) continue;
+    Duration gap(QrSeen s) => s.hasTime && inc.hasTime
+        ? s.at.difference(inc.at).abs()
+        : Duration.zero;
+    free.sort((a, b) => gap(a).compareTo(gap(b)));
+    used.add(free.first.id);
+    pairs[inc.id] = free.first.id;
+  }
+  return pairs;
+}

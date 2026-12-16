@@ -87,4 +87,53 @@ void main() {
       expect(possibleDuplicates(shot, [shot]), isEmpty);
     });
   });
+
+  group('pairing a statement with saved payments, one to one', () {
+    QrSeen cup(String id, int h, int m, {bool time = true, int sen = 800}) =>
+        QrSeen(
+          id: id,
+          at: DateTime(2026, 12, 15, h, m),
+          sen: sen,
+          dir: Direction.moneyIn,
+          source: time ? QrSource.screenshot : QrSource.statement,
+          hasTime: time,
+        );
+
+    test('the same cups pair up, none counted twice', () {
+      final shots = [cup('a', 20, 1), cup('b', 20, 30), cup('c', 21, 5)];
+      final stmt = [
+        cup('1', 12, 0, time: false),
+        cup('2', 12, 0, time: false),
+        cup('3', 12, 0, time: false),
+      ];
+      final pairs = pairDuplicates(stmt, shots);
+      expect(pairs.length, 3);
+      expect(pairs.values.toSet(), {'a', 'b', 'c'});
+    });
+
+    test('more in the statement than saved: the rest are new', () {
+      final pairs = pairDuplicates(
+        [for (var i = 0; i < 5; i++) cup('$i', 12, 0, time: false)],
+        [cup('a', 20, 1), cup('b', 20, 30)],
+      );
+      expect(pairs.keys, ['0', '1']);
+    });
+
+    test('different amounts never pair', () {
+      expect(
+        pairDuplicates([cup('1', 12, 0, time: false, sen: 900)], [
+          cup('a', 20, 1),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('with times on both, the closest wins', () {
+      final pairs = pairDuplicates(
+        [cup('x', 20, 3)],
+        [cup('far', 19, 59), cup('near', 20, 4)],
+      );
+      expect(pairs, {'x': 'near'});
+    });
+  });
 }

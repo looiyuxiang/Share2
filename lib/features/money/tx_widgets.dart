@@ -48,9 +48,10 @@ class TxTile extends StatelessWidget {
       t.category.label,
       if (saved.bank.isNotEmpty) saved.bank,
       if (t.leftOut) S.leftOut,
+      if (t.stall) S.stallLabel,
     ].join(' · ');
     return AmountTile(
-      faded: t.leftOut,
+      faded: !t.counts && t.category != Category.topUp,
       leading: CircleAvatar(
         backgroundColor: AppColors.gold.withValues(alpha: 0.18),
         child: Icon(categoryIcon(t.category), color: AppColors.purple),

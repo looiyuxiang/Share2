@@ -8,6 +8,7 @@ import '../../money/sen.dart';
 import '../../money/stall.dart';
 import '../common/fields.dart';
 import 'stall_book.dart';
+import 'qr_screen.dart';
 import 'stall_sheets.dart';
 
 /// One night's full working: result, each stall, costs, QR, stock.
@@ -124,17 +125,20 @@ class _Body extends ConsumerWidget {
                 title: Text('${S.qrPayments} (${qr.length})'),
                 children: [
                   for (final q in qr)
-                    ListTile(
-                      title: Text(q.description.ifEmpty(S.qrPayments)),
-                      subtitle: Text(
-                        '${timeLabel(q.at)} · '
-                        '${isBusiness(q)
-                            ? S.business
-                            : needsCheck(q)
-                            ? q.guessReason
-                            : S.personal}',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: AmountTile(
+                        title: qrLabel(q),
+                        subtitle:
+                            '${q.hasTime ? timeLabel(q.at) : S.fromStatement} · '
+                            '${isBusiness(q)
+                                ? S.business
+                                : needsCheck(q)
+                                ? q.guessReason
+                                : S.personal}',
+                        amount: qrAmount(q),
+                        onTap: () => showQrSheet(context, q),
                       ),
-                      trailing: Text('${q.moneyIn ? '+' : '−'}${rm(q.sen)}'),
                     ),
                 ],
               ),

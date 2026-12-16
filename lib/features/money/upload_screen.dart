@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/money_repo.dart';
+import '../../data/statement_import.dart';
 import '../../data/stall_repo.dart';
 import '../../import/pdf_lines.dart';
 import '../../import/read_statement.dart';
@@ -58,9 +59,10 @@ final statementPickerProvider = Provider<Future<PickedFile?> Function()>(
 final pdfReaderProvider = Provider<PdfLineReader>((ref) => readPdfLines);
 
 class _Staged {
-  _Staged(this.tx, {required this.dup}) : on = !dup;
+  _Staged(this.tx, {required this.dup, this.qr = QrTag.none}) : on = !dup;
   final NewTx tx;
   final bool dup;
+  final QrTag qr;
   bool on;
 }
 
@@ -114,25 +116,20 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       _source = f.name.toLowerCase().endsWith('.pdf')
           ? TxSource.pdf
           : TxSource.csv;
-      _staged = [
+      final txs = [
         for (final r in rows)
-          _Staged(
-            NewTx(
-              date: r.date,
-              description: r.description,
-              sen: r.sen,
-              dir: r.dir,
-              bank: _bank,
-            ),
-            dup: have.contains(
-              NewTx(
-                date: r.date,
-                description: r.description,
-                sen: r.sen,
-                dir: r.dir,
-              ).key,
-            ),
+          NewTx(
+            date: r.date,
+            description: r.description,
+            sen: r.sen,
+            dir: r.dir,
+            bank: _bank,
           ),
+      ];
+      final tags = await ref.read(statementImporterProvider).tags(txs);
+      _staged = [
+        for (var i = 0; i < txs.length; i++)
+          _Staged(txs[i], dup: have.contains(txs[i].key), qr: tags[i]),
       ];
       _status = '';
     } on PdfLockedException {
@@ -153,7 +150,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   Future<void> _add() async {
     final rows = [for (final s in _staged!) if (s.on) s.tx];
     final now = ref.read(clockProvider)();
-    await ref.read(moneyRepoProvider).add(rows, source: _source, now: now);
+    final result = await ref
+        .read(statementImporterProvider)
+        .add(rows, source: _source, now: now);
     if (rows.isNotEmpty) {
       // Files can be newest-first or oldest-first: show the newest month.
       final newest = rows
@@ -164,7 +163,16 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(S.addedRows(rows.length))));
+    ).showSnackBar(
+      SnackBar(
+        content: Text(
+          S.addedRows(result.added) +
+              (result.qrNew + result.qrMatched > 0
+                  ? S.qrFromStatement(result.qrNew, result.qrMatched)
+                  : ''),
+        ),
+      ),
+    );
     Navigator.of(context).pop();
   }
 
@@ -280,6 +288,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               shortDay(s.tx.date),
               s.tx.category.label,
               if (s.dup) S.already,
+              if (s.qr == QrTag.newPayment) S.stallQrTag,
+              if (s.qr == QrTag.sameAsSaved) S.sameQrTag,
             ].join(' · '),
             amount: signedAmount(s.tx.sen, s.tx.dir),
             amountColour: s.tx.dir == Direction.moneyIn ? colours.untung : null,

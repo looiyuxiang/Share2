@@ -2005,6 +2005,30 @@ class $QrPaymentsTable extends QrPayments
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _txIdMeta = const VerificationMeta('txId');
+  @override
+  late final GeneratedColumn<int> txId = GeneratedColumn<int>(
+    'tx_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hasTimeMeta = const VerificationMeta(
+    'hasTime',
+  );
+  @override
+  late final GeneratedColumn<bool> hasTime = GeneratedColumn<bool>(
+    'has_time',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_time" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2018,6 +2042,8 @@ class $QrPaymentsTable extends QrPayments
     guessReason,
     decision,
     sample,
+    txId,
+    hasTime,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2107,6 +2133,18 @@ class $QrPaymentsTable extends QrPayments
         sample.isAcceptableOrUnknown(data['sample']!, _sampleMeta),
       );
     }
+    if (data.containsKey('tx_id')) {
+      context.handle(
+        _txIdMeta,
+        txId.isAcceptableOrUnknown(data['tx_id']!, _txIdMeta),
+      );
+    }
+    if (data.containsKey('has_time')) {
+      context.handle(
+        _hasTimeMeta,
+        hasTime.isAcceptableOrUnknown(data['has_time']!, _hasTimeMeta),
+      );
+    }
     return context;
   }
 
@@ -2160,6 +2198,14 @@ class $QrPaymentsTable extends QrPayments
         DriftSqlType.bool,
         data['${effectivePrefix}sample'],
       )!,
+      txId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tx_id'],
+      ),
+      hasTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_time'],
+      )!,
     );
   }
 
@@ -2189,6 +2235,13 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
   /// The seller's own call: business, personal, or null = not decided.
   final String? decision;
   final bool sample;
+
+  /// The statement row this payment also appears as, if any (v6). Business
+  /// payments are left out of Money's totals through this link.
+  final int? txId;
+
+  /// False when only the date is known, as in most statements (v6).
+  final bool hasTime;
   const QrPayment({
     required this.id,
     required this.at,
@@ -2201,6 +2254,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
     required this.guessReason,
     this.decision,
     required this.sample,
+    this.txId,
+    required this.hasTime,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2218,6 +2273,10 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
       map['decision'] = Variable<String>(decision);
     }
     map['sample'] = Variable<bool>(sample);
+    if (!nullToAbsent || txId != null) {
+      map['tx_id'] = Variable<int>(txId);
+    }
+    map['has_time'] = Variable<bool>(hasTime);
     return map;
   }
 
@@ -2236,6 +2295,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
           ? const Value.absent()
           : Value(decision),
       sample: Value(sample),
+      txId: txId == null && nullToAbsent ? const Value.absent() : Value(txId),
+      hasTime: Value(hasTime),
     );
   }
 
@@ -2256,6 +2317,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
       guessReason: serializer.fromJson<String>(json['guessReason']),
       decision: serializer.fromJson<String?>(json['decision']),
       sample: serializer.fromJson<bool>(json['sample']),
+      txId: serializer.fromJson<int?>(json['txId']),
+      hasTime: serializer.fromJson<bool>(json['hasTime']),
     );
   }
   @override
@@ -2273,6 +2336,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
       'guessReason': serializer.toJson<String>(guessReason),
       'decision': serializer.toJson<String?>(decision),
       'sample': serializer.toJson<bool>(sample),
+      'txId': serializer.toJson<int?>(txId),
+      'hasTime': serializer.toJson<bool>(hasTime),
     };
   }
 
@@ -2288,6 +2353,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
     String? guessReason,
     Value<String?> decision = const Value.absent(),
     bool? sample,
+    Value<int?> txId = const Value.absent(),
+    bool? hasTime,
   }) => QrPayment(
     id: id ?? this.id,
     at: at ?? this.at,
@@ -2300,6 +2367,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
     guessReason: guessReason ?? this.guessReason,
     decision: decision.present ? decision.value : this.decision,
     sample: sample ?? this.sample,
+    txId: txId.present ? txId.value : this.txId,
+    hasTime: hasTime ?? this.hasTime,
   );
   QrPayment copyWithCompanion(QrPaymentsCompanion data) {
     return QrPayment(
@@ -2318,6 +2387,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
           : this.guessReason,
       decision: data.decision.present ? data.decision.value : this.decision,
       sample: data.sample.present ? data.sample.value : this.sample,
+      txId: data.txId.present ? data.txId.value : this.txId,
+      hasTime: data.hasTime.present ? data.hasTime.value : this.hasTime,
     );
   }
 
@@ -2334,7 +2405,9 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
           ..write('guess: $guess, ')
           ..write('guessReason: $guessReason, ')
           ..write('decision: $decision, ')
-          ..write('sample: $sample')
+          ..write('sample: $sample, ')
+          ..write('txId: $txId, ')
+          ..write('hasTime: $hasTime')
           ..write(')'))
         .toString();
   }
@@ -2352,6 +2425,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
     guessReason,
     decision,
     sample,
+    txId,
+    hasTime,
   );
   @override
   bool operator ==(Object other) =>
@@ -2367,7 +2442,9 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
           other.guess == this.guess &&
           other.guessReason == this.guessReason &&
           other.decision == this.decision &&
-          other.sample == this.sample);
+          other.sample == this.sample &&
+          other.txId == this.txId &&
+          other.hasTime == this.hasTime);
 }
 
 class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
@@ -2382,6 +2459,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
   final Value<String> guessReason;
   final Value<String?> decision;
   final Value<bool> sample;
+  final Value<int?> txId;
+  final Value<bool> hasTime;
   const QrPaymentsCompanion({
     this.id = const Value.absent(),
     this.at = const Value.absent(),
@@ -2394,6 +2473,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
     this.guessReason = const Value.absent(),
     this.decision = const Value.absent(),
     this.sample = const Value.absent(),
+    this.txId = const Value.absent(),
+    this.hasTime = const Value.absent(),
   });
   QrPaymentsCompanion.insert({
     this.id = const Value.absent(),
@@ -2407,6 +2488,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
     this.guessReason = const Value.absent(),
     this.decision = const Value.absent(),
     this.sample = const Value.absent(),
+    this.txId = const Value.absent(),
+    this.hasTime = const Value.absent(),
   }) : at = Value(at),
        night = Value(night),
        sen = Value(sen),
@@ -2424,6 +2507,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
     Expression<String>? guessReason,
     Expression<String>? decision,
     Expression<bool>? sample,
+    Expression<int>? txId,
+    Expression<bool>? hasTime,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2437,6 +2522,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
       if (guessReason != null) 'guess_reason': guessReason,
       if (decision != null) 'decision': decision,
       if (sample != null) 'sample': sample,
+      if (txId != null) 'tx_id': txId,
+      if (hasTime != null) 'has_time': hasTime,
     });
   }
 
@@ -2452,6 +2539,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
     Value<String>? guessReason,
     Value<String?>? decision,
     Value<bool>? sample,
+    Value<int?>? txId,
+    Value<bool>? hasTime,
   }) {
     return QrPaymentsCompanion(
       id: id ?? this.id,
@@ -2465,6 +2554,8 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
       guessReason: guessReason ?? this.guessReason,
       decision: decision ?? this.decision,
       sample: sample ?? this.sample,
+      txId: txId ?? this.txId,
+      hasTime: hasTime ?? this.hasTime,
     );
   }
 
@@ -2504,6 +2595,12 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
     if (sample.present) {
       map['sample'] = Variable<bool>(sample.value);
     }
+    if (txId.present) {
+      map['tx_id'] = Variable<int>(txId.value);
+    }
+    if (hasTime.present) {
+      map['has_time'] = Variable<bool>(hasTime.value);
+    }
     return map;
   }
 
@@ -2520,7 +2617,9 @@ class QrPaymentsCompanion extends UpdateCompanion<QrPayment> {
           ..write('guess: $guess, ')
           ..write('guessReason: $guessReason, ')
           ..write('decision: $decision, ')
-          ..write('sample: $sample')
+          ..write('sample: $sample, ')
+          ..write('txId: $txId, ')
+          ..write('hasTime: $hasTime')
           ..write(')'))
         .toString();
   }
@@ -6351,6 +6450,8 @@ typedef $$QrPaymentsTableCreateCompanionBuilder =
       Value<String> guessReason,
       Value<String?> decision,
       Value<bool> sample,
+      Value<int?> txId,
+      Value<bool> hasTime,
     });
 typedef $$QrPaymentsTableUpdateCompanionBuilder =
     QrPaymentsCompanion Function({
@@ -6365,6 +6466,8 @@ typedef $$QrPaymentsTableUpdateCompanionBuilder =
       Value<String> guessReason,
       Value<String?> decision,
       Value<bool> sample,
+      Value<int?> txId,
+      Value<bool> hasTime,
     });
 
 class $$QrPaymentsTableFilterComposer
@@ -6428,6 +6531,16 @@ class $$QrPaymentsTableFilterComposer
 
   ColumnFilters<bool> get sample => $composableBuilder(
     column: $table.sample,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get txId => $composableBuilder(
+    column: $table.txId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasTime => $composableBuilder(
+    column: $table.hasTime,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6495,6 +6608,16 @@ class $$QrPaymentsTableOrderingComposer
     column: $table.sample,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get txId => $composableBuilder(
+    column: $table.txId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasTime => $composableBuilder(
+    column: $table.hasTime,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$QrPaymentsTableAnnotationComposer
@@ -6542,6 +6665,12 @@ class $$QrPaymentsTableAnnotationComposer
 
   GeneratedColumn<bool> get sample =>
       $composableBuilder(column: $table.sample, builder: (column) => column);
+
+  GeneratedColumn<int> get txId =>
+      $composableBuilder(column: $table.txId, builder: (column) => column);
+
+  GeneratedColumn<bool> get hasTime =>
+      $composableBuilder(column: $table.hasTime, builder: (column) => column);
 }
 
 class $$QrPaymentsTableTableManager
@@ -6586,6 +6715,8 @@ class $$QrPaymentsTableTableManager
                 Value<String> guessReason = const Value.absent(),
                 Value<String?> decision = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
+                Value<int?> txId = const Value.absent(),
+                Value<bool> hasTime = const Value.absent(),
               }) => QrPaymentsCompanion(
                 id: id,
                 at: at,
@@ -6598,6 +6729,8 @@ class $$QrPaymentsTableTableManager
                 guessReason: guessReason,
                 decision: decision,
                 sample: sample,
+                txId: txId,
+                hasTime: hasTime,
               ),
           createCompanionCallback:
               ({
@@ -6612,6 +6745,8 @@ class $$QrPaymentsTableTableManager
                 Value<String> guessReason = const Value.absent(),
                 Value<String?> decision = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
+                Value<int?> txId = const Value.absent(),
+                Value<bool> hasTime = const Value.absent(),
               }) => QrPaymentsCompanion.insert(
                 id: id,
                 at: at,
@@ -6624,6 +6759,8 @@ class $$QrPaymentsTableTableManager
                 guessReason: guessReason,
                 decision: decision,
                 sample: sample,
+                txId: txId,
+                hasTime: hasTime,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
