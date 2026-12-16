@@ -46,3 +46,6 @@ app.*.map.json
 
 # Flutter tool crash logs
 flutter_*.log
+
+# Gradle build output
+/android/build/
