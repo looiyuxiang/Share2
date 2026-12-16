@@ -1,0 +1,75 @@
+# Progress
+
+Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.md`.
+
+## Where things stand (17 Dec, morning)
+
+| Step | State |
+|---|---|
+| 0 Set up | Done |
+| 1 Money core | Done |
+| 2 Stall | Done |
+| 3 Split bill | Done, except receipt scanning (needs real receipt photos) |
+| 4 Money | Done, plus every REVIEW.md fix |
+| 5 QR payments | Next |
+| 6 Release must-haves | After 5 |
+
+**Checks:** `flutter analyze` no issues. `flutter test` 233 passing, 0 failing.
+
+## What you need to do or decide
+
+1. **Read the step 4 work in the app** once you can run it on a phone (see 2).
+2. **Android SDK command-line tools** are missing, so the app has never run on a phone. Install them from Android Studio (SDK Manager, SDK Tools, "Android SDK Command-line Tools"), then run `flutter doctor --android-licenses`.
+3. **Decision B** (`PLAN.md` section 5): a TNG payment marked business leaves Money's totals and shows "Stall". Not built yet; step 5 uses this as the default unless you say otherwise.
+4. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
+5. **Real photos** for receipt scanning and TNG screenshots, when you have them.
+
+## Done
+
+### Step 4: Money (17 Dec)
+
+- Add spending by hand (+ → Add spending): amount, what for, money in or out, date, category guessed from the words until you pick one. RM0.00 is refused.
+- Upload statement (Money → Upload statement, or +): pick the bank or e-wallet, choose a PDF or CSV. Password-locked PDFs ask for the password once and don't save it. A review list shows every row with a tick; rows already added are unticked. "Your statements" lists each bank with a Remove button.
+- PDF and CSV reading is ported from the HTML and checked against it in Node, with fixes: amounts of RM1,000 and more without commas (HTML read "12345.67" as "345.67"), a sign before RM in e-wallet statements, lowercase "rm", dates inside a line.
+- Sample statements: three months of made-up Maybank and TNG eWallet rows, cleared with one tap.
+- Money tab: this month's net flow with its working, money in and out, spending compared with the same days of last month, where it went (with the % working), recent rows, The numbers, upload, friends owe you, split a bill.
+- All transactions: search, money in/out filter, change category, leave out of totals, delete. Lazy list, so no row is hidden.
+- The numbers: savings rate, biggest category, weekend vs weekday, eating out, fixed commitments, over-limit days, regular payments. Facts with working only. The HTML's advice ("Aim for at least 20%", "Cooking 2 more meals could save…") is gone.
+- Money calendar (Calendar → Money): green salary day ($), orange normal (•), red over the limit (!). Tap a day for its rows and the working. Legend with counts and the daily-limit working.
+- Me → Calendar colours: your own daily limit (empty = auto) and the salary-day threshold.
+- Database version 4 (transactions, limit settings) and 5 (sample flag on rest nights), each with a migration test that keeps old data.
+
+### REVIEW.md fixes (17 Dec)
+
+Every item in REVIEW.md is fixed, with a test:
+
+- 2.1 / 2.2 statement amounts ≥ RM1,000 without commas; lowercase "rm".
+- 2.3 split bill crashed when all food was RM0.00 with a service charge: the charge is now shared equally by the people who tapped. A bill only counts as complete when the shares add up to it.
+- 2.4 weekend vs weekday only counts the days so far.
+- 2.5 regular payments: skips rows left out, matches names that start with brackets, lists each merchant once.
+- 2.6 clearing the sample stall now removes its rest day too (and never touches a rest day you marked).
+- 2.7 after an upload, Money shows the newest month, whatever order the file used.
+- 2.8 RM0.00 spending or stock is refused.
+- 2.9 the duplicate check trims spaces the same way as what's saved.
+- 3.1 stale `widget_test.dart` updated.
+- 4.1 segmented buttons replaced with chips that wrap at large text.
+- 4.2 rows with amounts: the amount drops under the title at large text instead of squeezing it.
+- 4.3 "Payments to check" says what it is when tapped; with two stalls open, + asks which one to pack up; a shared dish no longer dims after the first tap.
+- Structure: screens show a message instead of an endless spinner if records can't be read.
+- New tests: split bill free food, insights, parser, `readStatement`, day marks, filters, and 200% text on a 360dp phone across Stall, Split bill and Money.
+
+### Category fixes you asked for (17 Dec)
+
+- Phone reloads paid out (Hotlink, Digi, Maxis top up and so on) are Bills, not Top-up. A TNG or GrabPay reload is still Top-up.
+- "AEON CREDIT" is Bills, not Groceries. AEON the shop is still Groceries.
+- Money in that matches no rule is "Others", not Income, so it never makes a green salary day. (The daily limit and savings rate still use all money in, as the HTML did. Say if you want them to use only Income.)
+
+## Skipped, and why
+
+- Receipt scanning (step 3) and reading statement photos: need real photos to build the text reader against.
+- Running on a phone: Android command-line tools missing (see above).
+
+## Notes
+
+- Tests must run one at a time: two `flutter test` runs at once crash copying `build\native_assets\windows\sqlite3.dll`. Crash logs `flutter_*.log` are now in `.gitignore`.
+- Git: set up 17 Dec, commits on the default branch, nothing pushed.

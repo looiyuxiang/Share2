@@ -1,0 +1,414 @@
+/// Every word the app shows, in one place, in the same BM-English mix as the
+/// old HTML app. A full BM version can be added later by swapping this file
+/// for a localisation layer.
+///
+/// No line here may promise sellers more earnings: facts and working only.
+abstract final class S {
+  static const appName = 'Share2 Money';
+
+  // Tabs
+  static const tabStall = 'Stall';
+  static const tabMoney = 'Money';
+  static const tabAdd = 'Add';
+  static const tabCalendar = 'Calendar';
+  static const tabMe = 'Me';
+
+  // Common
+  static const save = 'Save';
+  static const cancel = 'Cancel';
+  static const delete = 'Delete';
+  static const edit = 'Edit';
+  static const more = 'More details';
+  static const less = 'Fewer details';
+  static const enterAmount = 'Enter an amount';
+  static const amountHint = 'Type an amount like 12.50';
+  static const moreThanZero = 'Enter more than RM0.00';
+  static const enterNumber = 'Enter a whole number';
+  static const somethingWrong = 'Something went wrong. Please try again.';
+
+  // Stall: setup
+  static const stallTitle = 'Tonight';
+  static const stallEmpty = 'Untung or rugi every night';
+  static const stallEmptyHint =
+      'Tell us about your stall once. Then each night: start, pack up, '
+      'and see if it was untung or rugi.';
+  static const setUpStall = 'Set up my stall';
+  static const trySample = 'or try a sample stall';
+  static const setupTitle = 'Your stall';
+  static const stallNameLabel = 'Stall name';
+  static const productLabel = 'What do you sell?';
+  static const productHint = 'For example: matcha, burger, kuih';
+  static const placesTitle = 'Where you sell';
+  static const placesHint =
+      'Add each pasar malam and its stall fee. You can change these later.';
+  static const placeName = 'Place';
+  static const stallFee = 'Stall fee';
+  static const addPlace = 'Add another place';
+  static const removePlace = 'Remove place';
+  static const needStallName = 'Give your stall a name';
+
+  // Stall: tonight
+  static const readyTonight = 'Ready to sell tonight?';
+  static const startSelling = 'Start selling';
+  static const packUp = 'Pack up';
+  static const anotherStall = 'Another stall tonight';
+  static String sellingAt(String place, String time) =>
+      place.isEmpty ? 'Selling since $time' : 'Selling at $place since $time';
+  static const startedYesterday = 'Started on an earlier night';
+  static const tapForWorking = 'Tap to see the full working';
+  static const lastNights = 'Last nights';
+  static const noNightsYet = 'Your nights show here after you pack up.';
+  static const report = 'Report';
+  static const reportHint = 'Best spots, trend and stock in use';
+  static const boughtStock = 'Bought stock';
+  static const boughtStockHint = 'Share a bulk buy across the nights it lasts';
+  static String paymentsToCheck(int n) =>
+      '$n payment${n == 1 ? '' : 's'} to check';
+  static const paymentsToCheckHint =
+      'Business or personal? Checking them keeps untung right.';
+  static const paymentsCheckSoon =
+      'Checking QR payments comes with TNG screenshots, in a later update.';
+  static const clearSample = 'Clear the sample stall';
+  static const sampleCleared = 'Sample stall cleared';
+  static const sampleLoaded = 'Sample stall added. Clear it any time.';
+  static const sampleNote = 'You are looking at a sample stall.';
+
+  // Start sheet
+  static const startTitle = 'Start selling';
+  static const wherePlace = 'Where are you selling?';
+  static const noPlace = 'Somewhere else';
+  static const floatStart = 'Cash in the box now (float)';
+  static const floatStartHelp = 'Count the cash before your first sale.';
+  static const runBy = 'Who is running it?';
+  static const runByHint = 'Leave empty if it is you';
+  static const selamatBerniaga =
+      'Selamat berniaga! Come back here when you pack up.';
+
+  // Pack up sheet
+  static const packUpTitle = 'Pack up';
+  static const editStallTitle = 'Fix this stall';
+  static const floatEnd = 'Cash in the box now';
+  static const floatEndHelp = 'Count everything, including the float.';
+  static const soldLabel = 'Number sold';
+  static const soldHelp = 'Optional. Lets you see price and profit per item.';
+  static const cashForSupplies = 'Cash paid for supplies tonight';
+  static const cashForSuppliesHelp = 'Ice, gas and so on, paid from the box.';
+  static const cashTaken = 'Cash you took for yourself';
+  static const cashTakenHelp = 'It was a sale, so it counts as sales.';
+  static const deleteStall = 'Delete this stall';
+  static const deleteStallAsk = 'Delete this stall and its numbers?';
+
+  // Night detail
+  static const nightTitle = 'Night';
+  static const notSelling = 'Not selling this night';
+  static const notSellingHelp =
+      'Hides the stall numbers from untung and rugi but keeps them. '
+      'Costs paid by QR still count.';
+  static const restDay = 'Rest day';
+  static const cashSalesLabel = 'Cash sales';
+  static const qrSalesLabel = 'QR sales';
+  static const salesLabel = 'Sales';
+  static const costsLabel = 'Costs';
+  static const stallFees = 'Stall fees';
+  static const suppliesCash = 'Supplies paid in cash';
+  static const qrOut = 'Paid by QR';
+  static const stockUsed = 'Stock used';
+  static const otherCosts = 'Other costs';
+  static const splitBySold = 'QR money and shared costs split by number sold';
+  static const splitByCash = 'QR money and shared costs split by cash sales';
+  static const qrPayments = 'QR payments';
+  static const business = 'Business';
+  static const personal = 'Personal';
+  static const nothingThisNight = 'Nothing saved for this night.';
+
+  // Bought stock
+  static const stockTitle = 'Bought stock';
+  static const stockName = 'What did you buy?';
+  static const stockNameHint = 'For example: matcha powder 1kg';
+  static const stockCost = 'Total cost';
+  static const stockNights = 'How many nights will it last?';
+  static const stockBoughtOn = 'Bought on';
+  static String stockPreview(String per, String cost, int nights) =>
+      '$per a night = $cost ÷ $nights nights';
+  static const stockSaved = 'Saved. The cost is shared across those nights.';
+
+  // Report
+  static const reportTitle = 'Report';
+  static const bestSpots = 'Best spots';
+  static const bestSpotsSub = 'average profit a night';
+  static const bestSpotsHow =
+      'Average = total profit at that place ÷ nights there.';
+  static const bestSpotsEmpty =
+      'Pick a place when you start selling, and your spots show here.';
+  static const noPlaceSet = 'No place set';
+  static String nightsCount(int n) => '$n night${n == 1 ? '' : 's'}';
+  static String soldPerNight(int n) => '$n sold a night';
+  static const trend = 'Trend';
+  static const trendSub = 'last 4 weeks';
+  static const trendEmpty =
+      'After about 8 weeks of selling, this shows if sales went up or down.';
+  static const stockInUse = 'Stock in use';
+  static const stockInUseEmpty =
+      'Bought something in bulk? Add it and the cost is shared across the '
+      'nights it lasts.';
+  static String stockUsedOf(int used, int nights) => 'used $used of $nights';
+
+  // Money
+  static const moneyTitle = 'This month';
+  static const moneyEmptyTitle = "Let's see where your money goes";
+  static const moneyEmptyHint =
+      'Start small. Add today\'s spending by hand, or upload one bank '
+      'statement.';
+  static const addByHand = 'Add spending by hand';
+  static const trySampleMoney = 'or try with sample statements';
+  static const sampleMoneyLoaded =
+      'Loaded 3 months of sample Maybank and TNG eWallet statements';
+  static const sampleMoneyBanner = 'You are looking at sample statements.';
+  static const clearSampleMoney = 'Clear sample';
+  static const netFlow = 'Net flow';
+  static const moneyIn = 'Money in';
+  static const moneyOut = 'Money out';
+  static String netWorking(String net, String inn, String out) =>
+      'Net $net = in $inn − out $out';
+  static const topUpsNote = 'Top-ups and rows you left out are not counted.';
+  static const whereItWent = 'Where it went';
+  static String percentWorking(String total) =>
+      '% = category ÷ total spent $total';
+  static const noSpendingMonth = 'No spending this month.';
+  static const recent = 'Recent';
+  static const seeAll = 'See all';
+  static const nothingYet = 'Nothing here yet.';
+  static const allTransactions = 'All transactions';
+  static const theNumbers = 'The numbers';
+  static const theNumbersHint = 'Facts from this month, with the working.';
+  static const noMoneyData =
+      'Add spending or upload a statement first, then the numbers show here.';
+  static const searchTx = 'Search Shopee, GrabFood, Maybank…';
+  static String txCount(int n, String inn, String out) =>
+      '$n transaction${n == 1 ? '' : 's'} · in $inn · out $out';
+  static const tapTxHint =
+      'Tap one to change its category or leave it out of totals.';
+  static const noMatches = 'No matches.';
+  static const category = 'Category';
+  static const leaveOut = 'Leave out of totals';
+  static const leaveOutHint =
+      'For example moving money between your own accounts.';
+  static const leftOut = 'left out';
+  static const deleteTx = 'Delete transaction';
+  static const deleteTxAsk = 'Delete this transaction?';
+  static const whatFor = 'What for?';
+  static const whatForHint = 'Nasi lemak, Grab, petrol…';
+  static const date = 'Date';
+  static const amount = 'Amount';
+  static const enterWhatFor = 'Write what it was for';
+  static const savedTx = 'Saved';
+
+  // Upload statement
+  static const uploadTitle = 'Upload statement';
+  static const whichBank = 'Which bank or e-wallet?';
+  static const chooseStatement = 'Choose your statement';
+  static const chooseStatementHint = 'PDF from online banking, or a CSV export';
+  static const statementPrivate =
+      'Your statement is read on this phone. Nothing is sent anywhere.';
+  static String reading(String name) => 'Reading $name…';
+  static const pdfLocked =
+      'This PDF is locked. Enter its password (often your IC number or date '
+      'of birth).';
+  static const pdfWrongPassword = 'That password did not work. Try again.';
+  static const password = 'Password';
+  static const unlock = 'Unlock and read';
+  static const passwordNotSaved =
+      'The password is used once to open the file and is not saved.';
+  static const pdfScanned =
+      'This PDF looks like a scanned picture. Reading pictures comes in a '
+      'later update. Try a CSV export from your bank instead.';
+  static const noRowsFound =
+      'No transactions found in this file. Try a CSV export from your bank.';
+  static const wrongFileType = 'Please choose a PDF or CSV file.';
+  static const couldNotRead = 'Could not read this file.';
+  static String foundRows(int n) => 'Found $n transaction${n == 1 ? '' : 's'}';
+  static String alreadyAdded(int n) => '$n already added (unticked)';
+  static const untickWrong = 'Untick anything that looks wrong.';
+  static const already = 'already added';
+  static String addRows(int n) => 'Add $n transaction${n == 1 ? '' : 's'}';
+  static String addedRows(int n) => 'Added $n transaction${n == 1 ? '' : 's'}';
+  static const yourStatements = 'Your statements';
+  static String bankRange(int n, String from, String to) =>
+      '$n transaction${n == 1 ? '' : 's'} · $from – $to';
+  static const remove = 'Remove';
+  static String removeBankAsk(String bank) =>
+      'Remove all uploaded $bank transactions?';
+
+  // Money calendar
+  static const greenDays = 'Green';
+  static const orangeDays = 'Orange';
+  static const redDays = 'Red';
+  static String days(int n) => '$n day${n == 1 ? '' : 's'}';
+  static String greenMeans(String threshold) =>
+      'Salary or income of $threshold or more came in';
+  static String orangeMeans(String limit) => 'Normal: spent up to $limit';
+  static String redMeans(String limit) => 'Spent more than $limit';
+  static String limitIs(String limit, String how) =>
+      'Daily limit $limit = $how.';
+  static const fixedNotCounted =
+      "Rent and bills don't count toward the limit.";
+  static const moneyLegend =
+      '\$ salary day · • normal · ! over the limit · tap a day';
+  static const change = 'Change';
+  static const noTxDay = 'No transactions on this day.';
+  static const salaryDay = 'Salary day.';
+  static String overBy(String over, String spent, String limit) =>
+      'Over your limit by $over = $spent − $limit.';
+  static String toSpare(String spare, String limit, String spent) =>
+      'Within your limit, $spare to spare = $limit − $spent.';
+  static const noDailySpending = 'No daily spending.';
+  static String fixedLeftOut(String fixed) =>
+      ' Fixed bills of $fixed are not counted.';
+  static const close = 'Close';
+
+  // Money settings
+  static const moneySettings = 'Calendar colours';
+  static const moneySettingsHint = 'Daily spending limit and salary days';
+  static const ownLimit = 'Daily spending limit · red above this';
+  static String ownLimitHint(String now, String how) =>
+      'Now $now = $how. Leave empty for auto.';
+  static const salaryThreshold = 'Green when income of at least';
+
+  // Calendar
+  static const calendarTitle = 'Calendar';
+  static const calendarStall = 'Stall';
+  static const calendarMoney = 'Money';
+  static const calendarEmptyHint = 'Your nights and spending show here by day.';
+  static const calendarStallEmpty =
+      'Your untung and rugi nights show here once you start selling.';
+  static const calendarLegend = '+ untung · − rugi · – rest day · tap a day';
+  static const prevMonth = 'Previous month';
+  static const nextMonth = 'Next month';
+  static const monthConclusion = 'Month conclusion';
+  static const stallMadeMoney = 'Your stall made money this month';
+  static const stallLostMoney = 'Your stall lost money this month';
+  static const stallBrokeEven = 'Your stall broke even this month';
+  static const profitLabel = 'Profit';
+  static const perNight = 'Per night';
+  static const fullBreakdown = 'Full breakdown';
+  static const soldItems = 'Sold';
+  static const avgPrice = 'Avg price';
+  static const costEach = 'Cost each';
+  static const profitEach = 'Profit each';
+  static const bestNight = 'Best night';
+  static const worstNight = 'Worst night';
+  static const beforeYourTime =
+      'Profit is before paying yourself for your time.';
+  static const noNightsInMonth = 'No nights this month.';
+
+  // Me
+  static const meTitle = 'Me';
+  static const meEmptyHint = 'Your name and stall details go here.';
+  static const editStall = 'Stall details';
+
+  // + sheet
+  static const addTitle = 'What do you want to add?';
+  static const addStartSelling = 'Start selling';
+  static const addDoneTonight = 'Done for tonight';
+  static const addTngScreenshots = 'Add TNG screenshots';
+  static const addBoughtStock = 'Bought stock';
+  static const addSpending = 'Add spending';
+  static const addStatement = 'Upload statement';
+  static const addSplitBill = 'Split a bill';
+  static const loadError =
+      'Could not read your records. Close the app and open it again.';
+  static const comingSoon = 'Belum siap: coming in a later update.';
+  static const setUpFirst = 'Set up your stall first, on the Stall tab.';
+
+  // Split bill
+  static const me = 'Me';
+  static const splitTitle = 'Split a bill';
+  static const splitNew = 'Split a new bill';
+  static const trySampleReceipt = 'Try the sample receipt';
+  static const sampleReceipt = 'Sample receipt';
+  static const billTitleLabel = 'What was it?';
+  static const billTitleHint = 'Shop name, for example Restoran Ali';
+  static const tappingFor = 'Tap what this person had';
+  static const addFriend = 'Add a friend';
+  static const friendName = 'Name';
+  static const rename = 'Rename';
+  static const noItems = 'No items yet. Add what is on the receipt.';
+  static const addItem = 'Add item';
+  static const editItem = 'Edit item';
+  static const itemName = 'Item';
+  static const itemPrice = 'Price of one';
+  static const itemQty = 'How many';
+  static const sharedDish = 'Shared dish, split equally';
+  static const removeItem = 'Remove item';
+  static const untapOne = 'Take one off';
+  static String unitsLeft(int n) => n == 0 ? 'all taken' : '$n left';
+  static String sharedBy(int n) =>
+      n == 0 ? 'shared dish · tap to join' : 'shared by $n';
+  static const chargesTitle = 'Service charge and SST';
+  static const chargesAmounts = 'Printed amounts';
+  static const chargesRates = 'Rates';
+  static const serviceAmount = 'Service charge (RM)';
+  static const sstAmount = 'SST (RM)';
+  static const serviceRate = 'Service charge %';
+  static const sstRate = 'SST %';
+  static const receiptTotal = 'Total printed on the receipt';
+  static const chargesHowAmounts = 'Shared by how much each person ate.';
+  static const chargesHowRates =
+      'Service charge on the food, then SST on food + service charge.';
+  static const rateHint = 'Type a rate like 6 or 10';
+  static const whoPaid = 'Who paid the bill?';
+  static const sharesTitle = 'Shares';
+  static const tapToSeeShares = 'Tap items to see each share.';
+  static String notTappedYet(String items) => 'Not tapped yet: $items';
+  static const everythingTapped = 'Every item is tapped.';
+  static String receiptMatches(String total) =>
+      'Receipt total $total matches the bill.';
+  static String receiptDiffers(String printed, String bill) =>
+      'Receipt total $printed, bill worked out $bill. '
+      'Check prices, service charge and SST.';
+  static const paidTheBill = 'Paid the bill';
+  static String pays(String name) => 'Pays $name';
+  static const roundingNote =
+      'Rounding never costs the payer: they come out at most RM0.01 ahead.';
+  static const saveBill = 'Save bill';
+  static const tapAllFirst = 'Tap every item before saving.';
+  static const startOver = 'Start over';
+  static const billSaved = 'Bill saved';
+  static String paidBack(int paid, int n) => '$paid of $n paid back';
+  static String stillOwedTo(String amount, String name) =>
+      '$amount still owed to $name';
+  static const allSettled = 'All settled';
+  static String whatTheyHad(String name) => 'What $name had';
+  static String sendTo(String name) => 'Send to $name';
+  static const sendToGroup = 'Send to group chat';
+  static const copySummary = 'Copy summary';
+  static const copied = 'Copied';
+  static const noWhatsApp =
+      'Could not open WhatsApp. The message is copied instead.';
+  static const markPaid = 'Mark as paid';
+  static const paid = 'Paid';
+  static const deleteBill = 'Delete bill';
+  static const deleteBillAsk = 'Delete this bill? This cannot be undone.';
+  static String ownShare(String amount) => 'own share $amount';
+  static const yourBills = 'Your bills';
+  static const noBills =
+      'No saved bills yet. Split a bill and save it, and it shows here.';
+  static const searchBills = "Search a shop or a friend's name";
+  static const filterAll = 'All';
+  static const filterOwed = 'Still owed';
+  static const filterPaid = 'All paid';
+  static const noBillsMatch = 'No bills match.';
+  static const friendsOweYou = 'Friends owe you';
+  static const youOwe = 'You owe';
+  static String acrossPeople(int n) =>
+      'from $n share${n == 1 ? '' : 's'} not paid yet';
+  static String acrossBills(int n) => 'on $n bill${n == 1 ? '' : 's'}';
+  static String billLine(String date, String payer, int n) =>
+      '$date · $payer paid · $n people';
+  static const allPaidPill = 'All paid';
+  static String paidPill(int paid, int n) => '$paid/$n paid';
+
+  // Money words
+  static const untung = 'Untung';
+  static const rugi = 'Rugi';
+}

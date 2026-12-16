@@ -1,0 +1,278 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/features/money/sample_money.dart';
+import 'package:share2_money/features/money/upload_screen.dart';
+import 'package:share2_money/import/pdf_lines.dart';
+import 'package:share2_money/money/categories.dart';
+import 'package:share2_money/money/sen.dart';
+import 'package:share2_money/money/spending.dart';
+
+import '../helpers.dart';
+
+const csv =
+    'Date,Description,Debit,Credit\n'
+    '01/12/2026,GRAB RIDE,15.00,\n'
+    '02/12/2026,SALARY DEC,,"3,000.00"\n'
+    '04/12/2026,PETRONAS,60.50,\n';
+
+Future<void> openMoney(WidgetTester tester) => tapTab(tester, S.tabMoney);
+
+/// The sample's totals for December, worked out the same way as the app.
+Totals sampleDecember() {
+  final rows = sampleMoney(testNow);
+  return totals(
+    inMonth([
+      for (final r in rows)
+        Tx(
+          date: r.date,
+          description: r.description,
+          sen: r.sen,
+          dir: r.dir,
+          category: r.category,
+        ),
+    ], 2026, 12),
+  );
+}
+
+void main() {
+  testWidgets('sample statements fill Money, The numbers and the calendar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openMoney(tester);
+    expect(find.text(S.moneyEmptyTitle), findsOneWidget);
+
+    await tapText(tester, S.trySampleMoney);
+    await letSnackBarGo(tester);
+    expect(find.text(S.sampleMoneyBanner), findsOneWidget);
+    final t = sampleDecember();
+    expect(find.text(rm(t.net, sign: true)), findsOneWidget);
+    expect(
+      find.text(S.netWorking(rm(t.net), rm(t.moneyIn), rm(t.moneyOut))),
+      findsOneWidget,
+    );
+
+    // Last month has the salary.
+    await tester.tap(find.byTooltip(S.prevMonth));
+    await settle(tester);
+    expect(find.text('November 2026'), findsOneWidget);
+
+    await tapText(tester, S.theNumbers);
+    expect(find.text('Savings rate'), findsOneWidget);
+    await scrollTo(tester, find.text('Over-limit days'));
+    expect(find.text('Over-limit days'), findsOneWidget);
+    expect(find.textContaining('Aim for'), findsNothing);
+    expect(find.textContaining('could save'), findsNothing);
+    await tester.pageBack();
+    await settle(tester);
+
+    // Money calendar.
+    await tester.tap(find.text(S.tabCalendar));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
+    await settle(tester);
+    await scrollTo(tester, find.textContaining('Daily limit'));
+    expect(find.textContaining("Rent and bills don't count"), findsOneWidget);
+    // 25 Nov is a salary day; December's calendar: open 16 Dec.
+    await scrollToTop(tester);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Wed 16 Dec')));
+    await settle(tester);
+    expect(find.text(S.close), findsOneWidget);
+    await tapText(tester, S.close);
+
+    // Clear the sample.
+    await tapTab(tester, S.tabMoney);
+    await tapText(tester, S.clearSampleMoney);
+    expect(find.text(S.moneyEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets('add spending by hand from +', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(S.tabAdd));
+    await settle(tester);
+    await tapText(tester, S.addSpending);
+    await tester.enterText(field(S.amount), '12.50');
+    await tester.enterText(field(S.whatFor), 'Nasi lemak');
+    await settle(tester);
+    await tapText(tester, S.save);
+
+    await openMoney(tester);
+    // The month's net flow and the row itself.
+    expect(rm(-1250, sign: true), '−RM12.50');
+    expect(find.text('−RM12.50'), findsNWidgets(2));
+    expect(find.text('Nasi lemak'), findsOneWidget);
+  });
+
+  testWidgets('upload a CSV, review, add; the same file again is unticked', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      overrides: [
+        statementPickerProvider.overrideWithValue(
+          () async => (
+            name: 'dec.csv',
+            bytes: Uint8List.fromList(utf8.encode(csv)),
+          ),
+        ),
+      ],
+    );
+    await openMoney(tester);
+    await tapText(tester, S.uploadTitle);
+    await tapText(tester, S.chooseStatement);
+    expect(find.text(S.foundRows(3)), findsOneWidget);
+    expect(find.text('Maybank · in RM3,000.00 · out RM75.50'), findsOneWidget);
+    await tapText(tester, S.addRows(3));
+    expect(find.text(S.addedRows(3)), findsOneWidget);
+    await letSnackBarGo(tester);
+    // 3000.00 − 15.00 − 60.50
+    expect(find.text(rm(292450, sign: true)), findsOneWidget);
+
+    await tapText(tester, S.uploadTitle);
+    expect(find.text(S.yourStatements), findsOneWidget);
+    await tapText(tester, S.chooseStatement);
+    expect(find.textContaining(S.alreadyAdded(3)), findsOneWidget);
+    final add = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text(S.addRows(0)),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+    );
+    expect(add.onPressed, isNull);
+  });
+
+  testWidgets('a locked PDF asks for its password', (tester) async {
+    Future<List<String>> reader(Uint8List b, {String? password}) async {
+      if (password != 'S3cret') throw const PdfLockedException();
+      return [
+        'Statement 2026',
+        '03/12/26 SALE DEBIT 12.50- 4,437.50',
+      ];
+    }
+
+    await pumpApp(
+      tester,
+      overrides: [
+        statementPickerProvider.overrideWithValue(
+          () async => (name: 'dec.pdf', bytes: Uint8List(4)),
+        ),
+        pdfReaderProvider.overrideWithValue(reader),
+      ],
+    );
+    await openMoney(tester);
+    await tapText(tester, S.uploadTitle);
+    await tapText(tester, S.chooseStatement);
+    expect(find.text(S.pdfLocked), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, S.password), 'nope');
+    await tapText(tester, S.unlock);
+    expect(find.text(S.pdfWrongPassword), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, S.password), 'S3cret');
+    await tapText(tester, S.unlock);
+    expect(find.text(S.foundRows(1)), findsOneWidget);
+    expect(find.text('SALE DEBIT'), findsOneWidget);
+  });
+
+  testWidgets('change a category and leave a row out of totals', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openMoney(tester);
+    await tapText(tester, S.trySampleMoney);
+    await letSnackBarGo(tester);
+    await tapText(tester, S.seeAll);
+    expect(find.text(S.allTransactions), findsWidgets);
+
+    await tester.enterText(find.byType(TextField), 'petronas');
+    await settle(tester);
+    await tester.tap(find.text('PETRONAS SETIA ALAM').first);
+    await settle(tester);
+    await tapText(tester, S.leaveOut);
+    await tapText(tester, S.save);
+    expect(find.textContaining(S.leftOut), findsOneWidget);
+    expect(find.textContaining(Category.transport.label), findsWidgets);
+  });
+
+  testWidgets('own daily limit shows in the calendar working', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(S.tabMe));
+    await settle(tester);
+    await tapText(tester, S.moneySettings);
+    await tester.enterText(field(S.ownLimit), '30');
+    await tapText(tester, S.save);
+
+    await tester.tap(find.text(S.tabCalendar));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
+    await settle(tester);
+    await scrollTo(tester, find.textContaining('Daily limit RM30.00'));
+    expect(
+      find.textContaining('Daily limit RM30.00 = your own daily limit.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Money at 200% text', (tester) async {
+    await pumpApp(tester, textScale: 2);
+    await openMoney(tester);
+    await tapText(tester, S.trySampleMoney);
+    await letSnackBarGo(tester);
+    await tapText(tester, S.whereItWent);
+    await tapText(tester, S.theNumbers);
+    await tester.pageBack();
+    await settle(tester);
+    await tapText(tester, S.seeAll);
+    await tester.pageBack();
+    await settle(tester);
+    await tester.tap(find.text(S.tabCalendar));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
+    await settle(tester);
+    await scrollTo(tester, find.text(S.change));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('RM0.00 spending is refused', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(S.tabAdd));
+    await settle(tester);
+    await tapText(tester, S.addSpending);
+    await tester.enterText(field(S.amount), '0');
+    await tester.enterText(field(S.whatFor), 'Test');
+    await settle(tester);
+    await tapText(tester, S.save);
+    expect(find.text(S.moreThanZero), findsOneWidget);
+  });
+
+  testWidgets('a newest-first statement shows its newest month', (
+    tester,
+  ) async {
+    const newestFirst =
+        'Date,Description,Amount\n'
+        '15/12/2026,Tealive,-9.90\n'
+        '30/11/2026,Lotus,-45.00\n'
+        '28/10/2026,Shopee,-20.00\n';
+    await pumpApp(
+      tester,
+      overrides: [
+        statementPickerProvider.overrideWithValue(
+          () async => (
+            name: 'maybank.csv',
+            bytes: Uint8List.fromList(utf8.encode(newestFirst)),
+          ),
+        ),
+      ],
+    );
+    await openMoney(tester);
+    await tapText(tester, S.uploadTitle);
+    await tapText(tester, S.chooseStatement);
+    await tapText(tester, S.addRows(3));
+    await letSnackBarGo(tester);
+    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('Tealive'), findsOneWidget);
+  });
+}

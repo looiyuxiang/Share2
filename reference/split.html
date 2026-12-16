@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share2 bill splitter</title>
+<meta name="claude:search" content="A receipt scanner that splits a restaurant bill instantly. Scan or load a sample receipt, every item shows one dot per unit, each friend picks their name and taps what they ate, and everyone's share updates live with service charge and SST worked out line by line, ready to send on WhatsApp. Royal purple and gold banknote theme, phone-first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheeky money-meme swagger, still exact to the sen
+   IDEA: an engraved banknote: guilloche lines, ink, and a neon sticker cut-out on top
+   PICTURE: an original "Share2 split note" banknote in the hero, outlined in neon
+   COLOUR and TYPE: royal purple #2e1452, cream paper, purple ink, gold #d4af37; DM Serif Display + Inter
+   LAYOUT: one column: scan, people, items, results; live totals bar fixed at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e2,#110a1c);--card:light-dark(#fffdf8,#1b1229);--ink:light-dark(#1a1024,#f6efe0);--mute:light-dark(#685c70,#b9abc4);--line:light-dark(#e2d5b8,#36284a);--co:#2e1452;--yl:#d4af37;
+--guil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M0 30 Q15 0 30 30 T60 30 T90 30 T120 30'/%3E%3Cpath d='M0 30 Q15 60 30 30 T60 30 T90 30 T120 30'/%3E%3Cpath d='M0 20 Q15 -10 30 20 T60 20 T90 20 T120 20'/%3E%3Cpath d='M0 40 Q15 70 30 40 T60 40 T90 40 T120 40'/%3E%3C/g%3E%3C/svg%3E");--neg:light-dark(#c2283f,#ff7a8c);--pos:light-dark(#0f7a52,#5fd9a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+.m{white-space:nowrap;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>if(window.name==='s2embed')document.documentElement.classList.add('embed')</script><style>.embed .top .brand{visibility:hidden}</style>
+
+<style>
+.top{background:var(--co) var(--guil);color:#fff;padding:16px 0;border-bottom:1px solid #ffffff1a}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font:400 26px "DM Serif Display",serif}.brand i{font-style:normal;color:var(--yl)}
+.top button{background:var(--yl);border:2px solid #111;color:#111;min-height:40px;font-size:14px}
+.hero{background:var(--co) var(--guil);color:#fff;padding:14px 0 36px;overflow:hidden}
+.hero .wrap{display:grid;gap:4px}
+.hero h1{font-size:clamp(44px,11vw,72px);letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--yl)}
+.note{display:block;width:min(100%,520px);margin:18px auto 6px;transform:rotate(-3deg);filter:drop-shadow(4px 0 0 var(--yl)) drop-shadow(-4px 0 0 var(--yl)) drop-shadow(0 4px 0 var(--yl)) drop-shadow(0 -4px 0 var(--yl)) drop-shadow(0 14px 18px #0007)}
+.note text{font-family:"DM Serif Display",Georgia,serif}
+.hero p{color:#e9dcc0;max-width:38ch;margin:12px 0 22px;font-size:17px}
+.bigscan{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--yl);color:#111;border:3px solid #111;border-radius:16px;min-height:66px;font:800 20px "Plus Jakarta Sans",sans-serif;cursor:pointer;overflow:hidden;box-shadow:6px 6px 0 #1c0d33;transition:transform .12s,box-shadow .12s}
+.bigscan:active{transform:translate(4px,4px);box-shadow:2px 2px 0 #1c0d33}
+.bigscan input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.alt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.alt button{flex:1 1 160px;background:#1c0d3366;border:1.5px solid #ffffff55;color:#fff;min-height:52px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0}
+.steps3 div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:14px}
+.steps3 b{display:block;font:800 17px "Plus Jakarta Sans",sans-serif;color:var(--co)}
+#scanS{min-height:1.4em;margin-top:10px;color:#fff;font-weight:600}
+</style>
+<header class="top"><div class="wrap row"><div class="brand">Share<i>2</i></div><div style="display:flex;gap:6px"><button id="histBtn">🕘 History</button><button id="newBill" hidden>New bill</button></div></div></header>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <h1>Scan. Tap. <em>Split.</em></h1>
+    <svg class="note" viewBox="0 0 520 240" role="img" aria-label="Share2 split note, a playful banknote">
+      <defs>
+        <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V4" stroke="#2e1452" stroke-width="1.2"/></pattern>
+        <radialGradient id="pap" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#faf5e8"/><stop offset="1" stop-color="#e3d09a"/></radialGradient>
+      </defs>
+      <rect x="2" y="2" width="516" height="236" rx="10" fill="url(#pap)" stroke="#2e1452" stroke-width="3"/>
+      <rect x="14" y="14" width="492" height="212" rx="6" fill="none" stroke="#2e1452" stroke-width="1.5"/>
+      <rect x="20" y="20" width="480" height="200" rx="4" fill="none" stroke="#2e1452" stroke-width=".8" stroke-dasharray="2 3"/>
+      <g id="ros" fill="none" stroke="#2e1452" stroke-opacity=".55" stroke-width=".9"></g>
+      <circle cx="260" cy="120" r="70" fill="#faf5e8" stroke="#2e1452" stroke-width="2.5"/>
+      <circle cx="260" cy="120" r="62" fill="url(#hatch)" opacity=".35"/>
+      <circle cx="260" cy="120" r="62" fill="none" stroke="#2e1452" stroke-width="1"/>
+      <text x="260" y="162" text-anchor="middle" font-size="120" fill="#2e1452">2</text>
+      <text x="260" y="44" text-anchor="middle" font-size="20" fill="#2e1452" letter-spacing="3">BANK OF SHARE2</text>
+      <text x="260" y="214" text-anchor="middle" font-size="12" fill="#2e1452" letter-spacing="1.5">GOOD FOR ONE FAIR SPLIT · NO MORE “NANTI I BAYAR”</text>
+      <text x="44" y="66" font-size="34" fill="#2e1452">RM</text><text x="476" y="198" text-anchor="end" font-size="34" fill="#2e1452">RM</text>
+      <text x="44" y="198" font-size="13" fill="#2e1452" letter-spacing="2">S2 0000 0002</text>
+      <text x="476" y="62" text-anchor="end" font-size="13" fill="#2e1452" letter-spacing="2">SPLIT NOTE</text>
+      <g fill="none" stroke="#2e1452" stroke-width="1.2"><circle cx="105" cy="130" r="28"/><circle cx="105" cy="130" r="20"/><circle cx="415" cy="110" r="28"/><circle cx="415" cy="110" r="20"/></g>
+      <text x="105" y="137" text-anchor="middle" font-size="20" fill="#2e1452">½</text><text x="415" y="117" text-anchor="middle" font-size="20" fill="#2e1452">½</text>
+    </svg>
+    <p>Snap the bill, everyone taps what they ate, and each person's share is ready, with service charge and SST included.</p>
+    <label class="bigscan"><input type="file" accept="image/*" capture="environment" class="scanIn" aria-label="Scan a receipt">📷 Scan receipt</label>
+    <div class="alt"><button id="demoBtn">🧾 Try a sample receipt</button><button id="manualBtn">✎ Type items in</button></div>
+    <div id="scanS" role="status"></div>
+  </div>
+</section>
+<section class="wrap hist" id="hist"></section>
+
+<style>
+.bill{display:none;padding-top:18px;padding-bottom:150px}
+.bill.on{display:block}
+.bh{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.bh input{font:400 32px "DM Serif Display",serif;border:0;background:transparent;padding:0;width:100%;min-height:40px}
+.sec{margin-top:18px}
+.sec>h2{font-size:24px;margin-bottom:6px}
+.rc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.rc summary{cursor:pointer;font-weight:600;font-size:14px}
+.rc img{width:100%;max-height:380px;object-fit:contain;border-radius:8px;margin-top:8px}
+.paper{position:relative;overflow:hidden;background:#fffdf6;color:#222;font:13px/1.45 "Courier New",ui-monospace,monospace;padding:16px 16px 20px;margin:10px auto 2px;max-width:300px;box-shadow:0 6px 18px #0002}
+.rh{text-align:center;font-weight:700;font-size:15px}.rs{text-align:center;font-size:11px;color:#666}
+.rd{border-top:1.5px dashed #999;margin:8px 0}.rl{display:flex;justify-content:space-between;gap:10px}.rt{font-weight:700;font-size:15px}
+.beam{display:none;position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(transparent,#2f45e855 70%,#2f45e8);border-bottom:2px solid #2f45e8}
+.scanning .beam{display:block;animation:beam 1.6s ease-in-out infinite}
+@keyframes beam{0%{transform:translateY(-46px)}100%{transform:translateY(460px)}}
+.who{display:flex;gap:6px;flex-wrap:wrap}
+.who button{border-radius:99px;min-height:44px;font-size:15px}
+.who button[aria-pressed=true]{background:var(--yl);color:#111;border:2px solid #111;box-shadow:3px 3px 0 var(--co)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.names{display:grid;gap:6px;margin-top:8px}
+.names .r{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
+.names input,.ed input{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+.items{display:grid;gap:8px}
+.item{background:var(--card);border:1.5px solid var(--line);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line);border-radius:14px;padding:8px 10px 10px 14px;display:grid;gap:8px}
+.ih{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.itap{display:grid;gap:2px;text-align:left;background:transparent;border:0;padding:4px 0;font-weight:400;min-height:60px}
+.itap .nm{font:400 20px "DM Serif Display",serif}.itap .pr{font-size:13px;color:var(--mute)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+.dots i{width:22px;height:22px;border-radius:50%;border:2px solid #15162b22}
+.dots i.e{background:transparent;border:2px dashed var(--mute)}
+.dots em{font-style:normal;font-size:12px;color:var(--mute);margin-left:2px}
+.item.full .nm::after{content:" ✓";color:var(--pos)}
+.ia{display:flex;gap:6px;align-items:center}.ia button{width:44px;padding:0}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 90px 64px;gap:6px}
+.edb{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.cb{display:flex;align-items:center;gap:8px;font-size:14px}.cb input{width:20px;height:20px}
+.del{color:var(--neg);background:transparent}
+.chg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chg label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.chg input{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+</style>
+<main class="bill wrap" id="bill">
+  <div class="bh"><input id="title" aria-label="Bill name" placeholder="Bill name"></div>
+  <div id="rcpt"></div>
+  <div class="sec"><h2>Who is tapping?</h2><p class="small" style="margin:0 0 8px">Pick your name, then tap the dishes you had. Pass the phone along.</p><div class="who" id="people"></div><div class="names" id="names" hidden></div></div>
+  <div class="sec"><h2>Tap what you ate</h2><div class="items" id="items"></div><button id="addItem" style="margin-top:8px;width:100%">+ Add item</button></div>
+  <div class="sec"><h2>Service charge &amp; SST</h2><div class="seg2" id="chgSeg"><button data-chg="amt">RM printed on receipt</button><button data-chg="pct">As percent</button></div>
+    <div class="chg" style="margin-top:8px"><label><span id="svcL">Service charge</span><input id="svc" inputmode="decimal"></label><label><span id="sstL">SST</span><input id="sst" inputmode="decimal"></label></div><p class="small" id="chgNote" style="margin:6px 0 0"></p></div>
+
+<style>
+.res{background:var(--card);border:1.5px solid var(--line);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line);border-radius:16px;padding:14px 16px}
+.res h3{font-size:22px;display:flex;justify-content:space-between;gap:10px}
+.res .l{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);padding:3px 0}
+.res .l.tot{color:var(--ink);font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.check{border-radius:12px;padding:10px 14px;font-size:14px;background:light-dark(#fff1c2,#3a2f12)}
+.check.ok{background:light-dark(#dff6ea,#163326)}
+.payer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.payer select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.share{display:flex;gap:8px;flex-wrap:wrap}
+.share a,.share button{flex:1 1 160px;min-height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
+.share a{background:#25d366;color:#08311a}
+</style>
+  <div class="sec" id="resSec"><h2>Everyone's share</h2><div id="check" class="check"></div><div id="res" style="display:grid;gap:8px;margin-top:8px"></div>
+    <div class="payer" style="margin-top:14px"><span>Who paid the bill?</span><select id="payer" aria-label="Who paid"></select></div>
+    <button id="saveBill" class="savebtn">✓ Save bill &amp; send to everyone</button><p class="small" id="saveWhy" style="text-align:center;margin:6px 0 0"></p>
+  </div>
+</main>
+<main class="wrap done" id="done"></main>
+
+<style>
+.seg2{display:flex;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:4px}
+.seg2 button{flex:1;border:0;min-height:40px;font-size:14px;background:transparent}
+.seg2 button[aria-pressed=true]{background:var(--co);color:#fff}
+.savebtn{width:100%;margin-top:16px;min-height:60px;background:var(--yl);color:#111;border:3px solid #111;border-radius:16px;font:800 18px "Plus Jakarta Sans",sans-serif;box-shadow:5px 5px 0 var(--co)}
+.savebtn:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
+.hist{padding-top:20px;padding-bottom:40px;display:grid;gap:8px}
+.hist h2{font-size:26px}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hh button{min-height:40px;font-size:14px}
+.hsum{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.hsum div{background:var(--co) var(--guil);color:#fff;border-radius:14px;padding:12px 14px}
+.hsum b{display:block;font:400 26px "DM Serif Display",serif;color:var(--yl)}.hsum span{font-size:13px;color:#e9dcc0}
+#hq{min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px}
+.mo{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--mute);text-transform:none}
+.empty2{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:400}
+.hb b{font:400 19px "DM Serif Display",serif}.hb .a{font-weight:700;text-align:right}.hb .s{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--line)}
+.pill.ok{background:#5fd9a355;color:var(--pos)}
+.done{display:none;padding-top:20px;padding-bottom:60px}.done.on{display:block}
+.done h1{font-size:clamp(38px,9vw,54px)}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--yl);border-right:2px solid #111}
+.pc{background:var(--card);border:1.5px solid var(--line);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.pc h3{font-size:22px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pc.paid{opacity:.7}.pc.paid h3 .m{text-decoration:line-through}
+.pc details{font-size:14px;color:var(--mute)}.pc summary{cursor:pointer}
+.pc .l{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.pa{display:flex;gap:8px;flex-wrap:wrap}
+.pa a,.pa button{flex:1 1 140px;min-height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
+.pa a.wa{background:#25d366;color:#08311a}
+.pa button.on{background:var(--pos);border-color:var(--pos);color:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--co) var(--guil);border-top:3px solid var(--yl);color:#fff;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));display:none;box-shadow:0 -8px 24px #0003}
+.bar.on{display:block}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bar .tt{display:flex;gap:6px;overflow-x:auto;flex:1}
+.bar .tt span{flex:none;background:#ffffff22;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.bar button{background:var(--yl);border:2px solid #111;color:#111;flex:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+</style>
+<div class="bar" id="bar"><div class="in"><div class="tt" id="tt"></div><button id="seeRes">See shares</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=sen=>(sen<0?'−':'')+'RM'+(Math.abs(sen)/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const toSen=v=>Math.round((parseFloat(String(v).replace(/[^\d.]/g,''))||0)*100);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const COLS=['#d4af37','#7fd3ff','#ff9eb0','#ffb347','#c6a8ff','#5fd9a3','#ffe08a','#f5b3ff'];
+const KEY='share2.bill';
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').classList.remove('on'),2200)};
+{const g=document.getElementById('ros');if(g){let s='';for(let i=0;i<36;i++)s+=`<ellipse cx="260" cy="120" rx="112" ry="38" transform="rotate(${i*5} 260 120)"/>`;for(let i=0;i<24;i++)s+=`<ellipse cx="105" cy="130" rx="44" ry="14" transform="rotate(${i*7.5} 105 130)"/><ellipse cx="415" cy="110" rx="44" ry="14" transform="rotate(${i*7.5} 415 110)"/>`;g.innerHTML=s}}
+let sample=null;
+if(window.name==='s2embed'&&window.parent!==window){const W={};let n=0;addEventListener('message',e=>{const d=e.data;if(e.source!==window.parent||!d||d.t!=='s2scanR'||!W[d.id])return;const p=W[d.id];delete W[d.id];d.err?p[1]({code:d.err}):p[0](d.value)});
+  sample={json:(prompt,opts)=>new Promise((res,rej)=>{const id=++n;W[id]=[res,rej];window.parent.postMessage({t:'s2scan',id,prompt,images:(opts&&opts.images)||[]},'*')})}}
+else (async()=>{try{sample=await claude.use('sample')}catch(e){}})();
+
+const fresh=()=>({title:'',items:[],chg:'pct',svc:10,sst:6,svcAmt:0,sstAmt:0,rtotal:0,people:[{id:uid(),name:'Me'},{id:uid(),name:'Friend 1'},{id:uid(),name:'Friend 2'}],tapper:null,payer:null,rcpt:null,editNames:false});
+let B=null;try{B=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let H=[];try{H=JSON.parse(localStorage.getItem('share2.history'))||[]}catch(e){}
+const saveH=()=>{try{localStorage.setItem('share2.history',JSON.stringify(H))}catch(e){}};
+let view='home',doneId=null;
+const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'})};
+function alloc(total,w){const W=w.reduce((a,b)=>a+b,0);if(!W||!total)return w.map(()=>0);const raw=w.map(x=>total*x/W),fl=raw.map(Math.floor);let r=total-fl.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(r>0){fl[i]++;r--}});return fl}
+const save=()=>{try{const c={...B,rcpt:B.rcpt&&B.rcpt.demo?{demo:1}:null};localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const col=id=>COLS[Math.max(0,B.people.findIndex(p=>p.id===id))%COLS.length];
+const pname=id=>(B.people.find(p=>p.id===id)||{name:'?'}).name;
+
+function split(){const sub={},il={};
+  B.items.forEach(it=>{const q=it.q||1,c=it.c||{};
+    if(it.sh){const w=Object.keys(c).filter(k=>c[k]>0&&B.people.some(p=>p.id===k)),n=w.length;if(!n)return;const tot=it.p*q,b=Math.floor(tot/n),r=tot-b*n;
+      w.forEach((id,i)=>{const v=b+(i<r?1:0);sub[id]=(sub[id]||0)+v;(il[id]=il[id]||[]).push([`${it.n} (${q>1?q+' × '+RM(it.p)+' = ':''}${RM(tot)} shared ÷ ${n})`,v])})}
+    else Object.entries(c).forEach(([id,k])=>{if(!k||!B.people.some(p=>p.id===id))return;const v=k*it.p;sub[id]=(sub[id]||0)+v;(il[id]=il[id]||[]).push([`${it.n}: ${k} × ${RM(it.p)}`,v])})});
+  const shares={},lines={};let total=0;const food=B.items.reduce((a,it)=>a+it.p*(it.q||1),0);
+  const ids=B.people.map(p=>p.id).filter(id=>sub[id]);
+  if(B.chg==='amt'){const tapped=ids.reduce((a,id)=>a+sub[id],0),w=[...ids.map(id=>sub[id]),Math.max(0,food-tapped)],sv=alloc(B.svcAmt,w),tx=alloc(B.sstAmt,w);
+    ids.forEach((id,k)=>{shares[id]=sub[id]+sv[k]+tx[k];total+=shares[id];lines[id]=[...il[id],...(B.svcAmt?[[`Service charge: ${RM(sub[id])} ÷ ${RM(food)} food × ${RM(B.svcAmt)}`,sv[k]]]:[]),...(B.sstAmt?[[`SST: ${RM(sub[id])} ÷ ${RM(food)} food × ${RM(B.sstAmt)}`,tx[k]]]:[])]})}
+  else ids.forEach(id=>{const s=sub[id],sv=Math.round(s*B.svc/100),tx=Math.round((s+sv)*B.sst/100);shares[id]=s+sv+tx;total+=shares[id];
+    lines[id]=[...il[id],...(B.svc?[[`Service charge ${B.svc}% of ${RM(s)}`,sv]]:[]),...(B.sst?[[`SST ${B.sst}% of ${RM(s+sv)}`,tx]]:[])]});
+  const left=[];B.items.forEach(it=>{if(!it.p)return;const k=Object.entries(it.c||{}).filter(([id])=>B.people.some(p=>p.id===id)).reduce((a,[,v])=>a+v,0);if(it.sh?!k:k<(it.q||1))left.push(it.sh?`${it.n} (shared)`:`${it.n} ×${(it.q||1)-k}`)});
+  return{shares,lines,total,left,food}}
+
+// ---------- demo receipt
+const DEMO={shop:'Restoran Ali Maju',items:[['Nasi Lemak Ayam',1200,3],['Ice Lemon Tea',1000,2],['Roti Canai',200,2],['Teh Tarik',300,2],['Maggi Goreng',900,1]],svc:10,sst:6};
+function demoT(){const sub=DEMO.items.reduce((a,[,p,q])=>a+p*q,0),sv=Math.round(sub*DEMO.svc/100),tx=Math.round((sub+sv)*DEMO.sst/100);return{sub,sv,tx,tot:sub+sv+tx}}
+function receiptHTML(){const r=B.rcpt;if(!r)return'';
+  if(r.img)return`<details class="rc" open><summary>Your receipt</summary><img src="${esc(r.img)}" alt="Receipt photo"></details>`;
+  const t=demoT(),f=v=>(v/100).toFixed(2),ln=(a,b)=>`<div class="rl"><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+  const d=new Date().toLocaleDateString('en-MY',{day:'2-digit',month:'2-digit',year:'numeric'});
+  return`<details class="rc" ${r.scanning?'open':''}><summary>${r.scanning?'Scanning sample receipt…':'Sample receipt'}</summary><div class="paper ${r.scanning?'scanning':''}"><div class="rh">${esc(DEMO.shop)}</div><div class="rs">No. 12, Jalan Universiti, 81310 Skudai, Johor<br>Table 7 · ${esc(d)} · 21:42</div><div class="rd"></div>`+
+    DEMO.items.map(([n,p,q])=>ln(`${q} x ${n}`,f(p*q))+`<div class="rs" style="text-align:left;margin:-2px 0 4px 18px">@ ${f(p)}</div>`).join('')+`<div class="rd"></div>`+
+    ln('Subtotal',f(t.sub))+ln(`Service charge ${DEMO.svc}%`,f(t.sv))+ln(`SST ${DEMO.sst}%`,f(t.tx))+`<div class="rd"></div><div class="rl rt"><span>TOTAL</span><span>RM ${f(t.tot)}</span></div><div class="rs" style="margin-top:8px">Terima kasih! Datang lagi.</div><i class="beam"></i></div></details>`}
+function runDemo(){view='bill';const ppl=B&&B.people;B=fresh();if(ppl&&ppl.length)B.people=ppl;B.title=DEMO.shop;B.rcpt={demo:1,scanning:true};B.tapper=B.people[0].id;B.payer=B.people[0].id;render();window.scrollTo({top:0});
+  setTimeout(()=>{const t=demoT();B.items=DEMO.items.map(([n,p,q])=>({id:uid(),n,p,q,c:{}}));B.svc=DEMO.svc;B.sst=DEMO.sst;B.chg='amt';B.svcAmt=t.sv;B.sstAmt=t.tx;B.rtotal=t.tot;B.rcpt={demo:1};save();render();toast('5 items found. Pick a name and start tapping.')},1700)}
+
+// ---------- real scan
+async function shrink(f){const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function scan(f){const s=$('scanS');
+  if(!sample){s.textContent='Photo scanning works when Share2 is opened in Claude. Try the sample receipt, or type items in.';return}
+  s.textContent='Reading your receipt…';
+  try{const img=await shrink(f);
+    const r=await sample.json(`Read this restaurant or shop receipt from Malaysia. Reply with JSON only, in this shape:
+{"shop":"name of the shop or empty","items":[{"name":"Nasi lemak ayam","unit_price":12.00,"qty":3}],"subtotal":50.00,"service_charge_amount":5.00,"service_charge_percent":10,"sst_amount":3.30,"sst_percent":6,"total":58.30}
+Rules: unit_price is the price of ONE unit in RM. If the receipt only shows a line total, divide it by the quantity. qty is a whole number. Do not list subtotal, service charge, tax, SST, rounding, total, cash, change or payment lines as items. If a discount applies to one item, lower that item's price. Copy the service charge and SST amounts in RM exactly as printed; use 0 when there is none. Give the percents if printed, otherwise work them out. total is the final amount printed on the receipt, or 0 if you cannot see it.`,{images:[img],modelTier:'default'});
+    const items=(r&&Array.isArray(r.items)?r.items:[]).map(x=>({id:uid(),n:String(x.name||'Item').slice(0,40),p:Math.round((+x.unit_price||0)*100),q:Math.max(1,Math.min(99,Math.round(+x.qty||1))),c:{}})).filter(x=>x.p>0);
+    if(!items.length)throw{code:'empty'};
+    const people=B&&B.people?B.people:fresh().people;B=fresh();B.people=people;B.items=items;B.svc=Math.max(0,+r.service_charge_percent||0);B.sst=Math.max(0,+r.sst_percent||0);B.svcAmt=Math.max(0,Math.round((+r.service_charge_amount||0)*100));B.sstAmt=Math.max(0,Math.round((+r.sst_amount||0)*100));B.chg=(B.svcAmt||B.sstAmt)?'amt':'pct';B.rtotal=Math.round((+r.total||0)*100);view='bill';
+    B.title=String(r.shop||'').slice(0,40)||'Makan';B.rcpt={img:URL.createObjectURL(img)};B.tapper=B.people[0].id;B.payer=B.people[0].id;s.textContent='';save();render();window.scrollTo({top:0});toast(`${items.length} items found. Pick a name and start tapping.`)}
+  catch(e){s.textContent=e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Scanning needs your permission for Claude. Try the sample receipt meanwhile.':'Could not read that photo. Try a flat, well-lit photo of the whole receipt.'}}
+document.querySelectorAll('.scanIn').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files[0];if(f)scan(f);e.target.value=''}));
+
+// ---------- render
+function render(){
+  const has=B&&(B.items.length||B.rcpt);if(view==='bill'&&!has)view='home';if(view==='home'&&has&&!render.skip)view='bill';
+  $('hero').style.display=view==='home'?'':'none';$('hist').style.display=view==='home'||view==='hist'?'':'none';$('histBtn').textContent=view==='hist'?'Home':`🕘 History${H.length?' ('+H.length+')':''}`;$('bill').classList.toggle('on',view==='bill');$('done').classList.toggle('on',view==='done');
+  $('newBill').hidden=view==='home'||view==='hist';$('newBill').textContent=view==='done'?'← Back':'New bill';
+  if(view==='home'||view==='hist'){$('bar').classList.remove('on');renderHist(view==='hist');return}
+  if(view==='done'){$('bar').classList.remove('on');renderDone();return}
+  if(!B.people.some(p=>p.id===B.tapper))B.tapper=B.people[0]&&B.people[0].id;
+  if(!B.people.some(p=>p.id===B.payer))B.payer=B.people[0]&&B.people[0].id;
+  $('title').value=B.title;$('rcpt').innerHTML=receiptHTML();
+  $('people').innerHTML=B.people.map(p=>`<button data-tapper="${esc(p.id)}" aria-pressed="${p.id===B.tapper}"><span class="dot" style="background:${col(p.id)}"></span>${esc(p.name)}</button>`).join('')+`<button data-act="names">${B.editNames?'Done':'✎ Names'}</button>`;
+  $('names').hidden=!B.editNames;
+  if(B.editNames)$('names').innerHTML=B.people.map((p,i)=>`<div class="r"><input data-pn="${i}" value="${esc(p.name)}" aria-label="Name ${i+1}"><button data-prm="${i}" aria-label="Remove ${esc(p.name)}" ${B.people.length<2?'disabled':''}>✕</button></div>`).join('')+`<button data-act="addp">+ Add person</button>`;
+  renderItems();renderChg();renderRes();
+}
+function renderChg(){const a=B.chg==='amt';document.querySelectorAll('[data-chg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.chg===B.chg));
+  $('svcL').textContent=a?'Service charge (RM)':'Service charge %';$('sstL').textContent=a?'SST (RM)':'SST %';
+  $('svc').value=a?(B.svcAmt/100).toFixed(2):B.svc;$('sst').value=a?(B.sstAmt/100).toFixed(2):B.sst;chgNote()}
+function chgNote(){const food=B.items.reduce((x,it)=>x+it.p*(it.q||1),0);$('chgNote').textContent=B.chg==='amt'?`Shared by how much each person ate. Food total ${RM(food)} + charges ${RM(B.svcAmt+B.sstAmt)} = ${RM(food+B.svcAmt+B.sstAmt)}.`:`Service charge on each person's food, then SST on food + service charge.`}
+function renderItems(){
+  if(B.rcpt&&B.rcpt.scanning){$('items').innerHTML='<p class="small">Reading the receipt…</p>';return}
+  $('items').innerHTML=B.items.map((it,i)=>{const c=it.c||{},q=it.q||1,valid=Object.entries(c).filter(([id,v])=>v&&B.people.some(p=>p.id===id));const taken=valid.reduce((a,[,v])=>a+v,0);let dots='';
+    if(it.sh){dots=valid.map(([id])=>`<i style="background:${col(id)}" title="${esc(pname(id))}"></i>`).join('')+`<em>${valid.length?'shared by '+valid.length:'shared dish · tap to join'}</em>`}
+    else{valid.forEach(([id,k])=>{for(let x=0;x<k;x++)dots+=`<i style="background:${col(id)}" title="${esc(pname(id))}"></i>`});for(let x=taken;x<q;x++)dots+='<i class="e"></i>';dots+=`<em>${taken>=q?'all taken':`${q-taken} left`}</em>`}
+    const full=it.sh?valid.length>0:taken>=q,mine=c[B.tapper]||0;
+    return`<div class="item ${full?'full':''}"><div class="ih"><button class="itap" data-tap="${i}"><span class="nm">${esc(it.n||'New item')}</span><span class="pr m">${RM(it.p)}${q>1?` × ${q} = ${RM(it.p*q)}`:''}</span><span class="dots">${dots}</span></button><div class="ia"><button data-minus="${i}" ${mine?'':'disabled'} aria-label="Untap one">−</button><button data-edit="${i}" aria-label="Edit item">✎</button></div></div>`+
+     (it.ed?`<div class="ed"><input data-in="${i}" value="${esc(it.n)}" placeholder="Item name" aria-label="Item name"><input data-ip="${i}" inputmode="decimal" value="${it.p?(it.p/100).toFixed(2):''}" placeholder="Price" aria-label="Price of one"><input data-iq="${i}" inputmode="numeric" value="${q}" aria-label="Quantity"></div><div class="small">Name · price of one · quantity</div><div class="edb"><label class="cb"><input type="checkbox" data-sh="${i}" ${it.sh?'checked':''}> Shared dish, split equally</label><button class="del" data-irm="${i}">Remove</button></div>`:'')+`</div>`}).join('')||'<p class="small">No items yet. Add them below.</p>';
+}
+function renderRes(){const s=split(),ids=Object.keys(s.shares);
+  const ok=!s.left.length&&s.total>0;
+  let ck=s.left.length?`<b>Not tapped yet:</b> ${esc(s.left.join(', '))}`:s.total?'Every item is tapped ✓':'Tap items to see shares.';
+  if(B.rtotal&&s.total)ck+=`<br>Receipt total ${RM(B.rtotal)} · tapped total ${RM(s.total)}${B.rtotal===s.total?' ✓ exact match':Math.abs(B.rtotal-s.total)<=5?' ✓ (a sen or two off is just rounding)':s.left.length?'':' · check prices, service charge and SST'}`;
+  $('check').innerHTML=ck;$('check').classList.toggle('ok',ok);
+  $('res').innerHTML=ids.map(id=>`<div class="res"><h3><span><span class="dot" style="background:${col(id)}"></span>${esc(pname(id))}</span><span class="m">${RM(s.shares[id])}</span></h3>`+s.lines[id].map(([l,v])=>`<div class="l"><span>${esc(l)}</span><span class="m">${RM(v)}</span></div>`).join('')+`<div class="l tot"><span>${id===B.payer?'Paid the bill':`Pays ${esc(pname(B.payer))}`}</span><span class="m">${RM(s.shares[id])}</span></div></div>`).join('');
+  $('payer').innerHTML=B.people.map(p=>`<option value="${esc(p.id)}" ${p.id===B.payer?'selected':''}>${esc(p.name)}</option>`).join('');
+  $('tt').innerHTML=B.people.map(p=>`<span><span class="dot" style="background:${col(p.id)}"></span>${esc(p.name)} ${RM(s.shares[p.id]||0)}</span>`).join('')+(s.left.length?`<span style="background:#ffd23f33">${s.left.length} left</span>`:'');
+  $('bar').classList.toggle('on',B.items.length>0);
+  const sv=$('saveBill');sv.disabled=!ok;$('saveWhy').textContent=ok?'Saves the bill so you can track who has paid you back.':s.total?`Tap the ${s.left.length} item${s.left.length>1?'s':''} left before saving.`:'Tap items first.';
+}
+function personMsg(r,p){return`Hi ${p.name}! Your share for ${r.title} (${fmtD(r.date)}):\n`+p.lines.map(l=>`• ${l[0]} = ${RM(l[1])}`).join('\n')+`\nTotal: ${RM(p.amt)}\nPlease pay ${r.payer}. Thanks! 🙏\n— split with Share2`}
+function groupMsg(r){return[`🧾 ${r.title} · ${fmtD(r.date)} · ${RM(r.total)}`,`${r.payer} paid. Please pay back:`,...r.people.filter(p=>!p.isPayer).map(p=>`• ${p.name}: ${RM(p.amt)}${p.paid?' ✓ paid':''}`),'','— split with Share2'].join('\n')}
+function saveBill(){const s=split();if(s.left.length||!s.total)return;
+  const r={id:uid(),title:B.title.trim()||'Bill',date:isoToday(),total:s.total,payer:pname(B.payer),people:B.people.filter(p=>s.shares[p.id]).map(p=>({name:p.name,amt:s.shares[p.id],lines:s.lines[p.id],isPayer:p.id===B.payer,paid:p.id===B.payer}))};
+  if(!r.people.some(p=>p.isPayer))r.people.push({name:r.payer,amt:0,lines:[],isPayer:true,paid:true});
+  H.unshift(r);saveH();backTo='home';const ppl=B.people;B=fresh();B.people=ppl;save();view='done';doneId=r.id;render();window.scrollTo({top:0});toast('Bill saved')}
+function owing(r){const o=r.people.filter(p=>!p.isPayer);return{n:o.length,paid:o.filter(p=>p.paid).length,left:o.filter(p=>!p.paid).reduce((a,p)=>a+p.amt,0)}}
+let hf='all';
+function renderHist(full){
+  const tot=H.reduce((a,r)=>a+owing(r).left,0),unpaidN=H.filter(r=>owing(r).left>0).length;
+  if(!H.length){$('hist').innerHTML=full?'<h2>History</h2><div class="empty2">No saved bills yet. Split a bill and tap <b>Save</b>, and it will show up here.</div>':'';return}
+  let list=H;if(full&&hf==='unpaid')list=H.filter(r=>owing(r).left>0);if(full&&hf==='paid')list=H.filter(r=>!owing(r).left);
+  const q=full?($('hq')?$('hq').value.trim().toLowerCase():''):'';if(q)list=list.filter(r=>(r.title+' '+r.people.map(p=>p.name).join(' ')).toLowerCase().includes(q));
+  const shown=full?list:list.slice(0,3);let last='',rows='';
+  shown.forEach(r=>{const mo=new Date(r.date+'T00:00').toLocaleDateString('en-MY',{month:'long',year:'numeric'});if(full&&mo!==last){rows+=`<p class="mo">${esc(mo)}</p>`;last=mo}
+    const o=owing(r);rows+=`<button class="hb" data-open="${esc(r.id)}"><b>${esc(r.title)}</b><span class="a m">${RM(r.total)}</span><span class="s">${esc(fmtD(r.date))} · ${esc(r.payer)} paid · ${r.people.length} people</span><span>${o.paid===o.n?'<span class="pill ok">All paid ✓</span>':`<span class="pill">${o.paid}/${o.n} paid</span>`}</span></button>`});
+  const sum=`<div class="hsum"><div><b class="m">${RM(tot)}</b><span>still owed across ${unpaidN} bill${unpaidN===1?'':'s'}</span></div><div><b>${H.length}</b><span>bills saved</span></div></div>`;
+  if(!full){$('hist').innerHTML=`<div class="hh"><h2>Your bills</h2><button data-all="1">See all ${H.length} →</button></div>`+sum+rows;return}
+  const qv=$('hq')?$('hq').value:'';
+  $('hist').innerHTML=`<h2 style="font-size:36px">History</h2>`+sum+`<input id="hq" type="search" placeholder="Search a shop or a friend's name" value="${esc(qv)}" aria-label="Search bills"><div class="seg2">${[['all','All'],['unpaid','Still owed'],['paid','All paid']].map(([k,l])=>`<button data-hf="${k}" aria-pressed="${hf===k}">${l}</button>`).join('')}</div>`+(rows||'<div class="empty2">No bills match.</div>');
+  if(q){const el=$('hq');el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+function renderDone(){const r=H.find(x=>x.id===doneId);if(!r){view='home';render();return}const o=owing(r);
+  $('done').innerHTML=`<h1>${esc(r.title)}</h1><p class="small" style="font-size:15px;margin:6px 0 0">${esc(fmtD(r.date))} · Total ${RM(r.total)} · ${esc(r.payer)} paid</p>
+  <div class="prog"><i style="width:${o.n?o.paid/o.n*100:100}%"></i></div><p class="small" style="margin:0 0 14px">${o.paid} of ${o.n} paid back${o.left?` · ${RM(o.left)} still owed to ${esc(r.payer)}`:' · all settled 🎉'}</p>
+  <div style="display:grid;gap:10px">`+r.people.map((p,i)=>p.isPayer?`<div class="pc paid"><h3><span>${esc(p.name)}</span><span class="small">paid the bill${p.amt?` · own share ${RM(p.amt)}`:''}</span></h3></div>`:
+   `<div class="pc ${p.paid?'paid':''}"><h3><span>${esc(p.name)}</span><span class="m">${RM(p.amt)}</span></h3><details><summary>What ${esc(p.name)} had</summary>${p.lines.map(l=>`<div class="l"><span>${esc(l[0])}</span><span class="m">${RM(l[1])}</span></div>`).join('')}</details>
+   <div class="pa"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(personMsg(r,p))}" target="_blank" rel="noopener">Send to ${esc(p.name)}</a><button data-paid="${i}" class="${p.paid?'on':''}">${p.paid?'Paid ✓':'Mark as paid'}</button></div></div>`).join('')+
+  `</div><div class="pa" style="margin-top:16px"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(groupMsg(r))}" target="_blank" rel="noopener">Send to group chat</a><button data-copy="1">Copy summary</button></div>
+  <div class="pa" style="margin-top:8px"><button data-home="1">+ Split another bill</button><button data-delbill="1" style="color:var(--neg)">Delete bill</button></div>`}
+// ---------- events
+const bill=$('bill');
+bill.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.chg){B.chg=t.dataset.chg;save();renderChg();renderRes();return}
+  if(t.dataset.tapper){B.tapper=t.dataset.tapper;render();return}
+  if(t.dataset.act==='names'){B.editNames=!B.editNames;render();return}
+  if(t.dataset.act==='addp'){B.people.push({id:uid(),name:'Friend '+B.people.length});render();const l=document.querySelectorAll('[data-pn]');l[l.length-1].select();save();return}
+  if(t.dataset.prm){B.people.splice(+t.dataset.prm,1);save();render();return}
+  if(t.dataset.tap){const it=B.items[+t.dataset.tap];it.c=it.c||{};
+    if(it.sh)it.c[B.tapper]=it.c[B.tapper]?0:1;
+    else{const k=Object.entries(it.c).filter(([id])=>B.people.some(p=>p.id===id)).reduce((a,[,v])=>a+v,0);if(k>=(it.q||1)){toast(`All ${it.q||1} ${it.n} are taken. Tap − to give one back.`);return}it.c[B.tapper]=(it.c[B.tapper]||0)+1;if(navigator.vibrate)navigator.vibrate(12)}
+    save();renderItems();renderRes();return}
+  if(t.dataset.minus){const it=B.items[+t.dataset.minus];if(it.c[B.tapper])it.c[B.tapper]--;save();renderItems();renderRes();return}
+  if(t.dataset.edit){const it=B.items[+t.dataset.edit];it.ed=!it.ed;renderItems();return}
+  if(t.dataset.irm){B.items.splice(+t.dataset.irm,1);save();renderItems();renderRes();return}
+  if(t.id==='addItem'){B.items.push({id:uid(),n:'',p:0,q:1,c:{},ed:true});renderItems();const l=document.querySelectorAll('[data-in]');l[l.length-1].focus();return}
+  if(t.id==='copy'){try{await navigator.clipboard.writeText(t.dataset.t);toast('Summary copied')}catch(err){toast('Copy blocked by this browser')}}
+});
+bill.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='title')B.title=t.value;
+  if(t.id==='svc'||t.id==='sst'){if(B.chg==='amt')B[t.id+'Amt']=toSen(t.value);else B[t.id]=Math.max(0,parseFloat(t.value)||0);chgNote();renderRes()}
+  if(t.dataset.pn){B.people[+t.dataset.pn].name=t.value||'?';document.querySelectorAll('[data-tapper]')[+t.dataset.pn].lastChild.textContent=t.value;renderRes()}
+  if(t.dataset.in){B.items[+t.dataset.in].n=t.value;renderRes()}
+  if(t.dataset.ip||t.dataset.iq)setTimeout(chgNote)
+  if(t.dataset.ip){B.items[+t.dataset.ip].p=toSen(t.value);renderRes()}
+  if(t.dataset.iq){const it=B.items[+t.dataset.iq];it.q=Math.max(1,Math.min(99,parseInt(t.value)||1));let k=0;Object.keys(it.c).forEach(id=>{it.c[id]=Math.max(0,Math.min(it.c[id],it.q-k));k+=it.c[id]});renderRes()}
+  if(t.dataset.sh){const it=B.items[+t.dataset.sh];it.sh=t.checked;Object.keys(it.c).forEach(id=>it.c[id]=it.c[id]?1:0);renderItems();renderRes()}
+  if(t.id==='payer'){B.payer=t.value;renderRes()}
+  save();
+});
+bill.addEventListener('change',e=>{if(e.target.dataset.in||e.target.dataset.ip||e.target.dataset.iq)renderItems()});
+$('saveBill').addEventListener('click',saveBill);
+let backTo='home';
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){backTo=view;doneId=b.dataset.open;view='done';render();window.scrollTo({top:0});return}
+  if(e.target.closest('[data-all]')){view='hist';render();window.scrollTo({top:0});return}
+  const f=e.target.closest('[data-hf]');if(f){hf=f.dataset.hf;renderHist(true)}});
+$('hist').addEventListener('input',e=>{if(e.target.id==='hq')renderHist(true)});
+$('histBtn').addEventListener('click',()=>{view=view==='hist'?'home':'hist';if(view==='hist'&&B&&(B.items.length||B.rcpt))save();render();window.scrollTo({top:0})});
+let delArm=0;
+$('done').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const r=H.find(x=>x.id===doneId);if(!r)return;
+  if(t.dataset.paid){const p=r.people[+t.dataset.paid];p.paid=!p.paid;saveH();renderDone();if(owing(r).paid===owing(r).n&&p.paid)toast('Everyone has paid 🎉');return}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText(groupMsg(r));toast('Summary copied')}catch(err){toast('Copy blocked by this browser')}return}
+  if(t.dataset.home){backTo='home';view='home';render();window.scrollTo({top:0});return}
+  if(t.dataset.delbill){if(!delArm){delArm=1;t.textContent='Tap again to delete';setTimeout(()=>delArm=0,2500);return}delArm=0;H=H.filter(x=>x.id!==r.id);saveH();view='home';render()}});
+$('seeRes').addEventListener('click',()=>$('resSec').scrollIntoView({behavior:'smooth'}));
+$('demoBtn').addEventListener('click',runDemo);
+$('manualBtn').addEventListener('click',()=>{view='bill';const ppl=B&&B.people;B=fresh();if(ppl&&ppl.length)B.people=ppl;B.title='Makan';B.items=[{id:uid(),n:'',p:0,q:1,c:{},ed:true}];save();render();document.querySelector('[data-in]').focus()});
+let arm=0;
+$('newBill').addEventListener('click',()=>{if(view==='done'){view=backTo==='hist'?'hist':'home';render();window.scrollTo({top:0});return}if(!arm){arm=1;$('newBill').textContent='Tap again to clear';setTimeout(()=>{arm=0;$('newBill').textContent='New bill'},2500);return}
+  arm=0;$('newBill').textContent='New bill';const people=B.people;B=fresh();B.people=people;try{localStorage.removeItem(KEY)}catch(e){}B.items=[];B.rcpt=null;view='home';render();window.scrollTo({top:0})});
+if(!B||!Array.isArray(B.items))B=fresh();
+render();
+}
+</script>
+</body>
+</html>

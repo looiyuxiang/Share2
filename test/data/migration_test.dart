@@ -1,0 +1,164 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:share2_money/data/database.dart';
+
+/// The profiles table as versions 2 and 3 made it, before step 4 added
+/// the daily limit and salary threshold columns.
+const _profilesV2 =
+    'CREATE TABLE "profiles" ("id" INTEGER NOT NULL, '
+    '"seller_name" TEXT NOT NULL DEFAULT \'\', '
+    '"stall_name" TEXT NOT NULL DEFAULT \'\', '
+    '"product" TEXT NOT NULL DEFAULT \'\', '
+    '"stall_set_up" INTEGER NOT NULL DEFAULT 0 CHECK ("stall_set_up" IN (0, 1)), '
+    '"sample" INTEGER NOT NULL DEFAULT 0 CHECK ("sample" IN (0, 1)), '
+    'PRIMARY KEY ("id"))';
+
+/// stall_nights as versions 2 to 4 made it, before the sample flag.
+const _stallNightsV4 =
+    'CREATE TABLE "stall_nights" ("night" TEXT NOT NULL, '
+    '"resting" INTEGER NOT NULL DEFAULT 0 CHECK ("resting" IN (0, 1)), '
+    'PRIMARY KEY ("night"))';
+
+/// SQL for [tables] as [version] made them. Tables that have not changed
+/// since are taken from the current schema.
+Future<List<String>> oldSchema(List<String> tables, {required int version}) async {
+  final fresh = AppDatabase(NativeDatabase.memory());
+  final names = tables.map((t) => "'$t'").join(',');
+  final sql = await fresh
+      .customSelect(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'table' "
+        'AND name IN ($names)',
+      )
+      .map(
+        (r) => switch (r.read<String>('name')) {
+          'profiles' when version < 4 => _profilesV2,
+          'stall_nights' when version < 5 => _stallNightsV4,
+          _ => r.read<String>('sql'),
+        },
+      )
+      .get();
+  await fresh.close();
+  expect(sql, hasLength(tables.length));
+  return sql;
+}
+
+const _v2Tables = [
+  'profiles',
+  'places',
+  'stall_nights',
+  'stalls',
+  'qr_payments',
+  'stock_buys',
+];
+const _v3Tables = [..._v2Tables, 'bills', 'bill_people', 'bill_items'];
+const _v4Tables = [..._v3Tables, 'transactions'];
+
+/// A phone on [version] with [tables] and the rows in [inserts].
+AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
+    AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          if (raw.userVersion == 0) {
+            for (final sql in [...tables, ...inserts]) {
+              raw.execute(sql);
+            }
+            raw.userVersion = version;
+          }
+        },
+      ),
+    );
+
+Future<int> userVersion(AppDatabase db) async =>
+    (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
+      'user_version',
+    );
+
+void main() {
+  test('1 → 5: creates every table', () async {
+    final db = phoneAt(1, const [], const []);
+    addTearDown(db.close);
+    final tables = await db
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .map((r) => r.read<String>('name'))
+        .get();
+    expect(tables, containsAll([..._v3Tables, 'transactions']));
+    expect(await userVersion(db), 5);
+
+    // And the new tables work.
+    final id = await db
+        .into(db.places)
+        .insert(PlacesCompanion.insert(name: 'Taman Melati'));
+    expect(id, 1);
+  });
+
+  test('2 → 5: adds bills and money, keeps stall data', () async {
+    final db = phoneAt(2, await oldSchema(_v2Tables, version: 2), const [
+      "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
+      "INSERT INTO profiles (id, seller_name) VALUES (1, 'Aina')",
+    ]);
+    addTearDown(db.close);
+
+    final place = await db.select(db.places).getSingle();
+    expect(place.name, 'Taman Melati');
+    expect(place.feeSen, 1500);
+    final profile = await db.select(db.profiles).getSingle();
+    expect(profile.sellerName, 'Aina');
+    expect(profile.salaryThresholdSen, 50000);
+    expect(await db.select(db.bills).get(), isEmpty);
+    expect(await db.select(db.transactions).get(), isEmpty);
+    expect(await userVersion(db), 5);
+  });
+
+  test('3 → 5: adds transactions and limit settings, keeps bills', () async {
+    final db = phoneAt(3, await oldSchema(_v3Tables, version: 3), const [
+      "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Matcha Aina', 1)",
+      'INSERT INTO bills (title, date, food_sen, service_sen, sst_sen, created_at) '
+          "VALUES ('Mamak', '2026-12-01', 7500, 750, 495, 0)",
+    ]);
+    addTearDown(db.close);
+
+    final profile = await db.select(db.profiles).getSingle();
+    expect(profile.stallName, 'Matcha Aina');
+    expect(profile.stallSetUp, isTrue);
+    expect(profile.ownDailyLimitSen, isNull);
+    expect(profile.salaryThresholdSen, 50000);
+    final bill = await db.select(db.bills).getSingle();
+    expect(bill.foodSen, 7500);
+    expect(await userVersion(db), 5);
+
+    await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            date: '2026-12-02',
+            description: 'Tealive',
+            sen: 990,
+            moneyIn: false,
+            category: 'food',
+            source: 'hand',
+            createdAt: DateTime.utc(2026, 12, 2),
+          ),
+        );
+    expect(await db.select(db.transactions).get(), hasLength(1));
+  });
+
+  test('4 → 5: stall nights get a sample flag, keeping your rest days', () async {
+    final db = phoneAt(4, await oldSchema(_v4Tables, version: 4), const [
+      "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
+      'INSERT INTO transactions (date, description, sen, money_in, category, '
+          "source, created_at) VALUES ('2026-12-02', 'Tealive', 990, 0, "
+          "'food', 'hand', 0)",
+      'INSERT INTO profiles (id, own_daily_limit_sen) VALUES (1, 4000)',
+    ]);
+    addTearDown(db.close);
+
+    final night = await db.select(db.stallNights).getSingle();
+    expect(night.night, '2026-12-01');
+    expect(night.resting, isTrue);
+    expect(night.sample, isFalse); // yours, so clearing the sample keeps it
+    expect((await db.select(db.transactions).getSingle()).sen, 990);
+    expect((await db.select(db.profiles).getSingle()).ownDailyLimitSen, 4000);
+    expect(await userVersion(db), 5);
+  });
+}

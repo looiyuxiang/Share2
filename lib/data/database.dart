@@ -1,0 +1,83 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'tables.dart';
+
+part 'database.g.dart';
+
+/// The on-phone database. Money columns are always integer sen and
+/// percentages are basis points, never doubles.
+///
+/// Every schema change bumps [schemaVersion], adds a step to [migration]
+/// and a test in test/data/migration_test.dart.
+///
+/// 1: empty (step 0)
+/// 2: profile, places, stall nights, stalls, QR payments, stock buys (step 2)
+/// 3: bills, bill people, bill items (step 3)
+/// 4: transactions; profile daily limit and salary threshold (step 4)
+/// 5: stall nights get a sample flag, so clearing the sample stall can
+///    remove its rest day
+@DriftDatabase(
+  tables: [
+    Profiles,
+    Places,
+    StallNights,
+    Stalls,
+    QrPayments,
+    StockBuys,
+    Bills,
+    BillPeople,
+    BillItems,
+    Transactions,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
+
+  @override
+  int get schemaVersion => 5;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(profiles);
+        await m.createTable(places);
+        await m.createTable(stallNights);
+        await m.createTable(stalls);
+        await m.createTable(qrPayments);
+        await m.createTable(stockBuys);
+      }
+      if (from < 3) {
+        await m.createTable(bills);
+        await m.createTable(billPeople);
+        await m.createTable(billItems);
+      }
+      if (from < 4) {
+        await m.createTable(transactions);
+        // Version 2 made the profiles table without these columns.
+        if (from >= 2) {
+          await m.addColumn(profiles, profiles.ownDailyLimitSen);
+          await m.addColumn(profiles, profiles.salaryThresholdSen);
+        }
+      }
+      // Versions 2 to 4 made stall_nights without the sample flag.
+      if (from >= 2 && from < 5) {
+        await m.addColumn(stallNights, stallNights.sample);
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}
+
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase.onPhone();
+  ref.onDispose(db.close);
+  return db;
+});

@@ -1,0 +1,362 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/strings.dart';
+import '../../app/theme.dart';
+import '../../data/money_repo.dart';
+import '../../data/stall_repo.dart';
+import '../../import/pdf_lines.dart';
+import '../../import/read_statement.dart';
+import '../../money/categories.dart';
+import '../../money/sen.dart';
+import '../../money/spending.dart';
+import '../common/fields.dart';
+import 'tx_widgets.dart';
+
+const banks = [
+  'Maybank',
+  'CIMB',
+  'Public Bank',
+  'RHB',
+  'Hong Leong Bank',
+  'AmBank',
+  'Bank Islam',
+  'BSN',
+  'Bank Rakyat',
+  'UOB',
+  'OCBC',
+  'HSBC',
+  'Standard Chartered',
+  'Alliance Bank',
+  'Affin Bank',
+  'GXBank',
+  'AEON Bank',
+  'Boost Bank',
+  'TNG eWallet',
+  'GrabPay',
+  'ShopeePay',
+  'Other',
+];
+
+typedef PickedFile = ({String name, Uint8List bytes});
+
+/// Opens the phone's file picker. Swapped out in tests.
+final statementPickerProvider = Provider<Future<PickedFile?> Function()>(
+  (ref) => () async {
+    final f = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'csv', 'txt'],
+    );
+    if (f == null) return null;
+    return (name: f.name, bytes: await f.xFile.readAsBytes());
+  },
+);
+
+final pdfReaderProvider = Provider<PdfLineReader>((ref) => readPdfLines);
+
+class _Staged {
+  _Staged(this.tx, {required this.dup}) : on = !dup;
+  final NewTx tx;
+  final bool dup;
+  bool on;
+}
+
+class UploadScreen extends ConsumerStatefulWidget {
+  const UploadScreen({super.key});
+
+  @override
+  ConsumerState<UploadScreen> createState() => _UploadScreenState();
+}
+
+class _UploadScreenState extends ConsumerState<UploadScreen> {
+  String _bank = banks.first;
+  String _status = '';
+  bool _busy = false;
+  PickedFile? _locked;
+  final _password = TextEditingController();
+  List<_Staged>? _staged;
+  TxSource _source = TxSource.csv;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _choose() async {
+    final f = await ref.read(statementPickerProvider)();
+    if (f != null) await _read(f);
+  }
+
+  Future<void> _read(PickedFile f, {String? password}) async {
+    setState(() {
+      _busy = true;
+      _status = S.reading(f.name);
+      _staged = null;
+    });
+    try {
+      final now = ref.read(clockProvider)();
+      final rows = await readStatement(
+        f.name,
+        f.bytes,
+        readPdf: ref.read(pdfReaderProvider),
+        fallbackYear: now.year,
+        password: password,
+      );
+      final have = {
+        for (final s in await ref.read(moneyRepoProvider).load()) s.key,
+      };
+      _locked = null;
+      _password.clear();
+      _source = f.name.toLowerCase().endsWith('.pdf')
+          ? TxSource.pdf
+          : TxSource.csv;
+      _staged = [
+        for (final r in rows)
+          _Staged(
+            NewTx(
+              date: r.date,
+              description: r.description,
+              sen: r.sen,
+              dir: r.dir,
+              bank: _bank,
+            ),
+            dup: have.contains(
+              NewTx(
+                date: r.date,
+                description: r.description,
+                sen: r.sen,
+                dir: r.dir,
+              ).key,
+            ),
+          ),
+      ];
+      _status = '';
+    } on PdfLockedException {
+      _status = password == null ? '' : S.pdfWrongPassword;
+      _locked = f;
+    } on StatementProblem catch (e) {
+      _status = switch (e.kind) {
+        StatementProblemKind.wrongType => S.wrongFileType,
+        StatementProblemKind.scanned => S.pdfScanned,
+        StatementProblemKind.nothingFound => S.noRowsFound,
+      };
+    } catch (_) {
+      _status = S.couldNotRead;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _add() async {
+    final rows = [for (final s in _staged!) if (s.on) s.tx];
+    final now = ref.read(clockProvider)();
+    await ref.read(moneyRepoProvider).add(rows, source: _source, now: now);
+    if (rows.isNotEmpty) {
+      // Files can be newest-first or oldest-first: show the newest month.
+      final newest = rows
+          .map((r) => r.date)
+          .reduce((a, b) => a.isAfter(b) ? a : b);
+      ref.read(moneyMonthProvider.notifier).set(newest);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(S.addedRows(rows.length))));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final staged = _staged;
+    return Scaffold(
+      appBar: AppBar(title: const Text(S.uploadTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            if (staged == null) ...[
+              DropdownButtonFormField<String>(
+                initialValue: _bank,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: S.whichBank,
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final b in banks)
+                    DropdownMenuItem(value: b, child: Text(b)),
+                ],
+                onChanged: (b) => setState(() => _bank = b ?? _bank),
+              ),
+              const SizedBox(height: 16),
+              MainButton(
+                label: S.chooseStatement,
+                icon: Icons.upload_file,
+                onPressed: _busy ? null : _choose,
+              ),
+              const SizedBox(height: 8),
+              const Working(S.chooseStatementHint),
+              if (_locked != null) ...[
+                const SizedBox(height: 16),
+                const Text(S.pdfLocked),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _password,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    labelText: S.password,
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _read(_locked!, password: _password.text),
+                  child: const Text(S.unlock),
+                ),
+                const SizedBox(height: 4),
+                const Working(S.passwordNotSaved),
+              ],
+              if (_status.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(_status, style: text.bodyLarge),
+              ],
+              const SizedBox(height: 24),
+              const _YourStatements(),
+              const SizedBox(height: 12),
+              const Working(S.statementPrivate),
+            ] else
+              ..._review(context, staged),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _review(BuildContext context, List<_Staged> staged) {
+    final text = Theme.of(context).textTheme;
+    final colours = Theme.of(context).extension<MoneyColors>()!;
+    final on = [for (final s in staged) if (s.on) s.tx];
+    final t = totals([
+      for (final x in on)
+        Tx(
+          date: x.date,
+          description: x.description,
+          sen: x.sen,
+          dir: x.dir,
+          category: x.category,
+        ),
+    ]);
+    final dups = staged.where((s) => s.dup).length;
+    return [
+      Text(S.foundRows(staged.length), style: text.headlineSmall),
+      const SizedBox(height: 4),
+      Working(
+        [
+          _bank,
+          'in ${rm(t.moneyIn)}',
+          'out ${rm(t.moneyOut)}',
+          if (dups > 0) S.alreadyAdded(dups),
+        ].join(' · '),
+      ),
+      const Working(S.untickWrong),
+      const SizedBox(height: 8),
+      for (final s in staged)
+        MergeSemantics(
+          child: AmountTile(
+            leading: Checkbox(
+              value: s.on,
+              onChanged: (v) => setState(() => s.on = v ?? false),
+            ),
+            title: s.tx.description,
+            subtitle: [
+              shortDay(s.tx.date),
+              s.tx.category.label,
+              if (s.dup) S.already,
+            ].join(' · '),
+            amount: signedAmount(s.tx.sen, s.tx.dir),
+            amountColour: s.tx.dir == Direction.moneyIn ? colours.untung : null,
+            onTap: () => setState(() => s.on = !s.on),
+          ),
+        ),
+      const SizedBox(height: 12),
+      MainButton(
+        label: S.addRows(on.length),
+        onPressed: on.isEmpty ? null : _add,
+      ),
+      const SizedBox(height: 8),
+      TextButton(
+        onPressed: () => setState(() => _staged = null),
+        child: const Text(S.cancel),
+      ),
+    ];
+  }
+}
+
+/// Uploaded rows per bank, each with a Remove button.
+class _YourStatements extends ConsumerWidget {
+  const _YourStatements();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(txsProvider).value ?? const [];
+    final per = <String, List<SavedTx>>{};
+    for (final s in all) {
+      if (s.source == TxSource.csv || s.source == TxSource.pdf) {
+        (per[s.bank] ??= []).add(s);
+      }
+    }
+    if (per.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(S.yourStatements, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final e in per.entries)
+          Card(
+            child: ListTile(
+              title: Text(e.key),
+              subtitle: Text(
+                S.bankRange(
+                  e.value.length,
+                  shortDay(e.value.first.tx.date),
+                  dayLabel(e.value.last.tx.date, year: true),
+                ),
+              ),
+              trailing: TextButton(
+                onPressed: () async {
+                  final yes = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      content: Text(S.removeBankAsk(e.key)),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(c, false),
+                          child: const Text(S.cancel),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(c, true),
+                          child: const Text(S.remove),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (yes == true) {
+                    await ref.read(moneyRepoProvider).deleteBank(e.key);
+                  }
+                },
+                child: const Text(S.remove),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

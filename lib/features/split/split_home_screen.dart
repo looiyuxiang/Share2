@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/strings.dart';
+import '../../data/bill_repo.dart';
+import '../../money/sen.dart';
+import '../common/fields.dart';
+import 'bill_draft.dart';
+
+/// Friends owe you, and you owe, from saved bills. Tap to open bills.
+class OweCard extends ConsumerWidget {
+  const OweCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final o = ref.watch(owedProvider);
+    if (o == null || (o.owedToYou == 0 && o.youOwe == 0)) {
+      return const SizedBox.shrink();
+    }
+    final text = Theme.of(context).textTheme;
+    return Card(
+      child: InkWell(
+        onTap: () => context.push('/split'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (o.owedToYou > 0) ...[
+                LabelValue(
+                  S.friendsOweYou,
+                  rm(o.owedToYou),
+                  style: text.titleMedium,
+                ),
+                Working(S.acrossPeople(o.peopleOweYou)),
+              ],
+              if (o.owedToYou > 0 && o.youOwe > 0) const Divider(height: 20),
+              if (o.youOwe > 0) ...[
+                LabelValue(S.youOwe, rm(o.youOwe), style: text.titleMedium),
+                Working(S.acrossBills(o.billsYouOwe)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _Filter { all, owed, paid }
+
+class SplitHomeScreen extends ConsumerStatefulWidget {
+  const SplitHomeScreen({super.key});
+
+  @override
+  ConsumerState<SplitHomeScreen> createState() => _SplitHomeScreenState();
+}
+
+class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
+  _Filter _filter = _Filter.all;
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final billsAsync = ref.watch(billsProvider);
+    final problem = loadProblem(billsAsync);
+    if (problem != null) return Scaffold(appBar: AppBar(), body: problem);
+    final bills = billsAsync.value ?? const <SavedBillView>[];
+    final text = Theme.of(context).textTheme;
+    final q = _q.trim().toLowerCase();
+    final shown = bills.where((b) {
+      if (_filter == _Filter.owed && b.settled) return false;
+      if (_filter == _Filter.paid && !b.settled) return false;
+      if (q.isEmpty) return true;
+      return '${b.bill.title} ${b.people.map((p) => p.name).join(' ')}'
+          .toLowerCase()
+          .contains(q);
+    }).toList();
+
+    String? lastMonth;
+    final rows = <Widget>[];
+    for (final b in shown) {
+      final m = monthLabel(b.date.year, b.date.month);
+      if (m != lastMonth) {
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+            child: Text(m, style: text.labelLarge),
+          ),
+        );
+        lastMonth = m;
+      }
+      final n = b.others.length;
+      rows.add(
+        Card(
+          child: ListTile(
+            title: LabelValue(b.bill.title, rm(b.total)),
+            subtitle: Text(
+              '${S.billLine(dayLabel(b.date), b.payer?.name ?? '', b.people.length)}\n'
+              '${b.settled ? S.allPaidPill : S.paidPill(b.paidBack, n)}',
+            ),
+            isThreeLine: true,
+            onTap: () => context.push('/split/bill/${b.bill.id}'),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(S.splitTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            MainButton(
+              label: S.splitNew,
+              icon: Icons.call_split,
+              onPressed: () => context.push('/split/new'),
+            ),
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  final n = ref.read(billDraftProvider.notifier);
+                  n.set(withSample(ref.read(billDraftProvider)));
+                  context.push('/split/new');
+                },
+                child: const Text(S.trySampleReceipt),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const OweCard(),
+            const SizedBox(height: 16),
+            Text(S.yourBills, style: text.headlineSmall),
+            const SizedBox(height: 8),
+            if (bills.isEmpty)
+              const Text(S.noBills)
+            else ...[
+              TextField(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: S.searchBills,
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (v) => setState(() => _q = v),
+              ),
+              const SizedBox(height: 8),
+              ChoiceWrap<_Filter>(
+                options: const [
+                  (_Filter.all, S.filterAll),
+                  (_Filter.owed, S.filterOwed),
+                  (_Filter.paid, S.filterPaid),
+                ],
+                selected: _filter,
+                onSelected: (f) => setState(() => _filter = f),
+              ),
+              if (shown.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(S.noBillsMatch),
+                ),
+              ...rows,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

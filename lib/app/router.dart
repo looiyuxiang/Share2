@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/add/add_sheet.dart';
+import '../features/calendar/calendar_screen.dart';
+import '../features/me/me_screen.dart';
+import '../features/me/money_settings_screen.dart';
+import '../features/money/all_tx_screen.dart';
+import '../features/money/money_screen.dart';
+import '../features/money/numbers_screen.dart';
+import '../features/money/upload_screen.dart';
+import '../features/split/bill_editor_screen.dart';
+import '../features/split/bill_screen.dart';
+import '../features/split/split_home_screen.dart';
+import '../features/stall/night_screen.dart';
+import '../features/stall/report_screen.dart';
+import '../features/stall/setup_screen.dart';
+import '../features/stall/stall_screen.dart';
+import 'strings.dart';
+
+/// Tabs: Stall, Money, +, Calendar, Me. The + is not a screen: it opens the
+/// add sheet. The four real tabs keep their own state and history.
+GoRouter buildRouter() => GoRouter(
+  initialLocation: '/stall',
+  routes: [
+    // Split bill opens full screen, above the tabs.
+    GoRoute(
+      path: '/split',
+      builder: (context, state) => const SplitHomeScreen(),
+      routes: [
+        GoRoute(
+          path: 'new',
+          builder: (context, state) => const BillEditorScreen(),
+        ),
+        GoRoute(
+          path: 'bill/:id',
+          builder: (context, state) =>
+              BillScreen(billId: int.parse(state.pathParameters['id']!)),
+        ),
+      ],
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => AppShell(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/stall',
+              builder: (context, state) => const StallScreen(),
+              routes: [
+                GoRoute(
+                  path: 'setup',
+                  builder: (context, state) => const SetupScreen(),
+                ),
+                GoRoute(
+                  path: 'report',
+                  builder: (context, state) => const ReportScreen(),
+                ),
+                _nightRoute,
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/money',
+              builder: (context, state) => const MoneyScreen(),
+              routes: [
+                GoRoute(
+                  path: 'all',
+                  builder: (context, state) => const AllTxScreen(),
+                ),
+                GoRoute(
+                  path: 'upload',
+                  builder: (context, state) => const UploadScreen(),
+                ),
+                GoRoute(
+                  path: 'numbers',
+                  builder: (context, state) => const NumbersScreen(),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/calendar',
+              builder: (context, state) => const CalendarScreen(),
+              routes: [_nightRoute],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/me',
+              builder: (context, state) => const MeScreen(),
+              routes: [
+                GoRoute(
+                  path: 'stall',
+                  builder: (context, state) => const SetupScreen(),
+                ),
+                GoRoute(
+                  path: 'money',
+                  builder: (context, state) => const MoneySettingsScreen(),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+final _nightRoute = GoRoute(
+  path: 'night/:key',
+  builder: (context, state) =>
+      NightScreen(nightKeyText: state.pathParameters['key']!),
+);
+
+/// Bottom bar slot 2 is +; branches 0-1 sit before it and 2-3 after it.
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.shell});
+
+  final StatefulNavigationShell shell;
+
+  static const _addSlot = 2;
+
+  int get _selectedSlot => shell.currentIndex < _addSlot
+      ? shell.currentIndex
+      : shell.currentIndex + 1;
+
+  void _onTap(BuildContext context, int slot) {
+    if (slot == _addSlot) {
+      showAddSheet(context);
+      return;
+    }
+    final branch = slot < _addSlot ? slot : slot - 1;
+    shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedSlot,
+        onDestinationSelected: (slot) => _onTap(context, slot),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.storefront_outlined),
+            selectedIcon: Icon(Icons.storefront),
+            label: S.tabStall,
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: Icon(Icons.account_balance_wallet),
+            label: S.tabMoney,
+          ),
+          NavigationDestination(
+            icon: CircleAvatar(
+              backgroundColor: scheme.secondary,
+              foregroundColor: scheme.onSecondary,
+              child: const Icon(Icons.add),
+            ),
+            label: S.tabAdd,
+            tooltip: S.addTitle,
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: S.tabCalendar,
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: S.tabMe,
+          ),
+        ],
+      ),
+    );
+  }
+}
