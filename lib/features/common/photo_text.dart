@@ -27,6 +27,19 @@ final photoPickerProvider = Provider<Future<String?> Function(PhotoFrom)>(
   },
 );
 
+/// Picks several photos from the gallery (screenshots). Empty when the
+/// seller cancels. Swapped out in tests.
+final photosPickerProvider = Provider<Future<List<String>> Function()>(
+  (ref) => () async {
+    final xs = await ImagePicker().pickMultiImage(
+      maxWidth: 2400,
+      maxHeight: 2400,
+      imageQuality: 90,
+    );
+    return [for (final x in xs) x.path];
+  },
+);
+
 /// Reads the text in a photo, on the phone (ML Kit, Latin script: BM and
 /// English). Nothing is sent anywhere. Swapped out in tests.
 final textReaderProvider = Provider<Future<List<OcrLine>> Function(String)>(
@@ -51,24 +64,16 @@ final textReaderProvider = Provider<Future<List<OcrLine>> Function(String)>(
   },
 );
 
-/// Takes or picks a photo and reads its text as printed rows, with a
-/// "Reading the photo…" note while it works. Null when the seller cancels
-/// or the photo can't be read (then it says so).
-Future<List<String>?> readPhotoRows(
+/// Runs [job] with a "Reading the photo…" note on screen. Null when it
+/// fails (then it says so).
+Future<T?> whileReading<T>(
   BuildContext context,
-  WidgetRef ref,
-  PhotoFrom from,
+  Future<T> Function() job,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
-  final navigator = Navigator.of(context);
-  String? path;
-  try {
-    path = await ref.read(photoPickerProvider)(from);
-  } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text(S.photoFailed)));
-    return null;
-  }
-  if (path == null || !context.mounted) return null;
+  // showDialog uses the root navigator; inside a tab, Navigator.of would
+  // be the tab's own and close the screen instead of the note.
+  final navigator = Navigator.of(context, rootNavigator: true);
   // Closed in the finally below, once the text is read.
   unawaited(
     showDialog<void>(
@@ -89,11 +94,32 @@ Future<List<String>?> readPhotoRows(
     ),
   );
   try {
-    return rowsOf(await ref.read(textReaderProvider)(path));
+    return await job();
   } catch (_) {
     messenger.showSnackBar(const SnackBar(content: Text(S.photoFailed)));
     return null;
   } finally {
     navigator.pop();
   }
+}
+
+/// Takes or picks a photo and reads its text as printed rows, with a
+/// "Reading the photo…" note while it works. Null when the seller cancels
+/// or the photo can't be read (then it says so).
+Future<List<String>?> readPhotoRows(
+  BuildContext context,
+  WidgetRef ref,
+  PhotoFrom from,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  String? path;
+  try {
+    path = await ref.read(photoPickerProvider)(from);
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(content: Text(S.photoFailed)));
+    return null;
+  }
+  if (path == null || !context.mounted) return null;
+  final read = ref.read(textReaderProvider);
+  return whileReading(context, () async => rowsOf(await read(path!)));
 }

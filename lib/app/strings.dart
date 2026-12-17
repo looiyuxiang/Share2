@@ -241,8 +241,8 @@ abstract final class S {
   static const passwordNotSaved =
       'The password is used once to open the file and is not saved.';
   static const pdfScanned =
-      'This PDF looks like a scanned picture. Reading pictures comes in a '
-      'later update. Try a CSV export from your bank instead.';
+      'This PDF looks like a scanned picture. Take a photo of the statement '
+      'instead (Use a photo of a statement), or try a CSV export.';
   static const noRowsFound =
       'No transactions found in this file. Try a CSV export from your bank.';
   static const wrongFileType = 'Please choose a PDF or CSV file.';
@@ -565,6 +565,42 @@ abstract final class S {
   static String roundingLeftOut(String r, String total) =>
       'The receipt\'s rounding ($r) is left out, so the bill is $total.';
   static String notReadRows(int n) => 'Not read as items ($n)';
+
+  // TNG screenshots
+  static const addScreenshots = 'Add TNG screenshots';
+  static const screenshotsTitle = 'TNG screenshots';
+  static const screenshotsWhy =
+      'Take screenshots of your Touch \'n Go eWallet transaction history, '
+      'with the dates showing, then pick them here. The app reads them on '
+      'this phone and shows what it found before adding anything.';
+  static const pickScreenshots = 'Pick screenshots';
+  static const pickMoreScreenshots = 'Pick more screenshots';
+  static const noPaymentsFound =
+      'No payments found. Pick screenshots of the transaction history page, '
+      'with the dates showing.';
+  static String foundPayments(int n) => 'Found $n payment${n == 1 ? '' : 's'}';
+  static String alreadyHaveQr(int n) =>
+      '$n look${n == 1 ? 's' : ''} like payments you already have '
+      '(unticked)';
+  static String leftOutPayments(int n) =>
+      '$n left out: failed, cancelled, or no date on the screenshot';
+  static const foundCheck =
+      'Untick any that look wrong. You decide business or personal on the '
+      'QR payments screen.';
+  static const looksBusiness = 'looks like business';
+  static const looksPersonal = 'looks personal';
+  static const notSure = 'not sure';
+  static String addPayments(int n) => 'Add $n payment${n == 1 ? '' : 's'}';
+  static String addedQr(int n) =>
+      'Added $n QR payment${n == 1 ? '' : 's'}. Check them under QR payments.';
+
+  // Statement photos
+  static const statementPhoto = 'Use a photo of a statement';
+  static const takePhoto = 'Take a photo';
+  static const fromGallery = 'Pick from gallery';
+  static const noRowsInPhoto =
+      'No transactions found in that photo. Take it flat, in good light, '
+      'with the dates and amounts showing.';
 
   // Money words
   static const untung = 'Untung';

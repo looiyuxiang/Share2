@@ -30,7 +30,9 @@ If crash reports are later made optional (a switch in Me), change "Optional?" to
 ## Permissions to explain in the listing
 
 - `USE_BIOMETRIC`: only used when the seller turns on fingerprint unlock.
-- No internet permission is needed for the app's own features. Flutter adds `INTERNET` in debug builds only; Crashlytics will need it in release.
+- No internet permission. Release builds remove `INTERNET` and `ACCESS_NETWORK_STATE` (ML Kit's datatransport library adds them, to send Google usage reports), so nothing can leave the phone. Debug builds keep them for hot reload.
+- When Crashlytics is turned on, internet comes back (step 5 in `lib/app/crash_report.dart`), and ML Kit's usage reports go to Google too. Then also declare for ML Kit: "App info and performance → Diagnostics" and "Device or other IDs", collected, not shared, for analytics. Check Google's current ML Kit data disclosure page first.
+- Camera: receipts are taken with the phone's own camera app (image_picker), so no camera permission is asked for.
 - Files: picked through Android's own file picker, so no storage permission is asked for.
 
 ## Other Play forms

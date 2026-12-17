@@ -11,26 +11,40 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 2 Stall | Done |
 | 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos |
 | 4 Money | Done, plus every REVIEW.md fix |
-| 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
+| 5 QR payments | Done. TNG screenshot reading built; to tune with real screenshots |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
 | Me screen finish | Done: show my QR, theme, your data and delete all |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 304 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 315 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
-1. **Try it on a phone.** The debug APK now builds: `build\app\outputs\flutter-apk\app-debug.apk`. Install it on an Android phone (copy it over, or `flutter install` with the phone plugged in, USB debugging on). Things only a real phone can check: fingerprint unlock, saving a backup to Drive, picking a statement file, speed on a low-end phone.
+1. **Try it on a phone.** The debug APK now builds: `build\app\outputs\flutter-apk\app-debug.apk`. Install it on an Android phone (copy it over, or `flutter install` with the phone plugged in, USB debugging on). Things only a real phone can check: fingerprint unlock, saving a backup to Drive, picking a statement file, scanning a real receipt, speed on a low-end phone.
 2. **Android SDK command-line tools** are still missing (`flutter doctor` warns). The build works without them, but install them from Android Studio (SDK Manager, SDK Tools, "Android SDK Command-line Tools") and run `flutter doctor --android-licenses` before a release.
-3. **Firebase project for Crashlytics.** Make one, then follow the 4 steps at the top of `lib/app/crash_report.dart`. Until then crashes are only printed. Also decide: crash reports always on (needed for the Data safety answers in `docs/data-safety.md`), or a switch in Me?
+3. **Firebase project for Crashlytics.** Make one, then follow the 5 steps at the top of `lib/app/crash_report.dart` (step 5 gives the app internet again). Until then crashes are only printed. Also decide: crash reports always on (needed for the Data safety answers in `docs/data-safety.md`), or a switch in Me?
 4. **Privacy policy.** Fill the [TO FILL] parts of `docs/privacy-policy.md` (your name or business name, support email, decision C) and put it on a public web page for the Play listing.
 5. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
 6. **Decision C (new): Android's own backup.** Android may copy the app's data to the user's Google account backup (on by default). Good: a new phone gets the records back. Less good: it happens without the seller choosing it. I left it on. Say if you want it off (`android:allowBackup="false"`); the in-app backup works either way.
 7. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
-8. **Real photos** for receipt scanning and TNG screenshots, when you have them. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
-9. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
+8. **Real photos** to tune receipt scanning and TNG screenshot reading (both built, tested only on typed examples): 3 to 5 receipts and 3 to 5 TNG history screenshots, names and phone numbers blurred. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
+9. **Upload key (before Play):** release builds are signed with the debug key. Make an upload keystore (Android Studio → Build → Generate Signed Bundle) and keep it and its passwords safe and private; then I'll wire it into `android/app/build.gradle.kts` through a `key.properties` file that is never committed.
+10. **Logo:** the app icon is a placeholder. Send a logo if you have one.
+11. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### TNG screenshots and statement photos (17 Dec)
+
+- **+ → Add TNG screenshots** (also on the QR payments screen): pick one or more screenshots of the eWallet transaction history. Each is read on the phone. The app finds each signed amount (+RM8.00 in, −RM12.50 out), its description (with the merchant line under "Payment"), and its date and time: "17 Dec 2026, 7:45 PM", "17/12/2026 19:45:22", "Today" / "Hari ini", "Yesterday" / "Semalam", or a day heading above a list of times. A date without a year is the latest one not after today. Failed and cancelled payments and the balance line are left out, and it says how many.
+- Overlapping screenshots don't double count, but three RM8.00 cups at 7:45 are still three: a payment counts as often as the screenshot showing it most.
+- A review list shows each payment with a business or personal guess. One that matches a QR payment you already have (by hand or from a statement) is unticked and tagged. Ticked ones are added as QR payments to check; you decide business or personal on the QR payments screen as before.
+- **Money → Upload statement → Use a photo of a statement** (camera or gallery): a paper statement or a screenshot goes through the same reader and review list as a PDF. Rows are saved as "photo" and can be removed with the bank's other statements. A scanned PDF now points here.
+- **No internet in release builds.** ML Kit brings a Google library that sends usage reports, and asks for internet for it. The app needs no internet at all, so release builds remove it: nothing can leave the phone. When Crashlytics is turned on, internet comes back (step 5 in `lib/app/crash_report.dart`) and the Data safety answers must then include ML Kit's reports (written down in `docs/data-safety.md`).
+- Fixed on the way: the "Reading the photo…" note closed the wrong screen when opened from a tab.
+- **Release build works:** `flutter build apk --release --split-per-abi` gives 32 MB (older 32-bit phones) and 40 MB (64-bit) APKs. The shrinker needed a rule for ML Kit's other scripts (`android/app/proguard-rules.pro`). It is still signed with the debug key: a real upload key is needed before Play (see below).
+- **Placeholder app icon:** a gold coin with "S2" on purple, with an adaptive icon for Android 8+. Redraw with `flutter test tool/make_icons.dart`, or swap in a real logo.
+- **Not tuned yet:** written against typed text in common layouts. A few real TNG screenshots will show what it misses.
 
 ### Receipt scanning (17 Dec)
 
@@ -110,8 +124,6 @@ Every item in REVIEW.md is fixed, with a test:
 
 ## Skipped, and why
 
-- Reading statement photos: next, using the same text reader.
-- Reading TNG screenshots (step 5): needs real screenshots and a phone to build the ML Kit text reader against. Until then, add QR payments by hand or upload the e-wallet statement.
 - Crashlytics (step 6): needs your Firebase project. Placeholder in `lib/app/crash_report.dart`.
 - Low-end phone check (step 6): lists are lazy and nothing heavy runs on start, but speed can only be measured on a real low-end phone.
 - Running on a phone: Android command-line tools missing (see above).

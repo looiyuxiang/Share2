@@ -14,6 +14,10 @@ import 'package:flutter/foundation.dart';
 ///  4. In main(): `await Firebase.initializeApp(options:
 ///     DefaultFirebaseOptions.currentPlatform);` and use
 ///     [CrashlyticsReporter] below instead of [PrintReporter].
+///  5. Give the app internet again: delete the two `tools:node="remove"`
+///     lines in android/app/src/main/AndroidManifest.xml. ML Kit (receipt
+///     and screenshot reading) then also sends Google its usage reports:
+///     add both to docs/data-safety.md and docs/privacy-policy.md.
 ///
 /// Crash reports carry the error and the code that failed, never records:
 /// do not add amounts, descriptions or names to them.
