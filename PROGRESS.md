@@ -13,9 +13,10 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 4 Money | Done, plus every REVIEW.md fix |
 | 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
+| Me screen finish | Done: show my QR, theme, your data and delete all |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 274 passing, 0 failing. `flutter build apk --debug` builds.
+**Checks:** `flutter analyze` no issues. `flutter test` 285 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
@@ -30,6 +31,14 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 9. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### Me screen finish (17 Dec)
+
+- **Show my QR** (Stall → Show my QR, or Me → My QR): add a picture of your DuitNow / TNG QR from the gallery or a screenshot. It is shown big on white (so it scans in dark mode too) with your stall name and "Scan to pay". A big phone photo is shrunk to 800 pixels; a small one is kept as it is. Change or remove it any time. It is in the backup.
+- **Theme** (Me → Theme): same as phone, light or dark. Kept per phone, not in the backup.
+- **Your data** (Me → Your data): plain facts on where records are kept, the privacy policy link (hidden until it is online: set `privacyPolicyUrl` in `lib/features/me/your_data_screen.dart`), and Delete all records, hidden until tapped and asked twice. The app lock stays.
+- Privacy policy and Data safety drafts updated for the QR picture and Delete all.
+- Database version 8 (QR picture, theme), with a migration test from every older version. Older backups still restore.
 
 ### Step 6: release must-haves (17 Dec)
 
@@ -96,7 +105,6 @@ Every item in REVIEW.md is fixed, with a test:
 
 - Receipt scanning (step 3) and reading statement photos: need real photos to build the text reader against.
 - Reading TNG screenshots (step 5): needs real screenshots and a phone to build the ML Kit text reader against. Until then, add QR payments by hand or upload the e-wallet statement.
-- Showing your own QR picture to customers (from step 2): needs a photo picker; left for later.
 - Crashlytics (step 6): needs your Firebase project. Placeholder in `lib/app/crash_report.dart`.
 - Low-end phone check (step 6): lists are lazy and nothing heavy runs on start, but speed can only be measured on a real low-end phone.
 - Running on a phone: Android command-line tools missing (see above).

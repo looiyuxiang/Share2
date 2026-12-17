@@ -21,6 +21,7 @@ part 'database.g.dart';
 /// 6: QR payments link to their statement row and say if the time is known
 ///    (step 5)
 /// 7: device settings: app lock and when the last backup was made (step 6)
+/// 8: the QR picture to show customers; this phone's theme
 @DriftDatabase(
   tables: [
     Profiles,
@@ -34,6 +35,7 @@ part 'database.g.dart';
     BillItems,
     Transactions,
     DeviceSettings,
+    QrPictures,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +82,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await m.createTable(deviceSettings);
+      }
+      // Version 7 made device_settings without the theme.
+      if (from == 7) {
+        await m.addColumn(deviceSettings, deviceSettings.theme);
+      }
+      if (from < 8) {
+        await m.createTable(qrPictures);
       }
     },
     beforeOpen: (details) async {

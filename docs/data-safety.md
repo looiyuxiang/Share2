@@ -10,7 +10,7 @@ Play counts data as "collected" only when it leaves the phone (to us or a third 
 |---|---|
 | Does your app collect or share any of the required user data types? | **No** |
 | Is all of the user data collected by your app encrypted in transit? | Not applicable (nothing collected) |
-| Do you provide a way for users to request that their data is deleted? | Not applicable. Users can delete records in the app or uninstall. |
+| Do you provide a way for users to request that their data is deleted? | Not applicable: nothing is collected. Users can delete one record, or all of them (Me → Your data → Delete all records), or uninstall. |
 
 ## Once Firebase Crashlytics is switched on
 

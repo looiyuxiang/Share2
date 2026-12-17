@@ -499,6 +499,53 @@ abstract final class S {
   static const backupDamaged =
       'That backup file is damaged, so nothing was changed.';
 
+  // My QR picture, theme, your data
+  static const myQr = 'Show my QR';
+  static const myQrHint = 'Your DuitNow / TNG QR, for customers to scan';
+  static const myQrTitle = 'My QR';
+  static const scanToPay = 'Scan to pay with DuitNow or Touch \'n Go';
+  static const noQrYet = 'No QR picture yet';
+  static const noQrHint =
+      'Add a picture of your DuitNow or TNG QR, from your gallery or a '
+      'screenshot. Then show it to customers from here.';
+  static const addQrPicture = 'Add QR picture';
+  static const changeQrPicture = 'Change picture';
+  static const removeQrPicture = 'Remove picture';
+  static const removeQrAsk = 'Remove your QR picture from the app?';
+  static const qrSaved = 'QR picture saved.';
+  static const qrRemoved = 'QR picture removed.';
+  static const notAPicture = 'That file is not a picture the app can read.';
+  static const pictureBroken = 'This picture can\'t be shown. Add it again.';
+  static const qrCheckNote =
+      'Check it once: scan it with another phone before your first night.';
+
+  static const themeTitle = 'Theme';
+  static const themeSystem = 'Same as phone';
+  static const themeLight = 'Light';
+  static const themeDark = 'Dark';
+
+  static const yourData = 'Your data';
+  static const yourDataHint = 'Where your records are, delete them all';
+  static const dataFacts = [
+    // PLACEHOLDER: update when Crashlytics is turned on (crash reports leave
+    // the phone then). Keep in step with docs/privacy-policy.md.
+    'Your records stay on this phone. The app has no account and sends '
+        'none of your records anywhere.',
+    'Statements and pictures are read on this phone.',
+    'A backup goes only where you save it.',
+    'Uninstalling the app deletes every record on this phone.',
+  ];
+  static const privacyPolicy = 'Privacy policy';
+  static const deleteAll = 'Delete all records';
+  static const deleteAllWhy =
+      'Deletes every stall night, QR payment, transaction, split bill and '
+      'your stall setup from this phone. The app lock stays. Make a backup '
+      'first if you may want them back.';
+  static const deleteAllAsk =
+      'Delete every record on this phone? This can\'t be undone.';
+  static const deleteEverything = 'Delete everything';
+  static const allDeleted = 'Every record is deleted.';
+
   // Money words
   static const untung = 'Untung';
   static const rugi = 'Rugi';

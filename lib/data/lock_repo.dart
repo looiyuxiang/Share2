@@ -64,6 +64,7 @@ class LockRepo {
     pinSalt: '',
     fingerprint: false,
     wrongTries: 0,
+    theme: 'system',
   );
 
   Future<DeviceSettingsRow> load() async =>
@@ -140,7 +141,18 @@ class LockRepo {
 
   Future<void> markBackup(DateTime at) =>
       _save(DeviceSettingsCompanion(lastBackupAt: Value(at)));
+
+  Future<void> setTheme(AppTheme theme) =>
+      _save(DeviceSettingsCompanion(theme: Value(theme.name)));
 }
+
+/// This phone's look. Stored by name.
+enum AppTheme { system, light, dark }
+
+AppTheme themeOf(DeviceSettingsRow s) => AppTheme.values.firstWhere(
+  (t) => t.name == s.theme,
+  orElse: () => AppTheme.system,
+);
 
 final lockRepoProvider = Provider<LockRepo>(
   (ref) => LockRepo(ref.watch(databaseProvider)),

@@ -16,7 +16,8 @@ Share2 Money helps pasar malam sellers track their stall, their own money and sp
 - QR payments you add or that come from statements you upload, and whether each one is for business or personal.
 - Your own money: transactions you type in or upload from bank and e-wallet statements (date, description, amount, category, bank name).
 - Split bills: bill items, the names you type for friends, each person's share and whether they paid.
-- Settings, such as your daily spending limit.
+- Settings, such as your daily spending limit and the app's theme.
+- If you add it: a picture of your own DuitNow / TNG payment QR, to show customers.
 - If you turn on the app lock: a scrambled form (hash) of your PIN, never the PIN itself.
 
 All of this is kept in the app's own storage on your phone. We cannot see it.
@@ -24,6 +25,7 @@ All of this is kept in the app's own storage on your phone. We cannot see it.
 ## Files you choose
 
 - **Statements.** When you upload a PDF or CSV statement, the app reads it on your phone. It is not sent anywhere. If the PDF has a password, the password is used once to open it and is not saved.
+- **Your QR picture.** When you pick a picture of your payment QR, the app keeps a copy (made smaller if it is big) in its own storage. It is not sent anywhere.
 - **Backups and CSV exports.** When you make a backup or export a CSV, the app saves the file where you choose (for example Google Drive or your phone's Downloads). That place's own privacy terms then apply. A backup file holds all your records and is not encrypted, so keep it somewhere private.
 
 ## Android's own backup
@@ -46,7 +48,7 @@ Names you type into a split bill stay on your phone. When you send a WhatsApp me
 
 - Clear one record: delete it in the app.
 - Clear sample data: "Clear sample" in the app.
-- Clear everything: uninstall the app, or clear its storage in your phone's Settings. Backup files you saved elsewhere stay until you delete them.
+- Clear everything: Me → Your data → Delete all records, or uninstall the app, or clear its storage in your phone's Settings. Backup files you saved elsewhere stay until you delete them.
 
 Because we hold none of your records, we cannot delete or return them for you.
 

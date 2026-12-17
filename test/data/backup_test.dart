@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:share2_money/data/bill_repo.dart';
 import 'package:share2_money/data/database.dart';
 import 'package:share2_money/data/lock_repo.dart';
 import 'package:share2_money/data/money_repo.dart';
+import 'package:share2_money/data/qr_picture_repo.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/features/money/sample_money.dart';
 import 'package:share2_money/features/split/bill_draft.dart';
@@ -26,6 +28,7 @@ Future<Map<String, List<Map<String, Object?>>>> dump(AppDatabase db) async =>
 
 Future<void> fill(AppDatabase db) async {
   await loadSampleStall(StallRepo(db), now);
+  await QrPictureRepo(db).save(Uint8List.fromList([137, 80, 78, 71, 1, 2]));
   await MoneyRepo(db).loadSample(sampleMoney(now), now);
   var d = withSample(BillDraft.fresh('Xiang')).addPerson('Ali');
   d = d.copyWith(tapperId: meId);
@@ -59,9 +62,11 @@ void main() {
     expect(before['stalls'], isNotEmpty);
     expect(before['bill_items'], isNotEmpty);
     expect(before.containsKey('device_settings'), isFalse);
+    expect(before['qr_pictures'], hasLength(1));
 
     await restoreBackup(b, await makeBackup(a, now));
     expect(await dump(b), before);
+    expect(await QrPictureRepo(b).load(), [137, 80, 78, 71, 1, 2]);
     // Amounts are still integer sen.
     final t = (await MoneyRepo(b).load()).first;
     expect(t.tx.sen, isA<int>());
@@ -83,6 +88,31 @@ void main() {
       expect((await LockRepo(b).load()).pinHash, isNotEmpty);
     },
   );
+
+  test('delete all records empties every table but keeps the lock', () async {
+    await fill(a);
+    await LockRepo(a).setPin('2468');
+    await LockRepo(a).setTheme(AppTheme.dark);
+    await deleteAllRecords(a);
+    final after = await dump(a);
+    expect(after.values.every((rows) => rows.isEmpty), isTrue);
+    expect(after.keys, containsAll(['transactions', 'stalls', 'qr_pictures']));
+    final s = await LockRepo(a).load();
+    expect(s.pinHash, isNotEmpty);
+    expect(themeOf(s), AppTheme.dark);
+    expect((await StallRepo(a).load()).profile.stallSetUp, isFalse);
+  });
+
+  test('a backup from version 7, before the QR picture, restores', () async {
+    await fill(a);
+    final j = jsonDecode(await makeBackup(a, now)) as Map<String, dynamic>;
+    j['schema'] = 7;
+    (j['tables'] as Map).remove('qr_pictures');
+    await QrPictureRepo(b).save(Uint8List.fromList([1]));
+    await restoreBackup(b, jsonEncode(j));
+    expect(await QrPictureRepo(b).load(), isNull);
+    expect((await dump(b))['transactions'], (await dump(a))['transactions']);
+  });
 
   test('what a backup holds, before restoring', () async {
     await fill(a);

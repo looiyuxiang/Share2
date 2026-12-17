@@ -90,10 +90,7 @@ void main() {
   testWidgets('a locked app opens with the PIN, and the lock can go', (
     tester,
   ) async {
-    await pumpApp(
-      tester,
-      seed: (repo) => LockRepo(repo.db).setPin('2468'),
-    );
+    await pumpApp(tester, seed: (repo) => LockRepo(repo.db).setPin('2468'));
     expect(find.text(S.enterPin), findsOneWidget);
     expect(find.text(S.setUpStall), findsNothing);
     await tapText(tester, S.forgotPinTitle);

@@ -213,6 +213,22 @@ class DeviceSettings extends Table {
 
   DateTimeColumn get lastBackupAt => dateTime().nullable()();
 
+  /// system, light or dark (v8).
+  TextColumn get theme => text().withDefault(const Constant('system'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One row (id 1): the seller's DuitNow / TNG QR picture, to show customers
+/// (v8). Kept apart from the profile so the stall screens never load it.
+@DataClassName('QrPictureRow')
+class QrPictures extends Table {
+  IntColumn get id => integer()();
+
+  /// The picture file (PNG or JPEG), base64, so a backup can hold it.
+  TextColumn get picture => text()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

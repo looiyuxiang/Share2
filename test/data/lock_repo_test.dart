@@ -106,4 +106,20 @@ void main() {
       expect(c.lastBackupAt, t0);
     });
   });
+
+  test(
+    'the theme is kept per phone, and an unknown one means system',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = LockRepo(db);
+      expect(themeOf(await repo.load()), AppTheme.system);
+      await repo.setTheme(AppTheme.light);
+      expect(themeOf(await repo.load()), AppTheme.light);
+      await repo.setPin('1357');
+      expect(themeOf(await repo.load()), AppTheme.light);
+      await db.customStatement("UPDATE device_settings SET theme = 'pink'");
+      expect(themeOf(await repo.load()), AppTheme.system);
+    },
+  );
 }

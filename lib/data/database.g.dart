@@ -5306,6 +5306,16 @@ class $DeviceSettingsTable extends DeviceSettings
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  @override
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+    'theme',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5315,6 +5325,7 @@ class $DeviceSettingsTable extends DeviceSettings
     wrongTries,
     waitUntil,
     lastBackupAt,
+    theme,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5373,6 +5384,12 @@ class $DeviceSettingsTable extends DeviceSettings
         ),
       );
     }
+    if (data.containsKey('theme')) {
+      context.handle(
+        _themeMeta,
+        theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
+      );
+    }
     return context;
   }
 
@@ -5410,6 +5427,10 @@ class $DeviceSettingsTable extends DeviceSettings
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_backup_at'],
       ),
+      theme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme'],
+      )!,
     );
   }
 
@@ -5434,6 +5455,9 @@ class DeviceSettingsRow extends DataClass
   final int wrongTries;
   final DateTime? waitUntil;
   final DateTime? lastBackupAt;
+
+  /// system, light or dark (v8).
+  final String theme;
   const DeviceSettingsRow({
     required this.id,
     required this.pinHash,
@@ -5442,6 +5466,7 @@ class DeviceSettingsRow extends DataClass
     required this.wrongTries,
     this.waitUntil,
     this.lastBackupAt,
+    required this.theme,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5457,6 +5482,7 @@ class DeviceSettingsRow extends DataClass
     if (!nullToAbsent || lastBackupAt != null) {
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
     }
+    map['theme'] = Variable<String>(theme);
     return map;
   }
 
@@ -5473,6 +5499,7 @@ class DeviceSettingsRow extends DataClass
       lastBackupAt: lastBackupAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastBackupAt),
+      theme: Value(theme),
     );
   }
 
@@ -5489,6 +5516,7 @@ class DeviceSettingsRow extends DataClass
       wrongTries: serializer.fromJson<int>(json['wrongTries']),
       waitUntil: serializer.fromJson<DateTime?>(json['waitUntil']),
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
+      theme: serializer.fromJson<String>(json['theme']),
     );
   }
   @override
@@ -5502,6 +5530,7 @@ class DeviceSettingsRow extends DataClass
       'wrongTries': serializer.toJson<int>(wrongTries),
       'waitUntil': serializer.toJson<DateTime?>(waitUntil),
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
+      'theme': serializer.toJson<String>(theme),
     };
   }
 
@@ -5513,6 +5542,7 @@ class DeviceSettingsRow extends DataClass
     int? wrongTries,
     Value<DateTime?> waitUntil = const Value.absent(),
     Value<DateTime?> lastBackupAt = const Value.absent(),
+    String? theme,
   }) => DeviceSettingsRow(
     id: id ?? this.id,
     pinHash: pinHash ?? this.pinHash,
@@ -5521,6 +5551,7 @@ class DeviceSettingsRow extends DataClass
     wrongTries: wrongTries ?? this.wrongTries,
     waitUntil: waitUntil.present ? waitUntil.value : this.waitUntil,
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
+    theme: theme ?? this.theme,
   );
   DeviceSettingsRow copyWithCompanion(DeviceSettingsCompanion data) {
     return DeviceSettingsRow(
@@ -5537,6 +5568,7 @@ class DeviceSettingsRow extends DataClass
       lastBackupAt: data.lastBackupAt.present
           ? data.lastBackupAt.value
           : this.lastBackupAt,
+      theme: data.theme.present ? data.theme.value : this.theme,
     );
   }
 
@@ -5549,7 +5581,8 @@ class DeviceSettingsRow extends DataClass
           ..write('fingerprint: $fingerprint, ')
           ..write('wrongTries: $wrongTries, ')
           ..write('waitUntil: $waitUntil, ')
-          ..write('lastBackupAt: $lastBackupAt')
+          ..write('lastBackupAt: $lastBackupAt, ')
+          ..write('theme: $theme')
           ..write(')'))
         .toString();
   }
@@ -5563,6 +5596,7 @@ class DeviceSettingsRow extends DataClass
     wrongTries,
     waitUntil,
     lastBackupAt,
+    theme,
   );
   @override
   bool operator ==(Object other) =>
@@ -5574,7 +5608,8 @@ class DeviceSettingsRow extends DataClass
           other.fingerprint == this.fingerprint &&
           other.wrongTries == this.wrongTries &&
           other.waitUntil == this.waitUntil &&
-          other.lastBackupAt == this.lastBackupAt);
+          other.lastBackupAt == this.lastBackupAt &&
+          other.theme == this.theme);
 }
 
 class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
@@ -5585,6 +5620,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
   final Value<int> wrongTries;
   final Value<DateTime?> waitUntil;
   final Value<DateTime?> lastBackupAt;
+  final Value<String> theme;
   const DeviceSettingsCompanion({
     this.id = const Value.absent(),
     this.pinHash = const Value.absent(),
@@ -5593,6 +5629,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.wrongTries = const Value.absent(),
     this.waitUntil = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
+    this.theme = const Value.absent(),
   });
   DeviceSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -5602,6 +5639,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.wrongTries = const Value.absent(),
     this.waitUntil = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
+    this.theme = const Value.absent(),
   });
   static Insertable<DeviceSettingsRow> custom({
     Expression<int>? id,
@@ -5611,6 +5649,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Expression<int>? wrongTries,
     Expression<DateTime>? waitUntil,
     Expression<DateTime>? lastBackupAt,
+    Expression<String>? theme,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5620,6 +5659,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       if (wrongTries != null) 'wrong_tries': wrongTries,
       if (waitUntil != null) 'wait_until': waitUntil,
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
+      if (theme != null) 'theme': theme,
     });
   }
 
@@ -5631,6 +5671,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Value<int>? wrongTries,
     Value<DateTime?>? waitUntil,
     Value<DateTime?>? lastBackupAt,
+    Value<String>? theme,
   }) {
     return DeviceSettingsCompanion(
       id: id ?? this.id,
@@ -5640,6 +5681,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       wrongTries: wrongTries ?? this.wrongTries,
       waitUntil: waitUntil ?? this.waitUntil,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+      theme: theme ?? this.theme,
     );
   }
 
@@ -5667,6 +5709,9 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     if (lastBackupAt.present) {
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt.value);
     }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
+    }
     return map;
   }
 
@@ -5679,7 +5724,200 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
           ..write('fingerprint: $fingerprint, ')
           ..write('wrongTries: $wrongTries, ')
           ..write('waitUntil: $waitUntil, ')
-          ..write('lastBackupAt: $lastBackupAt')
+          ..write('lastBackupAt: $lastBackupAt, ')
+          ..write('theme: $theme')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QrPicturesTable extends QrPictures
+    with TableInfo<$QrPicturesTable, QrPictureRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QrPicturesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pictureMeta = const VerificationMeta(
+    'picture',
+  );
+  @override
+  late final GeneratedColumn<String> picture = GeneratedColumn<String>(
+    'picture',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, picture];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'qr_pictures';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QrPictureRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('picture')) {
+      context.handle(
+        _pictureMeta,
+        picture.isAcceptableOrUnknown(data['picture']!, _pictureMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pictureMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QrPictureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QrPictureRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      picture: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}picture'],
+      )!,
+    );
+  }
+
+  @override
+  $QrPicturesTable createAlias(String alias) {
+    return $QrPicturesTable(attachedDatabase, alias);
+  }
+}
+
+class QrPictureRow extends DataClass implements Insertable<QrPictureRow> {
+  final int id;
+
+  /// The picture file (PNG or JPEG), base64, so a backup can hold it.
+  final String picture;
+  const QrPictureRow({required this.id, required this.picture});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['picture'] = Variable<String>(picture);
+    return map;
+  }
+
+  QrPicturesCompanion toCompanion(bool nullToAbsent) {
+    return QrPicturesCompanion(id: Value(id), picture: Value(picture));
+  }
+
+  factory QrPictureRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QrPictureRow(
+      id: serializer.fromJson<int>(json['id']),
+      picture: serializer.fromJson<String>(json['picture']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'picture': serializer.toJson<String>(picture),
+    };
+  }
+
+  QrPictureRow copyWith({int? id, String? picture}) =>
+      QrPictureRow(id: id ?? this.id, picture: picture ?? this.picture);
+  QrPictureRow copyWithCompanion(QrPicturesCompanion data) {
+    return QrPictureRow(
+      id: data.id.present ? data.id.value : this.id,
+      picture: data.picture.present ? data.picture.value : this.picture,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QrPictureRow(')
+          ..write('id: $id, ')
+          ..write('picture: $picture')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, picture);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QrPictureRow &&
+          other.id == this.id &&
+          other.picture == this.picture);
+}
+
+class QrPicturesCompanion extends UpdateCompanion<QrPictureRow> {
+  final Value<int> id;
+  final Value<String> picture;
+  const QrPicturesCompanion({
+    this.id = const Value.absent(),
+    this.picture = const Value.absent(),
+  });
+  QrPicturesCompanion.insert({
+    this.id = const Value.absent(),
+    required String picture,
+  }) : picture = Value(picture);
+  static Insertable<QrPictureRow> custom({
+    Expression<int>? id,
+    Expression<String>? picture,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (picture != null) 'picture': picture,
+    });
+  }
+
+  QrPicturesCompanion copyWith({Value<int>? id, Value<String>? picture}) {
+    return QrPicturesCompanion(
+      id: id ?? this.id,
+      picture: picture ?? this.picture,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (picture.present) {
+      map['picture'] = Variable<String>(picture.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QrPicturesCompanion(')
+          ..write('id: $id, ')
+          ..write('picture: $picture')
           ..write(')'))
         .toString();
   }
@@ -5699,6 +5937,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BillItemsTable billItems = $BillItemsTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $DeviceSettingsTable deviceSettings = $DeviceSettingsTable(this);
+  late final $QrPicturesTable qrPictures = $QrPicturesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5715,6 +5954,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billItems,
     transactions,
     deviceSettings,
+    qrPictures,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8976,6 +9216,7 @@ typedef $$DeviceSettingsTableCreateCompanionBuilder =
       Value<int> wrongTries,
       Value<DateTime?> waitUntil,
       Value<DateTime?> lastBackupAt,
+      Value<String> theme,
     });
 typedef $$DeviceSettingsTableUpdateCompanionBuilder =
     DeviceSettingsCompanion Function({
@@ -8986,6 +9227,7 @@ typedef $$DeviceSettingsTableUpdateCompanionBuilder =
       Value<int> wrongTries,
       Value<DateTime?> waitUntil,
       Value<DateTime?> lastBackupAt,
+      Value<String> theme,
     });
 
 class $$DeviceSettingsTableFilterComposer
@@ -9029,6 +9271,11 @@ class $$DeviceSettingsTableFilterComposer
 
   ColumnFilters<DateTime> get lastBackupAt => $composableBuilder(
     column: $table.lastBackupAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get theme => $composableBuilder(
+    column: $table.theme,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9076,6 +9323,11 @@ class $$DeviceSettingsTableOrderingComposer
     column: $table.lastBackupAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DeviceSettingsTableAnnotationComposer
@@ -9113,6 +9365,9 @@ class $$DeviceSettingsTableAnnotationComposer
     column: $table.lastBackupAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
 }
 
 class $$DeviceSettingsTableTableManager
@@ -9159,6 +9414,7 @@ class $$DeviceSettingsTableTableManager
                 Value<int> wrongTries = const Value.absent(),
                 Value<DateTime?> waitUntil = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
+                Value<String> theme = const Value.absent(),
               }) => DeviceSettingsCompanion(
                 id: id,
                 pinHash: pinHash,
@@ -9167,6 +9423,7 @@ class $$DeviceSettingsTableTableManager
                 wrongTries: wrongTries,
                 waitUntil: waitUntil,
                 lastBackupAt: lastBackupAt,
+                theme: theme,
               ),
           createCompanionCallback:
               ({
@@ -9177,6 +9434,7 @@ class $$DeviceSettingsTableTableManager
                 Value<int> wrongTries = const Value.absent(),
                 Value<DateTime?> waitUntil = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
+                Value<String> theme = const Value.absent(),
               }) => DeviceSettingsCompanion.insert(
                 id: id,
                 pinHash: pinHash,
@@ -9185,6 +9443,7 @@ class $$DeviceSettingsTableTableManager
                 wrongTries: wrongTries,
                 waitUntil: waitUntil,
                 lastBackupAt: lastBackupAt,
+                theme: theme,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -9209,6 +9468,131 @@ typedef $$DeviceSettingsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $DeviceSettingsTable, DeviceSettingsRow>,
       ),
       DeviceSettingsRow,
+      PrefetchHooks Function()
+    >;
+typedef $$QrPicturesTableCreateCompanionBuilder =
+    QrPicturesCompanion Function({Value<int> id, required String picture});
+typedef $$QrPicturesTableUpdateCompanionBuilder =
+    QrPicturesCompanion Function({Value<int> id, Value<String> picture});
+
+class $$QrPicturesTableFilterComposer
+    extends Composer<_$AppDatabase, $QrPicturesTable> {
+  $$QrPicturesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get picture => $composableBuilder(
+    column: $table.picture,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QrPicturesTableOrderingComposer
+    extends Composer<_$AppDatabase, $QrPicturesTable> {
+  $$QrPicturesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get picture => $composableBuilder(
+    column: $table.picture,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QrPicturesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QrPicturesTable> {
+  $$QrPicturesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get picture =>
+      $composableBuilder(column: $table.picture, builder: (column) => column);
+}
+
+class $$QrPicturesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QrPicturesTable,
+          QrPictureRow,
+          $$QrPicturesTableFilterComposer,
+          $$QrPicturesTableOrderingComposer,
+          $$QrPicturesTableAnnotationComposer,
+          $$QrPicturesTableCreateCompanionBuilder,
+          $$QrPicturesTableUpdateCompanionBuilder,
+          (
+            QrPictureRow,
+            BaseReferences<_$AppDatabase, $QrPicturesTable, QrPictureRow>,
+          ),
+          QrPictureRow,
+          PrefetchHooks Function()
+        > {
+  $$QrPicturesTableTableManager(_$AppDatabase db, $QrPicturesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QrPicturesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QrPicturesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QrPicturesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> picture = const Value.absent(),
+              }) => QrPicturesCompanion(id: id, picture: picture),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String picture,
+              }) => QrPicturesCompanion.insert(id: id, picture: picture),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QrPicturesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QrPicturesTable,
+      QrPictureRow,
+      $$QrPicturesTableFilterComposer,
+      $$QrPicturesTableOrderingComposer,
+      $$QrPicturesTableAnnotationComposer,
+      $$QrPicturesTableCreateCompanionBuilder,
+      $$QrPicturesTableUpdateCompanionBuilder,
+      (
+        QrPictureRow,
+        BaseReferences<_$AppDatabase, $QrPicturesTable, QrPictureRow>,
+      ),
+      QrPictureRow,
       PrefetchHooks Function()
     >;
 
@@ -9237,4 +9621,6 @@ class $AppDatabaseManager {
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$DeviceSettingsTableTableManager get deviceSettings =>
       $$DeviceSettingsTableTableManager(_db, _db.deviceSettings);
+  $$QrPicturesTableTableManager get qrPictures =>
+      $$QrPicturesTableTableManager(_db, _db.qrPictures);
 }

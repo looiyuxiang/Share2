@@ -34,6 +34,16 @@ String _withoutV6Columns(String sql) {
   return old;
 }
 
+/// device_settings as version 7 made it, before the theme.
+String _withoutTheme(String sql) {
+  final old = sql.replaceFirst(
+    ', "theme" TEXT NOT NULL DEFAULT \'system\'',
+    '',
+  );
+  expect(old.contains('theme'), isFalse);
+  return old;
+}
+
 /// SQL for [tables] as [version] made them. Tables that have not changed
 /// since are taken from the current schema.
 Future<List<String>> oldSchema(
@@ -52,6 +62,9 @@ Future<List<String>> oldSchema(
           'profiles' when version < 4 => _profilesV2,
           'stall_nights' when version < 5 => _stallNightsV4,
           'qr_payments' when version < 6 => _withoutV6Columns(
+            r.read<String>('sql'),
+          ),
+          'device_settings' when version < 8 => _withoutTheme(
             r.read<String>('sql'),
           ),
           _ => r.read<String>('sql'),
@@ -75,6 +88,7 @@ const _v3Tables = [..._v2Tables, 'bills', 'bill_people', 'bill_items'];
 const _v4Tables = [..._v3Tables, 'transactions'];
 const _v5Tables = _v4Tables;
 const _v6Tables = _v5Tables;
+const _v7Tables = [..._v6Tables, 'device_settings'];
 
 /// A phone on [version] with [tables] and the rows in [inserts].
 AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
@@ -97,7 +111,7 @@ Future<int> userVersion(AppDatabase db) async =>
     );
 
 void main() {
-  test('1 → 7: creates every table', () async {
+  test('1 → 8: creates every table', () async {
     final db = phoneAt(1, const [], const []);
     addTearDown(db.close);
     final tables = await db
@@ -106,9 +120,14 @@ void main() {
         .get();
     expect(
       tables,
-      containsAll([..._v3Tables, 'transactions', 'device_settings']),
+      containsAll([
+        ..._v3Tables,
+        'transactions',
+        'device_settings',
+        'qr_pictures',
+      ]),
     );
-    expect(await userVersion(db), 7);
+    expect(await userVersion(db), 8);
 
     // And the new tables work.
     final id = await db
@@ -117,7 +136,7 @@ void main() {
     expect(id, 1);
   });
 
-  test('2 → 7: adds bills and money, keeps stall data', () async {
+  test('2 → 8: adds bills and money, keeps stall data', () async {
     final db = phoneAt(2, await oldSchema(_v2Tables, version: 2), const [
       "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
       "INSERT INTO profiles (id, seller_name) VALUES (1, 'Aina')",
@@ -132,10 +151,10 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     expect(await db.select(db.bills).get(), isEmpty);
     expect(await db.select(db.transactions).get(), isEmpty);
-    expect(await userVersion(db), 7);
+    expect(await userVersion(db), 8);
   });
 
-  test('3 → 7: adds transactions and limit settings, keeps bills', () async {
+  test('3 → 8: adds transactions and limit settings, keeps bills', () async {
     final db = phoneAt(3, await oldSchema(_v3Tables, version: 3), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Matcha Aina', 1)",
       'INSERT INTO bills (title, date, food_sen, service_sen, sst_sen, created_at) '
@@ -150,7 +169,7 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     final bill = await db.select(db.bills).getSingle();
     expect(bill.foodSen, 7500);
-    expect(await userVersion(db), 7);
+    expect(await userVersion(db), 8);
 
     await db
         .into(db.transactions)
@@ -169,7 +188,7 @@ void main() {
   });
 
   test(
-    '4 → 7: stall nights get a sample flag, keeping your rest days',
+    '4 → 8: stall nights get a sample flag, keeping your rest days',
     () async {
       final db = phoneAt(4, await oldSchema(_v4Tables, version: 4), const [
         "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
@@ -186,12 +205,12 @@ void main() {
       expect(night.sample, isFalse); // yours, so clearing the sample keeps it
       expect((await db.select(db.transactions).getSingle()).sen, 990);
       expect((await db.select(db.profiles).getSingle()).ownDailyLimitSen, 4000);
-      expect(await userVersion(db), 7);
+      expect(await userVersion(db), 8);
     },
   );
 
   test(
-    '5 → 7: QR payments get a statement link, keeping every payment',
+    '5 → 8: QR payments get a statement link, keeping every payment',
     () async {
       final db = phoneAt(5, await oldSchema(_v5Tables, version: 5), const [
         'INSERT INTO qr_payments (at, night, description, sen, money_in, source, '
@@ -205,11 +224,11 @@ void main() {
       expect(q.decision, 'business');
       expect(q.txId, isNull);
       expect(q.hasTime, isTrue);
-      expect(await userVersion(db), 7);
+      expect(await userVersion(db), 8);
     },
   );
 
-  test("6 → 7: adds this phone's settings, keeping every record", () async {
+  test("6 → 8: adds this phone's settings, keeping every record", () async {
     final db = phoneAt(6, await oldSchema(_v6Tables, version: 6), const [
       'INSERT INTO transactions (date, description, sen, money_in, category, '
           "source, created_at) VALUES ('2026-12-01', 'GRAB RIDE', 1500, 0, "
@@ -225,6 +244,29 @@ void main() {
         .into(db.deviceSettings)
         .insert(DeviceSettingsCompanion.insert(id: const Value(1)));
     expect((await db.select(db.deviceSettings).getSingle()).pinHash, '');
-    expect(await userVersion(db), 7);
+    expect(await userVersion(db), 8);
+  });
+
+  test('7 → 8: adds the QR picture and theme, keeping the lock', () async {
+    final db = phoneAt(7, await oldSchema(_v7Tables, version: 7), const [
+      "INSERT INTO device_settings (id, pin_hash, pin_salt) VALUES (1, 'h', 's')",
+      "INSERT INTO profiles (id, stall_name) VALUES (1, 'Kuih Mak Long')",
+    ]);
+    addTearDown(db.close);
+
+    final d = await db.select(db.deviceSettings).getSingle();
+    expect((d.pinHash, d.pinSalt, d.theme), ('h', 's', 'system'));
+    expect(
+      (await db.select(db.profiles).getSingle()).stallName,
+      'Kuih Mak Long',
+    );
+    expect(await db.select(db.qrPictures).get(), isEmpty);
+    await db
+        .into(db.qrPictures)
+        .insert(
+          QrPicturesCompanion.insert(id: const Value(1), picture: 'AA=='),
+        );
+    expect(await db.select(db.qrPictures).get(), hasLength(1));
+    expect(await userVersion(db), 8);
   });
 }

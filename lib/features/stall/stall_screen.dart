@@ -182,6 +182,13 @@ class _Tonight extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/stall/qr'),
                 ),
+              ListTile(
+                leading: const Icon(Icons.qr_code),
+                title: const Text(S.myQr),
+                subtitle: const Text(S.myQrHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/stall/myqr'),
+              ),
               ExpansionTile(
                 leading: const Icon(Icons.history),
                 title: const Text(S.lastNights),

@@ -7,7 +7,7 @@ import 'database.dart';
 /// A backup file: every record on the phone, as JSON. Restoring replaces
 /// everything. This phone's own settings (the app lock) are never in it.
 ///
-/// {"app": "share2_money", "format": 1, "schema": 7, "made": "...",
+/// {"app": "share2_money", "format": 1, "schema": 8, "made": "...",
 ///  "tables": {"transactions": [{"id": 1, "date": "2026-12-01", ...}], ...}}
 const backupApp = 'share2_money';
 const backupFormat = 1;
@@ -69,6 +69,14 @@ Future<String> makeBackup(AppDatabase db, DateTime now) async {
     'tables': tables,
   });
 }
+
+/// Deletes every record (Me → Your data). This phone's settings, such as
+/// the app lock, stay.
+Future<void> deleteAllRecords(AppDatabase db) => db.transaction(() async {
+  for (final t in _tables(db).toList().reversed) {
+    await db.delete(t).go();
+  }
+});
 
 /// Checks [text] against this app's tables. Throws [BackupException].
 ({DateTime made, Map<String, List<Map<String, Object?>>> tables}) _parse(

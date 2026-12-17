@@ -7,6 +7,7 @@ import '../features/backup/backup_screen.dart';
 import '../features/lock/lock_settings_screen.dart';
 import '../features/me/me_screen.dart';
 import '../features/me/money_settings_screen.dart';
+import '../features/me/your_data_screen.dart';
 import '../features/money/all_tx_screen.dart';
 import '../features/money/money_screen.dart';
 import '../features/money/numbers_screen.dart';
@@ -14,6 +15,7 @@ import '../features/money/upload_screen.dart';
 import '../features/split/bill_editor_screen.dart';
 import '../features/split/bill_screen.dart';
 import '../features/split/split_home_screen.dart';
+import '../features/stall/my_qr_screen.dart';
 import '../features/stall/night_screen.dart';
 import '../features/stall/qr_screen.dart';
 import '../features/stall/report_screen.dart';
@@ -63,6 +65,7 @@ GoRouter buildRouter() => GoRouter(
                   path: 'qr',
                   builder: (context, state) => const QrScreen(),
                 ),
+                _myQrRoute,
                 _nightRoute,
               ],
             ),
@@ -121,6 +124,11 @@ GoRouter buildRouter() => GoRouter(
                   path: 'lock',
                   builder: (context, state) => const LockSettingsScreen(),
                 ),
+                GoRoute(
+                  path: 'data',
+                  builder: (context, state) => const YourDataScreen(),
+                ),
+                _myQrRoute,
               ],
             ),
           ],
@@ -128,6 +136,11 @@ GoRouter buildRouter() => GoRouter(
       ],
     ),
   ],
+);
+
+final _myQrRoute = GoRoute(
+  path: 'myqr',
+  builder: (context, state) => const MyQrScreen(),
 );
 
 final _nightRoute = GoRoute(
