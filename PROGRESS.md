@@ -16,7 +16,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | Me screen finish | Done: show my QR, theme, your data and delete all |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 315 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 316 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
@@ -28,11 +28,16 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 6. **Decision C (new): Android's own backup.** Android may copy the app's data to the user's Google account backup (on by default). Good: a new phone gets the records back. Less good: it happens without the seller choosing it. I left it on. Say if you want it off (`android:allowBackup="false"`); the in-app backup works either way.
 7. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
 8. **Real photos** to tune receipt scanning and TNG screenshot reading (both built, tested only on typed examples): 3 to 5 receipts and 3 to 5 TNG history screenshots, names and phone numbers blurred. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
-9. **Upload key (before Play):** release builds are signed with the debug key. Make an upload keystore (Android Studio → Build → Generate Signed Bundle) and keep it and its passwords safe and private; then I'll wire it into `android/app/build.gradle.kts` through a `key.properties` file that is never committed.
+9. **Upload key (before Play):** release builds are signed with the debug key until you make an upload key. It is wired in already: make a keystore (Android Studio → Build → Generate Signed App Bundle → Create new, or `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`), keep it somewhere safe outside this folder, then create `android/key.properties` with `storePassword=…`, `keyPassword=…`, `keyAlias=upload`, `storeFile=C:\\path\\to\\upload-keystore.jks`. Both files are git-ignored; never share them. Losing the key means asking Google for a reset.
 10. **Logo:** the app icon is a placeholder. Send a logo if you have one.
 11. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### Accessibility check and release signing (17 Dec)
+
+- A new test runs Android's own accessibility rules (tap targets at least 48dp, every button named for screen readers, readable text contrast) on Stall, QR payments, Money, Calendar, Me, Backup, App lock and Split bill. One gap found and fixed: holding a friend's name on a split bill (rename or remove) was a nameless control for screen readers. It also now says "Hold a name to rename or remove it."
+- Release signing is wired to an upload key read from `android/key.properties` (git-ignored). Without it, release builds use the debug key as before.
 
 ### TNG screenshots and statement photos (17 Dec)
 
@@ -42,7 +47,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 - **Money → Upload statement → Use a photo of a statement** (camera or gallery): a paper statement or a screenshot goes through the same reader and review list as a PDF. Rows are saved as "photo" and can be removed with the bank's other statements. A scanned PDF now points here.
 - **No internet in release builds.** ML Kit brings a Google library that sends usage reports, and asks for internet for it. The app needs no internet at all, so release builds remove it: nothing can leave the phone. When Crashlytics is turned on, internet comes back (step 5 in `lib/app/crash_report.dart`) and the Data safety answers must then include ML Kit's reports (written down in `docs/data-safety.md`).
 - Fixed on the way: the "Reading the photo…" note closed the wrong screen when opened from a tab.
-- **Release build works:** `flutter build apk --release --split-per-abi` gives 32 MB (older 32-bit phones) and 40 MB (64-bit) APKs. The shrinker needed a rule for ML Kit's other scripts (`android/app/proguard-rules.pro`). It is still signed with the debug key: a real upload key is needed before Play (see below).
+- **Release build works:** `flutter build apk --release --split-per-abi` gives 32 MB (older 32-bit phones) and 40 MB (64-bit) APKs. The biggest parts (64-bit, before compression): Flutter engine 11 MB, ML Kit's text reader 11 MB, the app 8 MB, the PDF reader 6 MB, the database 2 MB. Play downloads are compressed and per phone type, so sellers download less. Making it smaller means dropping a feature (PDF or photo reading), so I left it. The shrinker needed a rule for ML Kit's other scripts (`android/app/proguard-rules.pro`). It is still signed with the debug key: a real upload key is needed before Play (see below).
 - **Placeholder app icon:** a gold coin with "S2" on purple, with an adaptive icon for Android 8+. Redraw with `flutter test tool/make_icons.dart`, or swap in a real logo.
 - **Not tuned yet:** written against typed text in common layouts. A few real TNG screenshots will show what it misses.
 

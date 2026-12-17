@@ -152,6 +152,10 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
             Text(S.tappingFor, style: text.titleMedium),
             const SizedBox(height: 8),
             _PeopleChips(draft: d),
+            if (d.people.length > 1) ...[
+              const SizedBox(height: 4),
+              const Working(S.holdToRename),
+            ],
             const SizedBox(height: 16),
             if (d.items.isEmpty)
               Card(
@@ -383,13 +387,23 @@ class _PeopleChips extends ConsumerWidget {
       runSpacing: 8,
       children: [
         for (final p in draft.people)
-          GestureDetector(
-            onLongPress: () => _personMenu(context, ref, p),
-            child: ChoiceChip(
-              avatar: CircleAvatar(backgroundColor: personColour(draft, p.id)),
-              label: Text(p.name),
-              selected: draft.tapperId == p.id,
-              onSelected: (_) => n.update((d) => d.copyWith(tapperId: p.id)),
+          // One node for screen readers: the name, tap to choose, hold to
+          // rename or remove.
+          MergeSemantics(
+            child: Semantics(
+              onLongPressHint: S.renameOrRemove,
+              child: GestureDetector(
+                onLongPress: () => _personMenu(context, ref, p),
+                child: ChoiceChip(
+                  avatar: CircleAvatar(
+                    backgroundColor: personColour(draft, p.id),
+                  ),
+                  label: Text(p.name),
+                  selected: draft.tapperId == p.id,
+                  onSelected: (_) =>
+                      n.update((d) => d.copyWith(tapperId: p.id)),
+                ),
+              ),
             ),
           ),
         ActionChip(

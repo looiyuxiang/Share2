@@ -594,6 +594,9 @@ abstract final class S {
   static String addedQr(int n) =>
       'Added $n QR payment${n == 1 ? '' : 's'}. Check them under QR payments.';
 
+  static const renameOrRemove = 'rename or remove';
+  static const holdToRename = 'Hold a name to rename or remove it.';
+
   // Statement photos
   static const statementPhoto = 'Use a photo of a statement';
   static const takePhoto = 'Take a photo';
