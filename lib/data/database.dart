@@ -22,6 +22,8 @@ part 'database.g.dart';
 ///    (step 5)
 /// 7: device settings: app lock and when the last backup was made (step 6)
 /// 8: the QR picture to show customers; this phone's theme
+/// 9: the weekly jadual (place weekdays and closing time), why you rested,
+///    and the closing-time reminder switch
 @DriftDatabase(
   tables: [
     Profiles,
@@ -44,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,6 +91,16 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 8) {
         await m.createTable(qrPictures);
+      }
+      // Versions 2 to 8 made places and stall_nights without these.
+      if (from >= 2 && from < 9) {
+        await m.addColumn(places, places.days);
+        await m.addColumn(places, places.closesAt);
+        await m.addColumn(stallNights, stallNights.restReason);
+      }
+      // Versions 7 and 8 made device_settings without the reminder switch.
+      if (from >= 7 && from < 9) {
+        await m.addColumn(deviceSettings, deviceSettings.closingReminder);
       }
     },
     beforeOpen: (details) async {

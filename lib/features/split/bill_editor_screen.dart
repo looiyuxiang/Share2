@@ -9,6 +9,7 @@ import '../../money/dates.dart';
 import '../../money/sen.dart';
 import '../common/fields.dart';
 import 'bill_draft.dart';
+import 'receipt_scan.dart';
 
 /// Colours for people's dots. Each dot also has the person's name for
 /// screen readers, so colour is never the only signal.
@@ -29,7 +30,10 @@ Color personColour(BillDraft d, String id) {
 }
 
 class BillEditorScreen extends ConsumerStatefulWidget {
-  const BillEditorScreen({super.key});
+  const BillEditorScreen({super.key, this.scanOnOpen = false});
+
+  /// Opened from ＋ → Scan a receipt: ask for the photo straight away.
+  final bool scanOnOpen;
 
   @override
   ConsumerState<BillEditorScreen> createState() => _BillEditorScreenState();
@@ -41,6 +45,25 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
   bool _saving = false;
 
   BillDraftNotifier get _n => ref.read(billDraftProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.scanOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scan();
+      });
+    }
+  }
+
+  Future<void> _scan() async {
+    final source = await pickReceiptSource(context);
+    if (source == null || !mounted) return;
+    if (await scanReceiptInto(context, ref, source) && mounted) {
+      setState(() => _generation++);
+    }
+  }
+
   void _update(BillDraft Function(BillDraft) f) => _n.update(f);
 
   Future<void> _save(BillDraft d) async {
@@ -70,12 +93,19 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
         title: const Text(S.splitTitle),
         actions: [
           PopupMenuButton<String>(
-            onSelected: (v) => setState(() {
-              _generation++;
-              if (v == 'over') _n.startOver();
-              if (v == 'sample') _n.set(withSample(d));
-            }),
+            onSelected: (v) {
+              if (v == 'scan') {
+                _scan();
+                return;
+              }
+              setState(() {
+                _generation++;
+                if (v == 'over') _n.startOver();
+                if (v == 'sample') _n.set(withSample(d));
+              });
+            },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'scan', child: Text(S.scanReceipt)),
               PopupMenuItem(value: 'over', child: Text(S.startOver)),
               PopupMenuItem(value: 'sample', child: Text(S.trySampleReceipt)),
             ],
@@ -101,6 +131,24 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               const SizedBox(height: 12),
               const _SampleReceiptCard(),
             ],
+            if (d.scanned) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(S.scannedNote),
+                      if (d.subtotalCheck != null) ...[
+                        const SizedBox(height: 6),
+                        Working(d.subtotalCheck!),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Text(S.tappingFor, style: text.titleMedium),
             const SizedBox(height: 8),
@@ -114,6 +162,14 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(S.noItems),
+                      const SizedBox(height: 12),
+                      MainButton(
+                        label: S.scanReceipt,
+                        icon: Icons.document_scanner_outlined,
+                        onPressed: _scan,
+                      ),
+                      const SizedBox(height: 4),
+                      const Working(S.scanReceiptHint),
                       TextButton(
                         onPressed: () => setState(() {
                           _generation++;

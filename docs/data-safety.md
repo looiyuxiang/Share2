@@ -30,8 +30,10 @@ If crash reports are later made optional (a switch in Me), change "Optional?" to
 ## Permissions to explain in the listing
 
 - `USE_BIOMETRIC`: only used when the seller turns on fingerprint unlock.
+- `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`: only for the closing-time reminder, which is off until the seller turns it on in Stall details. Made on the phone; nothing is sent anywhere. The app uses inexact alarms, so it does not ask for "Alarms and reminders" (`SCHEDULE_EXACT_ALARM`).
 - No internet permission is needed for the app's own features. Flutter adds `INTERNET` in debug builds only; Crashlytics will need it in release.
 - Files: picked through Android's own file picker, so no storage permission is asked for.
+- Receipt scan: the photo comes from Android's own camera app or photo picker, so no `CAMERA` or storage permission is asked for. Text is read on the phone by ML Kit's bundled Latin model (no download, works offline) and the photo is deleted after reading.
 
 ## Other Play forms
 

@@ -2,21 +2,22 @@
 
 Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.md`.
 
-## Where things stand (17 Dec, morning)
+## Where things stand (17 Dec, evening)
 
 | Step | State |
 |---|---|
 | 0 Set up | Done |
 | 1 Money core | Done |
 | 2 Stall | Done |
-| 3 Split bill | Done, except receipt scanning (needs real receipt photos) |
+| 3 Split bill | Done, with receipt scanning on the phone (tune it with real receipt photos) |
 | 4 Money | Done, plus every REVIEW.md fix |
 | 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
 | Me screen finish | Done: show my QR, theme, your data and delete all |
+| v1 plan pieces | Done: weekly jadual and closing reminder, hujan / tak buka, add a missed night, receipt scan, app id, icon, signing setup |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 285 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 322 passing, 0 failing. Not yet built as an APK since the v1 plan pieces (the cloud has no Android SDK): run `flutter build apk --debug` on your PC once.
 
 ## What you need to do or decide
 
@@ -26,11 +27,21 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 4. **Privacy policy.** Fill the [TO FILL] parts of `docs/privacy-policy.md` (your name or business name, support email, decision C) and put it on a public web page for the Play listing.
 5. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
 6. **Decision C (new): Android's own backup.** Android may copy the app's data to the user's Google account backup (on by default). Good: a new phone gets the records back. Less good: it happens without the seller choosing it. I left it on. Say if you want it off (`android:allowBackup="false"`); the in-app backup works either way.
-7. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
+7. **App id** is now `my.share2.money` (see `docs/release.md`). It can't change after the Play Store, so say now if you want another. Make your upload key with the steps in `docs/release.md`.
 8. **Real photos** for receipt scanning and TNG screenshots, when you have them. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
 9. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### v1 plan pieces (17 Dec, evening)
+
+- **Weekly jadual** (Me → Stall details): each place gets its days (Isn to Ahd) and closing time. Tonight shows "Malam ni: Setia Jaya (tutup 11:00pm)" and the start sheet picks that place. Calendar marks coming jadual nights with •.
+- **Closing-time reminder** (same screen, off until turned on): 30 minutes before each closing time on jadual days, "Dah nak tutup?". Asks Android's notification permission first; says so if refused. Inexact alarms, so no "Alarms and reminders" permission. Places closing together share one reminder; a pasar closing after midnight is handled. Kept after a phone restart.
+- **Rest reason:** a "Not selling" night can say Hujan or Tak buka. The sample stall's rained-out night says hujan.
+- **Add a missed night:** tap a past day in Calendar → Add a stall for this night → float, then straight to pack up.
+- **Receipt scan** (＋ → Scan a receipt to split, Split bill → Scan receipt): camera or gallery, read by ML Kit's bundled Latin reader on the phone (free, offline, no permission), photo deleted after. Items with quantities, service charge, SST, total; payment and change lines skipped. The bill says to check each item, shows the subtotal check, and compares the printed total (without rounding). Built against typed-in receipt layouts: send real photos to tune it.
+- **Release basics:** app id `my.share2.money`, gold S2 coin icon (adaptive and themed), 512 Play icon in `docs/store/`, release signing from `android/key.properties`, steps in `docs/release.md`.
+- Database version 9 (place days and closing time, rest reason, reminder switch), with a migration test from every older version. Older backups still restore.
 
 ### Me screen finish (17 Dec)
 

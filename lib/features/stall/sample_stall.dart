@@ -35,18 +35,21 @@ Future<void> loadSampleStall(StallRepo repo, DateTime now) async {
           );
     }
 
-    Future<int> place(String name, int fee) => db
+    Future<int> place(String name, int fee, int days) => db
         .into(db.places)
         .insert(
           PlacesCompanion.insert(
             name: name,
             feeSen: Value(fee),
+            days: Value(days),
+            closesAt: const Value(23 * 60),
             sample: const Value(true),
           ),
         );
-    final taman = await place('Pasar Malam Taman Melati', 1500);
-    final setia = await place('Pasar Malam Setia Jaya', 2000);
-    final bukit = await place('Pasar Malam Bukit Indah', 2500);
+    // Jadual bits: Tuesday 2 + Sunday 64, Thursday 8, Saturday 32.
+    final taman = await place('Pasar Malam Taman Melati', 1500, 2 + 64);
+    final setia = await place('Pasar Malam Setia Jaya', 2000, 8);
+    final bukit = await place('Pasar Malam Bukit Indah', 2500, 32);
     // Weekday (Mon = 1) → place and how busy it is.
     final plan = {
       2: (taman, 1500, 1),

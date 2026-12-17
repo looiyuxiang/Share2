@@ -35,7 +35,9 @@ GoRouter buildRouter() => GoRouter(
       routes: [
         GoRoute(
           path: 'new',
-          builder: (context, state) => const BillEditorScreen(),
+          builder: (context, state) => BillEditorScreen(
+            scanOnOpen: state.uri.queryParameters['scan'] == '1',
+          ),
         ),
         GoRoute(
           path: 'bill/:id',

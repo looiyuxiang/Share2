@@ -47,6 +47,31 @@ abstract final class S {
   static const removePlace = 'Remove place';
   static const needStallName = 'Give your stall a name';
 
+  // Jadual (weekly schedule)
+  static const editStallHint = 'Places, fees, jadual and closing reminder';
+  static const jadualDays = 'Which days? (jadual)';
+  static const closesAt = 'Closes at';
+  static const setClosing = 'Set closing time';
+  static const clearClosing = 'No closing time';
+  static const closingReminder = 'Remind me to kira before closing';
+  static const closingReminderHelp =
+      '30 minutes before each closing time on your jadual days. Only on '
+      'this phone.';
+  static const closingReminderNeedsJadual =
+      'Pick the days and closing time of a place first.';
+  static const reminderOff =
+      'Notifications are off for Share2 Money. Turn them on in your phone '
+      'settings to get reminders.';
+  static const reminderTitle = 'Dah nak tutup?';
+  static String reminderBody(List<String> places) =>
+      '${places.join(' and ')} closes in 30 minutes. Count the cash box and '
+      'pack up in Share2 Money to see untung or rugi.';
+  static const reminderChannel = 'Closing time';
+  static const reminderChannelHelp =
+      'A reminder before your pasar closes, on your jadual days';
+  static String tonightOnJadual(String places) => 'Malam ni: $places';
+  static String closesAtText(String time) => 'tutup $time';
+
   // Stall: tonight
   static const readyTonight = 'Ready to sell tonight?';
   static const startSelling = 'Start selling';
@@ -103,6 +128,14 @@ abstract final class S {
       'Hides the stall numbers from untung and rugi but keeps them. '
       'Costs paid by QR still count.';
   static const restDay = 'Rest day';
+  static const whyRest = 'Why? (optional)';
+  static const hujan = 'Hujan';
+  static const takBuka = 'Tak buka';
+  static const restHujan = 'Rest day: hujan';
+  static const restTakBuka = 'Rest day: tak buka';
+  static const addMissedNight = 'Add a stall for this night';
+  static const addMissedNightHelp =
+      'Forgot to start? Add it now with the cash you counted.';
   static const cashSalesLabel = 'Cash sales';
   static const qrSalesLabel = 'QR sales';
   static const salesLabel = 'Sales';
@@ -307,7 +340,8 @@ abstract final class S {
   static const calendarEmptyHint = 'Your nights and spending show here by day.';
   static const calendarStallEmpty =
       'Your untung and rugi nights show here once you start selling.';
-  static const calendarLegend = '+ untung · − rugi · – rest day · tap a day';
+  static const calendarLegend =
+      '+ untung · − rugi · – rest day · • on your jadual · tap a day';
   static const prevMonth = 'Previous month';
   static const nextMonth = 'Next month';
   static const monthConclusion = 'Month conclusion';
@@ -351,6 +385,28 @@ abstract final class S {
   static const splitTitle = 'Split a bill';
   static const splitNew = 'Split a new bill';
   static const trySampleReceipt = 'Try the sample receipt';
+  static const scanReceipt = 'Scan receipt';
+  static const scanReceiptHint = 'Read the items from a photo, on your phone';
+  static const scanCamera = 'Take a photo';
+  static const scanGallery = 'Pick a photo';
+  static const scanPrivacy =
+      'Read on your phone with no internet. The photo is not kept.';
+  static const scanFailed =
+      'Could not read items from that photo. Try a flat, well-lit photo of '
+      'the whole receipt, or type the items in.';
+  static String scanFound(int n) =>
+      '$n item${n == 1 ? '' : 's'} found. Check them against the receipt, '
+      'then tap who ate what.';
+  static const scannedNote =
+      'Read from your photo. Check each name, price and quantity: tap an '
+      'item to fix it.';
+  static const scannedBillTitle = 'Makan';
+  static String subtotalMatches(String sub) =>
+      'Items add up to $sub, same as the receipt subtotal.';
+  static String subtotalDiffers(String printed, String items) =>
+      'Receipt subtotal $printed, items read add up to $items. '
+      'An item may be missing or misread.';
+  static const addScanSplit = 'Scan a receipt to split';
   static const sampleReceipt = 'Sample receipt';
   static const billTitleLabel = 'What was it?';
   static const billTitleHint = 'Shop name, for example Restoran Ali';

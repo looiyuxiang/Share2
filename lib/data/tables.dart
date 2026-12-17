@@ -31,6 +31,14 @@ class Places extends Table {
   TextColumn get name => text()();
   IntColumn get feeSen => integer().withDefault(const Constant(0))();
 
+  /// The jadual: which weekdays you sell here, as bits. Monday is 1,
+  /// Tuesday 2, Wednesday 4 ... Sunday 64. 0 = not on a fixed day (v9).
+  IntColumn get days => integer().withDefault(const Constant(0))();
+
+  /// When the pasar closes, in minutes after midnight (23:00 = 1380).
+  /// Before noon means after midnight, e.g. 30 = 12:30am. Null = not set (v9).
+  IntColumn get closesAt => integer().nullable()();
+
   /// Hidden from pickers but kept, so old nights keep their place name.
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   BoolColumn get sample => boolean().withDefault(const Constant(false))();
@@ -44,6 +52,9 @@ class StallNights extends Table {
   /// A rest night made by "Try a sample stall", so clearing it can remove
   /// it (v5). Marking the night yourself makes it yours.
   BoolColumn get sample => boolean().withDefault(const Constant(false))();
+
+  /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v9).
+  TextColumn get restReason => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {night};
@@ -215,6 +226,10 @@ class DeviceSettings extends Table {
 
   /// system, light or dark (v8).
   TextColumn get theme => text().withDefault(const Constant('system'))();
+
+  /// Remind me to pack up and count before each jadual closing time (v9).
+  BoolColumn get closingReminder =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
