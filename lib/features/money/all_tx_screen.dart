@@ -112,7 +112,10 @@ class _AllTxScreenState extends ConsumerState<AllTxScreen> {
             if (item is (int, int)) {
               return Padding(
                 padding: const EdgeInsets.only(top: 12, bottom: 4),
-                child: Text(monthLabel(item.$1, item.$2), style: text.titleMedium),
+                child: Text(
+                  monthLabel(item.$1, item.$2),
+                  style: text.titleMedium,
+                ),
               );
             }
             final s = item as SavedTx;

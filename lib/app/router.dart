@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../features/add/add_sheet.dart';
 import '../features/calendar/calendar_screen.dart';
+import '../features/backup/backup_screen.dart';
+import '../features/lock/lock_settings_screen.dart';
 import '../features/me/me_screen.dart';
 import '../features/me/money_settings_screen.dart';
 import '../features/money/all_tx_screen.dart';
@@ -110,6 +112,14 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'money',
                   builder: (context, state) => const MoneySettingsScreen(),
+                ),
+                GoRoute(
+                  path: 'backup',
+                  builder: (context, state) => const BackupScreen(),
+                ),
+                GoRoute(
+                  path: 'lock',
+                  builder: (context, state) => const LockSettingsScreen(),
                 ),
               ],
             ),

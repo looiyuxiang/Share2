@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +36,10 @@ String _withoutV6Columns(String sql) {
 
 /// SQL for [tables] as [version] made them. Tables that have not changed
 /// since are taken from the current schema.
-Future<List<String>> oldSchema(List<String> tables, {required int version}) async {
+Future<List<String>> oldSchema(
+  List<String> tables, {
+  required int version,
+}) async {
   final fresh = AppDatabase(NativeDatabase.memory());
   final names = tables.map((t) => "'$t'").join(',');
   final sql = await fresh
@@ -70,6 +74,7 @@ const _v2Tables = [
 const _v3Tables = [..._v2Tables, 'bills', 'bill_people', 'bill_items'];
 const _v4Tables = [..._v3Tables, 'transactions'];
 const _v5Tables = _v4Tables;
+const _v6Tables = _v5Tables;
 
 /// A phone on [version] with [tables] and the rows in [inserts].
 AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
@@ -92,15 +97,18 @@ Future<int> userVersion(AppDatabase db) async =>
     );
 
 void main() {
-  test('1 → 6: creates every table', () async {
+  test('1 → 7: creates every table', () async {
     final db = phoneAt(1, const [], const []);
     addTearDown(db.close);
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
         .map((r) => r.read<String>('name'))
         .get();
-    expect(tables, containsAll([..._v3Tables, 'transactions']));
-    expect(await userVersion(db), 6);
+    expect(
+      tables,
+      containsAll([..._v3Tables, 'transactions', 'device_settings']),
+    );
+    expect(await userVersion(db), 7);
 
     // And the new tables work.
     final id = await db
@@ -109,7 +117,7 @@ void main() {
     expect(id, 1);
   });
 
-  test('2 → 6: adds bills and money, keeps stall data', () async {
+  test('2 → 7: adds bills and money, keeps stall data', () async {
     final db = phoneAt(2, await oldSchema(_v2Tables, version: 2), const [
       "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
       "INSERT INTO profiles (id, seller_name) VALUES (1, 'Aina')",
@@ -124,10 +132,10 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     expect(await db.select(db.bills).get(), isEmpty);
     expect(await db.select(db.transactions).get(), isEmpty);
-    expect(await userVersion(db), 6);
+    expect(await userVersion(db), 7);
   });
 
-  test('3 → 6: adds transactions and limit settings, keeps bills', () async {
+  test('3 → 7: adds transactions and limit settings, keeps bills', () async {
     final db = phoneAt(3, await oldSchema(_v3Tables, version: 3), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Matcha Aina', 1)",
       'INSERT INTO bills (title, date, food_sen, service_sen, sst_sen, created_at) '
@@ -142,7 +150,7 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     final bill = await db.select(db.bills).getSingle();
     expect(bill.foodSen, 7500);
-    expect(await userVersion(db), 6);
+    expect(await userVersion(db), 7);
 
     await db
         .into(db.transactions)
@@ -160,38 +168,63 @@ void main() {
     expect(await db.select(db.transactions).get(), hasLength(1));
   });
 
-  test('4 → 6: stall nights get a sample flag, keeping your rest days', () async {
-    final db = phoneAt(4, await oldSchema(_v4Tables, version: 4), const [
-      "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
+  test(
+    '4 → 7: stall nights get a sample flag, keeping your rest days',
+    () async {
+      final db = phoneAt(4, await oldSchema(_v4Tables, version: 4), const [
+        "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
+        'INSERT INTO transactions (date, description, sen, money_in, category, '
+            "source, created_at) VALUES ('2026-12-02', 'Tealive', 990, 0, "
+            "'food', 'hand', 0)",
+        'INSERT INTO profiles (id, own_daily_limit_sen) VALUES (1, 4000)',
+      ]);
+      addTearDown(db.close);
+
+      final night = await db.select(db.stallNights).getSingle();
+      expect(night.night, '2026-12-01');
+      expect(night.resting, isTrue);
+      expect(night.sample, isFalse); // yours, so clearing the sample keeps it
+      expect((await db.select(db.transactions).getSingle()).sen, 990);
+      expect((await db.select(db.profiles).getSingle()).ownDailyLimitSen, 4000);
+      expect(await userVersion(db), 7);
+    },
+  );
+
+  test(
+    '5 → 7: QR payments get a statement link, keeping every payment',
+    () async {
+      final db = phoneAt(5, await oldSchema(_v5Tables, version: 5), const [
+        'INSERT INTO qr_payments (at, night, description, sen, money_in, source, '
+            "guess, decision) VALUES (0, '2026-12-01', 'DuitNow QR', 800, 1, "
+            "'hand', 'business', 'business')",
+      ]);
+      addTearDown(db.close);
+
+      final q = await db.select(db.qrPayments).getSingle();
+      expect(q.sen, 800);
+      expect(q.decision, 'business');
+      expect(q.txId, isNull);
+      expect(q.hasTime, isTrue);
+      expect(await userVersion(db), 7);
+    },
+  );
+
+  test("6 → 7: adds this phone's settings, keeping every record", () async {
+    final db = phoneAt(6, await oldSchema(_v6Tables, version: 6), const [
       'INSERT INTO transactions (date, description, sen, money_in, category, '
-          "source, created_at) VALUES ('2026-12-02', 'Tealive', 990, 0, "
-          "'food', 'hand', 0)",
-      'INSERT INTO profiles (id, own_daily_limit_sen) VALUES (1, 4000)',
+          "source, created_at) VALUES ('2026-12-01', 'GRAB RIDE', 1500, 0, "
+          "'transport', 'csv', 0)",
     ]);
     addTearDown(db.close);
 
-    final night = await db.select(db.stallNights).getSingle();
-    expect(night.night, '2026-12-01');
-    expect(night.resting, isTrue);
-    expect(night.sample, isFalse); // yours, so clearing the sample keeps it
-    expect((await db.select(db.transactions).getSingle()).sen, 990);
-    expect((await db.select(db.profiles).getSingle()).ownDailyLimitSen, 4000);
-    expect(await userVersion(db), 6);
-  });
-
-  test('5 → 6: QR payments get a statement link, keeping every payment', () async {
-    final db = phoneAt(5, await oldSchema(_v5Tables, version: 5), const [
-      'INSERT INTO qr_payments (at, night, description, sen, money_in, source, '
-          "guess, decision) VALUES (0, '2026-12-01', 'DuitNow QR', 800, 1, "
-          "'hand', 'business', 'business')",
-    ]);
-    addTearDown(db.close);
-
-    final q = await db.select(db.qrPayments).getSingle();
-    expect(q.sen, 800);
-    expect(q.decision, 'business');
-    expect(q.txId, isNull);
-    expect(q.hasTime, isTrue);
-    expect(await userVersion(db), 6);
+    final t = await db.select(db.transactions).getSingle();
+    expect((t.description, t.sen), ('GRAB RIDE', 1500));
+    expect(await db.select(db.deviceSettings).get(), isEmpty);
+    // The lock works on the upgraded phone.
+    await db
+        .into(db.deviceSettings)
+        .insert(DeviceSettingsCompanion.insert(id: const Value(1)));
+    expect((await db.select(db.deviceSettings).getSingle()).pinHash, '');
+    expect(await userVersion(db), 7);
   });
 }

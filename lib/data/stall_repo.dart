@@ -303,9 +303,7 @@ class StallRepo {
     await (db.delete(db.qrPayments)..where((q) => q.sample.equals(true))).go();
     await (db.delete(db.stockBuys)..where((s) => s.sample.equals(true))).go();
     await (db.delete(db.stalls)..where((s) => s.sample.equals(true))).go();
-    await (db.delete(
-      db.stallNights,
-    )..where((n) => n.sample.equals(true))).go();
+    await (db.delete(db.stallNights)..where((n) => n.sample.equals(true))).go();
     // A sample place your own nights used becomes yours; the rest go.
     final used =
         await (db.selectOnly(db.stalls, distinct: true)

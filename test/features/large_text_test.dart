@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/data/lock_repo.dart';
 import 'package:share2_money/features/money/upload_screen.dart';
+import 'package:share2_money/features/stall/sample_stall.dart';
 
 import '../helpers.dart';
+import 'lock_backup_flow_test.dart' show enterPin, openMe;
 import 'split_flow_test.dart' show splitSampleWithAli;
 
 /// Every screen at 200% text on a 360dp phone. Any overflow fails the test.
@@ -98,6 +101,41 @@ void main() {
     await tapText(tester, S.addRows(2));
     await letSnackBarGo(tester);
     await tapText(tester, S.seeAll);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lock, backup and QR payments at 200%', (tester) async {
+    await pumpApp(
+      tester,
+      textScale: 2,
+      narrow: true,
+      seed: (repo) async {
+        await loadSampleStall(repo, testNow);
+        await LockRepo(repo.db).setPin('2468');
+      },
+    );
+    // The PIN pad
+    expect(find.text(S.enterPin), findsOneWidget);
+    await tapText(tester, S.forgotPinTitle);
+    await enterPin(tester, '2468');
+
+    // QR payments and adding one
+    await tapText(tester, S.paymentsToCheck(1));
+    await scrollTo(tester, find.text(S.addQr));
+    await tapText(tester, S.addQr);
+    await scrollTo(tester, find.text(S.save));
+    await pressBack(tester);
+    await pressBack(tester);
+
+    // Me: app lock and backup
+    await openMe(tester, S.appLock);
+    await tapText(tester, S.changePin);
+    expect(find.text(S.enterOldPin), findsOneWidget);
+    await pressBack(tester);
+    await pressBack(tester);
+    await tapText(tester, S.backupTitle);
+    await tapText(tester, S.exportCsv);
+    await scrollTo(tester, find.text(S.exportNights));
     expect(tester.takeException(), isNull);
   });
 }

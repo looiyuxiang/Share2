@@ -11,9 +11,7 @@ import 'package:share2_money/features/stall/sample_stall.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('check a QR payment: business, then all checked', (
-    tester,
-  ) async {
+  testWidgets('check a QR payment: business, then all checked', (tester) async {
     await pumpApp(tester, seed: (repo) => loadSampleStall(repo, testNow));
     await tapText(tester, S.paymentsToCheck(1));
     expect(find.text(S.qrHow), findsOneWidget);
@@ -64,9 +62,6 @@ void main() {
     await tapText(tester, S.chooseStatement);
     expect(find.textContaining(S.stallQrTag), findsOneWidget);
     await tapText(tester, S.addRows(2));
-    expect(
-      find.text(S.addedRows(2) + S.qrFromStatement(1, 0)),
-      findsOneWidget,
-    );
+    expect(find.text(S.addedRows(2) + S.qrFromStatement(1, 0)), findsOneWidget);
   });
 }

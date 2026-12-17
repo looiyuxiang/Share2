@@ -177,10 +177,9 @@ class MoneyRepo {
   /// added yourself (by hand or screenshot) stay, just unlinked.
   Future<void> _deleteTxs(List<int> ids) => db.transaction(() async {
     if (ids.isEmpty) return;
-    await (db.delete(db.qrPayments)..where(
-          (q) => q.txId.isIn(ids) & q.source.equals('statement'),
-        ))
-        .go();
+    await (db.delete(
+      db.qrPayments,
+    )..where((q) => q.txId.isIn(ids) & q.source.equals('statement'))).go();
     await (db.update(db.qrPayments)..where((q) => q.txId.isIn(ids))).write(
       const QrPaymentsCompanion(txId: Value(null)),
     );

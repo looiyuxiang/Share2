@@ -40,9 +40,11 @@ List<NewTx> sampleMoney(DateTime today) {
   ];
 
   final end = dayOf(today);
-  for (var d = DateTime.utc(end.year, end.month - 2);
-      !d.isAfter(end);
-      d = addDays(d, 1)) {
+  for (
+    var d = DateTime.utc(end.year, end.month - 2);
+    !d.isAfter(end);
+    d = addDays(d, 1)
+  ) {
     final dd = d.day, wd = d.weekday;
     final weekend = wd == DateTime.saturday || wd == DateTime.sunday;
     if (dd == 25) add(d, 'SALARY ABC TECH SDN BHD', 385000, inn, bank);

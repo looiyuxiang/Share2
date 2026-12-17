@@ -27,7 +27,8 @@ IconData categoryIcon(Category c) => switch (c) {
 };
 
 final _shortDay = DateFormat('d MMM');
-String shortDay(DateTime d) => _shortDay.format(DateTime(d.year, d.month, d.day));
+String shortDay(DateTime d) =>
+    _shortDay.format(DateTime(d.year, d.month, d.day));
 
 /// "+RM12.00" or "−RM12.00".
 String signedAmount(int sen, Direction dir) =>
@@ -66,10 +67,8 @@ class TxTile extends StatelessWidget {
 }
 
 /// Change a transaction's category, leave it out of totals, or delete it.
-Future<void> showTxSheet(BuildContext context, SavedTx saved) => showFormSheet(
-  context,
-  (ctx) => _TxSheet(saved: saved),
-);
+Future<void> showTxSheet(BuildContext context, SavedTx saved) =>
+    showFormSheet(context, (ctx) => _TxSheet(saved: saved));
 
 class _TxSheet extends ConsumerStatefulWidget {
   const _TxSheet({required this.saved});
@@ -160,7 +159,11 @@ class _TxSheetState extends ConsumerState<_TxSheet> {
 }
 
 class CategoryPicker extends StatelessWidget {
-  const CategoryPicker({super.key, required this.value, required this.onChanged});
+  const CategoryPicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
   final Category value;
   final ValueChanged<Category> onChanged;
 
@@ -202,8 +205,7 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
   late DateTime _date = dayOf(ref.read(clockProvider)());
   Category? _picked;
 
-  Category get _category =>
-      _picked ?? categorize(_desc.text.trim(), _dir);
+  Category get _category => _picked ?? categorize(_desc.text.trim(), _dir);
 
   @override
   void dispose() {
@@ -215,15 +217,21 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final now = ref.read(clockProvider)();
-    await ref.read(moneyRepoProvider).add([
-      NewTx(
-        date: _date,
-        description: _desc.text.trim(),
-        sen: senOf(_amount),
-        dir: _dir,
-        category: _category,
-      ),
-    ], source: TxSource.hand, now: now);
+    await ref
+        .read(moneyRepoProvider)
+        .add(
+          [
+            NewTx(
+              date: _date,
+              description: _desc.text.trim(),
+              sen: senOf(_amount),
+              dir: _dir,
+              category: _category,
+            ),
+          ],
+          source: TxSource.hand,
+          now: now,
+        );
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -287,7 +295,9 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
                 firstDate: DateTime(today.year - 5),
                 lastDate: DateTime(today.year, today.month, today.day),
               );
-              if (d != null) setState(() => _date = day(d.year, d.month, d.day));
+              if (d != null) {
+                setState(() => _date = day(d.year, d.month, d.day));
+              }
             },
           ),
           const SizedBox(height: 12),

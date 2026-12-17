@@ -26,16 +26,20 @@ Future<void> openMoney(WidgetTester tester) => tapTab(tester, S.tabMoney);
 Totals sampleDecember() {
   final rows = sampleMoney(testNow);
   return totals(
-    inMonth([
-      for (final r in rows)
-        Tx(
-          date: r.date,
-          description: r.description,
-          sen: r.sen,
-          dir: r.dir,
-          category: r.category,
-        ),
-    ], 2026, 12),
+    inMonth(
+      [
+        for (final r in rows)
+          Tx(
+            date: r.date,
+            description: r.description,
+            sen: r.sen,
+            dir: r.dir,
+            category: r.category,
+          ),
+      ],
+      2026,
+      12,
+    ),
   );
 }
 
@@ -115,10 +119,8 @@ void main() {
       tester,
       overrides: [
         statementPickerProvider.overrideWithValue(
-          () async => (
-            name: 'dec.csv',
-            bytes: Uint8List.fromList(utf8.encode(csv)),
-          ),
+          () async =>
+              (name: 'dec.csv', bytes: Uint8List.fromList(utf8.encode(csv))),
         ),
       ],
     );
@@ -149,10 +151,7 @@ void main() {
   testWidgets('a locked PDF asks for its password', (tester) async {
     Future<List<String>> reader(Uint8List b, {String? password}) async {
       if (password != 'S3cret') throw const PdfLockedException();
-      return [
-        'Statement 2026',
-        '03/12/26 SALE DEBIT 12.50- 4,437.50',
-      ];
+      return ['Statement 2026', '03/12/26 SALE DEBIT 12.50- 4,437.50'];
     }
 
     await pumpApp(
@@ -171,7 +170,10 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, S.password), 'nope');
     await tapText(tester, S.unlock);
     expect(find.text(S.pdfWrongPassword), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, S.password), 'S3cret');
+    await tester.enterText(
+      find.widgetWithText(TextField, S.password),
+      'S3cret',
+    );
     await tapText(tester, S.unlock);
     expect(find.text(S.foundRows(1)), findsOneWidget);
     expect(find.text('SALE DEBIT'), findsOneWidget);

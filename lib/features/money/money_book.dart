@@ -36,7 +36,8 @@ class MoneyBook {
       ? today.day
       : daysInMonth(month.year, month.month);
 
-  Totals totalsOf(DateTime month) => totals(inMonth(txs, month.year, month.month));
+  Totals totalsOf(DateTime month) =>
+      totals(inMonth(txs, month.year, month.month));
 
   SpendingChange spendingChangeOf(DateTime month) => spendingChange(
     txs,

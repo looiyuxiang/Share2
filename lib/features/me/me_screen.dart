@@ -68,6 +68,24 @@ class MeScreen extends ConsumerWidget {
                 onTap: () => context.push('/me/money'),
               ),
             ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.save_alt),
+                title: const Text(S.backupTitle),
+                subtitle: const Text(S.backupHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/me/backup'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: const Text(S.appLock),
+                subtitle: const Text(S.appLockHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/me/lock'),
+              ),
+            ),
           ],
         ),
       ),

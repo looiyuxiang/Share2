@@ -41,11 +41,10 @@ void main() {
   });
 
   group('money day marks and verdicts', () {
-    DayMoney spent(int out, {int fixed = 0, bool salary = false}) =>
-        DayMoney()
-          ..moneyOut = out
-          ..fixed = fixed
-          ..salary = salary;
+    DayMoney spent(int out, {int fixed = 0, bool salary = false}) => DayMoney()
+      ..moneyOut = out
+      ..fixed = fixed
+      ..salary = salary;
 
     test('a mark for every colour, so colour is never the only signal', () {
       expect(moneyDayMark(DayColour.salary), r'$');

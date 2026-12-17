@@ -61,17 +61,32 @@ final _inWords = RegExp(
 );
 
 const _months = {
-  'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
-  'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+  'jan': 1,
+  'feb': 2,
+  'mar': 3,
+  'apr': 4,
+  'may': 5,
+  'jun': 6,
+  'jul': 7,
+  'aug': 8,
+  'sep': 9,
+  'oct': 10,
+  'nov': 11,
+  'dec': 12,
 };
 
 Amount? parseAmount(String s) {
   final t = s.trim();
   final negative = RegExp(r'^-|-\s*$|DR', caseSensitive: false).hasMatch(t);
   final positive = RegExp(r'^\+|CR|\+\s*$', caseSensitive: false).hasMatch(t);
-  final digits = t.replaceAll(RegExp(r'RM|CR|DR|[+,\s-]', caseSensitive: false), '');
+  final digits = t.replaceAll(
+    RegExp(r'RM|CR|DR|[+,\s-]', caseSensitive: false),
+    '',
+  );
   final m = RegExp(r'^(\d*)(?:\.(\d*))?').firstMatch(digits);
-  if (m == null || (m.group(1)!.isEmpty && (m.group(2) ?? '').isEmpty)) return null;
+  if (m == null || (m.group(1)!.isEmpty && (m.group(2) ?? '').isEmpty)) {
+    return null;
+  }
   final whole = m.group(1)!.isEmpty ? 0 : int.parse(m.group(1)!);
   final frac = m.group(2) ?? '';
   var cents = int.parse('${frac}00'.substring(0, 2));
@@ -94,8 +109,15 @@ DateTime? _ymd(int y, int m, int d) {
   RegExpMatch? m;
   DateTime? r;
   if ((m = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(t)) != null) {
-    r = _ymd(int.parse(m!.group(1)!), int.parse(m.group(2)!), int.parse(m.group(3)!));
-  } else if ((m = RegExp(r'^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})\b').firstMatch(t)) != null) {
+    r = _ymd(
+      int.parse(m!.group(1)!),
+      int.parse(m.group(2)!),
+      int.parse(m.group(3)!),
+    );
+  } else if ((m = RegExp(
+        r'^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})\b',
+      ).firstMatch(t)) !=
+      null) {
     var y = int.parse(m!.group(3)!);
     if (y < 100) y += 2000;
     r = _ymd(y, int.parse(m.group(2)!), int.parse(m.group(1)!));
@@ -107,7 +129,8 @@ DateTime? _ymd(int y, int m, int d) {
     var y = m!.group(3) != null ? int.parse(m.group(3)!) : yearGuess;
     if (y < 100) y += 2000;
     r = _ymd(y, _months[m.group(2)!.toLowerCase()]!, int.parse(m.group(1)!));
-  } else if ((m = RegExp(r'^(\d{1,2})/(\d{1,2})(?![/\d])').firstMatch(t)) != null) {
+  } else if ((m = RegExp(r'^(\d{1,2})/(\d{1,2})(?![/\d])').firstMatch(t)) !=
+      null) {
     r = _ymd(yearGuess, int.parse(m!.group(2)!), int.parse(m.group(1)!));
   }
   return r == null ? null : (r, m!.group(0)!.length);
@@ -133,7 +156,10 @@ int guessYear(Iterable<String> lines, int fallback) {
 /// Reads text lines from a PDF statement. Money in or out comes from CR/DR
 /// or +/− marks, else from the running balance, else from words like
 /// "salary" or "transfer from".
-List<ParsedTx> parseStatementLines(List<String> lines, {required int fallbackYear}) {
+List<ParsedTx> parseStatementLines(
+  List<String> lines, {
+  required int fallbackYear,
+}) {
   final yg = guessYear(lines, fallbackYear);
   final out = <_Row>[];
   int? prevBal;
@@ -147,7 +173,10 @@ List<ParsedTx> parseStatementLines(List<String> lines, {required int fallbackYea
       if (cur != null &&
           line.length < 70 &&
           !_amountText.hasMatch(line) &&
-          !RegExp(r'balance|page|statement|halaman|date|tarikh', caseSensitive: false).hasMatch(line)) {
+          !RegExp(
+            r'balance|page|statement|halaman|date|tarikh',
+            caseSensitive: false,
+          ).hasMatch(line)) {
         final joined = '${cur.desc} $line';
         cur.desc = joined.length > 80 ? joined.substring(0, 80) : joined;
       }
@@ -204,14 +233,16 @@ class _Row {
   String desc;
   final int sen;
   final Direction dir;
-  ParsedTx toTx() => ParsedTx(date: date, description: desc, sen: sen, dir: dir);
+  ParsedTx toTx() =>
+      ParsedTx(date: date, description: desc, sen: sen, dir: dir);
 }
 
 /// Splits CSV text into rows, guessing the separator (comma, semicolon or
 /// tab) and handling quoted fields.
 List<List<String>> splitCsv(String text) {
   final head = text.split(RegExp(r'\r?\n')).take(20).join('\n');
-  final seps = [',', ';', '\t']..sort((a, b) => head.split(b).length.compareTo(head.split(a).length));
+  final seps = [',', ';', '\t']
+    ..sort((a, b) => head.split(b).length.compareTo(head.split(a).length));
   final sep = seps.first;
   final rows = <List<String>>[];
   var row = <String>[];
@@ -260,7 +291,8 @@ List<ParsedTx> parseCsv(String text, {required int fallbackYear}) {
   final yg = guessYear(rows.map((r) => r.join(' ')), fallbackYear);
   int? date, desc, dr, cr, amt;
   var hi = rows.indexWhere(
-    (r) => r.any((c) => RegExp(r'date|tarikh', caseSensitive: false).hasMatch(c)),
+    (r) =>
+        r.any((c) => RegExp(r'date|tarikh', caseSensitive: false).hasMatch(c)),
   );
   if (hi >= 0) {
     for (final (i, c) in rows[hi].indexed) {
@@ -268,11 +300,17 @@ List<ParsedTx> parseCsv(String text, {required int fallbackYear}) {
       if (date == null && RegExp(r'date|tarikh').hasMatch(h)) {
         date = i;
       } else if (desc == null &&
-          RegExp(r'desc|detail|particular|transaction|narrat|reference|keterangan|merchant|remark').hasMatch(h)) {
+          RegExp(
+            r'desc|detail|particular|transaction|narrat|reference|keterangan|merchant|remark',
+          ).hasMatch(h)) {
         desc = i;
-      } else if (dr == null && RegExp(r'debit|withdraw|money out|payment|keluar|\bdr\b').hasMatch(h)) {
+      } else if (dr == null &&
+          RegExp(
+            r'debit|withdraw|money out|payment|keluar|\bdr\b',
+          ).hasMatch(h)) {
         dr = i;
-      } else if (cr == null && RegExp(r'credit|deposit|money in|masuk|\bcr\b').hasMatch(h)) {
+      } else if (cr == null &&
+          RegExp(r'credit|deposit|money in|masuk|\bcr\b').hasMatch(h)) {
         cr = i;
       } else if (amt == null && RegExp(r'amount|amaun|value').hasMatch(h)) {
         amt = i;
@@ -286,7 +324,8 @@ List<ParsedTx> parseCsv(String text, {required int fallbackYear}) {
         date = i;
       } else if (amt == null && RegExp(r'\d\.\d{2}').hasMatch(c)) {
         amt = i;
-      } else if (desc == null && RegExp(r'[a-z]{3}', caseSensitive: false).hasMatch(c)) {
+      } else if (desc == null &&
+          RegExp(r'[a-z]{3}', caseSensitive: false).hasMatch(c)) {
         desc = i;
       }
     }
@@ -303,11 +342,15 @@ List<ParsedTx> parseCsv(String text, {required int fallbackYear}) {
   for (final r in rows.skip(hi + 1)) {
     final d = parseDateText(cell(r, date), yg);
     if (d == null) continue;
-    final text = (desc != null
-            ? cell(r, desc)
-            : [for (final (i, c) in r.indexed) if (i != date) c].join(' '))
-        .trim()
-        .replaceAll(RegExp(r'\s+'), ' ');
+    final text =
+        (desc != null
+                ? cell(r, desc)
+                : [
+                    for (final (i, c) in r.indexed)
+                      if (i != date) c,
+                  ].join(' '))
+            .trim()
+            .replaceAll(RegExp(r'\s+'), ' ');
     if (_skip.hasMatch(text)) continue;
     int? sen;
     Direction? dir;
@@ -326,16 +369,20 @@ List<ParsedTx> parseCsv(String text, {required int fallbackYear}) {
             ? Direction.moneyOut
             : x.positive
             ? Direction.moneyIn
-            : (_inWords.hasMatch(text) ? Direction.moneyIn : Direction.moneyOut);
+            : (_inWords.hasMatch(text)
+                  ? Direction.moneyIn
+                  : Direction.moneyOut);
       }
     }
     if (sen != null) {
-      out.add(ParsedTx(
-        date: d.$1,
-        description: text.isEmpty ? 'Transaction' : text,
-        sen: sen,
-        dir: dir!,
-      ));
+      out.add(
+        ParsedTx(
+          date: d.$1,
+          description: text.isEmpty ? 'Transaction' : text,
+          sen: sen,
+          dir: dir!,
+        ),
+      );
     }
   }
   return out;

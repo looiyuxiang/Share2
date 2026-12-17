@@ -37,8 +37,9 @@ class NumbersScreen extends ConsumerWidget {
                   else ...[
                     MonthSwitch(
                       month: month,
-                      canGoForward: !(month.year == book.today.year &&
-                          month.month == book.today.month),
+                      canGoForward:
+                          !(month.year == book.today.year &&
+                              month.month == book.today.month),
                     ),
                     for (final i in book.numbersOf(month))
                       Card(

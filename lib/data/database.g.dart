@@ -5218,6 +5218,473 @@ class TransactionsCompanion extends UpdateCompanion<TxRow> {
   }
 }
 
+class $DeviceSettingsTable extends DeviceSettings
+    with TableInfo<$DeviceSettingsTable, DeviceSettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pinHashMeta = const VerificationMeta(
+    'pinHash',
+  );
+  @override
+  late final GeneratedColumn<String> pinHash = GeneratedColumn<String>(
+    'pin_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _pinSaltMeta = const VerificationMeta(
+    'pinSalt',
+  );
+  @override
+  late final GeneratedColumn<String> pinSalt = GeneratedColumn<String>(
+    'pin_salt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<bool> fingerprint = GeneratedColumn<bool>(
+    'fingerprint',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fingerprint" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _wrongTriesMeta = const VerificationMeta(
+    'wrongTries',
+  );
+  @override
+  late final GeneratedColumn<int> wrongTries = GeneratedColumn<int>(
+    'wrong_tries',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _waitUntilMeta = const VerificationMeta(
+    'waitUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> waitUntil = GeneratedColumn<DateTime>(
+    'wait_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastBackupAtMeta = const VerificationMeta(
+    'lastBackupAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastBackupAt = GeneratedColumn<DateTime>(
+    'last_backup_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pinHash,
+    pinSalt,
+    fingerprint,
+    wrongTries,
+    waitUntil,
+    lastBackupAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceSettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('pin_hash')) {
+      context.handle(
+        _pinHashMeta,
+        pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta),
+      );
+    }
+    if (data.containsKey('pin_salt')) {
+      context.handle(
+        _pinSaltMeta,
+        pinSalt.isAcceptableOrUnknown(data['pin_salt']!, _pinSaltMeta),
+      );
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    }
+    if (data.containsKey('wrong_tries')) {
+      context.handle(
+        _wrongTriesMeta,
+        wrongTries.isAcceptableOrUnknown(data['wrong_tries']!, _wrongTriesMeta),
+      );
+    }
+    if (data.containsKey('wait_until')) {
+      context.handle(
+        _waitUntilMeta,
+        waitUntil.isAcceptableOrUnknown(data['wait_until']!, _waitUntilMeta),
+      );
+    }
+    if (data.containsKey('last_backup_at')) {
+      context.handle(
+        _lastBackupAtMeta,
+        lastBackupAt.isAcceptableOrUnknown(
+          data['last_backup_at']!,
+          _lastBackupAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeviceSettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceSettingsRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      pinHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_hash'],
+      )!,
+      pinSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_salt'],
+      )!,
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}fingerprint'],
+      )!,
+      wrongTries: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}wrong_tries'],
+      )!,
+      waitUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}wait_until'],
+      ),
+      lastBackupAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_backup_at'],
+      ),
+    );
+  }
+
+  @override
+  $DeviceSettingsTable createAlias(String alias) {
+    return $DeviceSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceSettingsRow extends DataClass
+    implements Insertable<DeviceSettingsRow> {
+  final int id;
+
+  /// PBKDF2-HMAC-SHA256 of the PIN, base64. Empty = no lock.
+  final String pinHash;
+  final String pinSalt;
+
+  /// Fingerprint (or face) can unlock too. The PIN always works.
+  final bool fingerprint;
+
+  /// Wrong PINs in a row, and when the next try is allowed.
+  final int wrongTries;
+  final DateTime? waitUntil;
+  final DateTime? lastBackupAt;
+  const DeviceSettingsRow({
+    required this.id,
+    required this.pinHash,
+    required this.pinSalt,
+    required this.fingerprint,
+    required this.wrongTries,
+    this.waitUntil,
+    this.lastBackupAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['pin_hash'] = Variable<String>(pinHash);
+    map['pin_salt'] = Variable<String>(pinSalt);
+    map['fingerprint'] = Variable<bool>(fingerprint);
+    map['wrong_tries'] = Variable<int>(wrongTries);
+    if (!nullToAbsent || waitUntil != null) {
+      map['wait_until'] = Variable<DateTime>(waitUntil);
+    }
+    if (!nullToAbsent || lastBackupAt != null) {
+      map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
+    }
+    return map;
+  }
+
+  DeviceSettingsCompanion toCompanion(bool nullToAbsent) {
+    return DeviceSettingsCompanion(
+      id: Value(id),
+      pinHash: Value(pinHash),
+      pinSalt: Value(pinSalt),
+      fingerprint: Value(fingerprint),
+      wrongTries: Value(wrongTries),
+      waitUntil: waitUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waitUntil),
+      lastBackupAt: lastBackupAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastBackupAt),
+    );
+  }
+
+  factory DeviceSettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceSettingsRow(
+      id: serializer.fromJson<int>(json['id']),
+      pinHash: serializer.fromJson<String>(json['pinHash']),
+      pinSalt: serializer.fromJson<String>(json['pinSalt']),
+      fingerprint: serializer.fromJson<bool>(json['fingerprint']),
+      wrongTries: serializer.fromJson<int>(json['wrongTries']),
+      waitUntil: serializer.fromJson<DateTime?>(json['waitUntil']),
+      lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'pinHash': serializer.toJson<String>(pinHash),
+      'pinSalt': serializer.toJson<String>(pinSalt),
+      'fingerprint': serializer.toJson<bool>(fingerprint),
+      'wrongTries': serializer.toJson<int>(wrongTries),
+      'waitUntil': serializer.toJson<DateTime?>(waitUntil),
+      'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
+    };
+  }
+
+  DeviceSettingsRow copyWith({
+    int? id,
+    String? pinHash,
+    String? pinSalt,
+    bool? fingerprint,
+    int? wrongTries,
+    Value<DateTime?> waitUntil = const Value.absent(),
+    Value<DateTime?> lastBackupAt = const Value.absent(),
+  }) => DeviceSettingsRow(
+    id: id ?? this.id,
+    pinHash: pinHash ?? this.pinHash,
+    pinSalt: pinSalt ?? this.pinSalt,
+    fingerprint: fingerprint ?? this.fingerprint,
+    wrongTries: wrongTries ?? this.wrongTries,
+    waitUntil: waitUntil.present ? waitUntil.value : this.waitUntil,
+    lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
+  );
+  DeviceSettingsRow copyWithCompanion(DeviceSettingsCompanion data) {
+    return DeviceSettingsRow(
+      id: data.id.present ? data.id.value : this.id,
+      pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
+      pinSalt: data.pinSalt.present ? data.pinSalt.value : this.pinSalt,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      wrongTries: data.wrongTries.present
+          ? data.wrongTries.value
+          : this.wrongTries,
+      waitUntil: data.waitUntil.present ? data.waitUntil.value : this.waitUntil,
+      lastBackupAt: data.lastBackupAt.present
+          ? data.lastBackupAt.value
+          : this.lastBackupAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceSettingsRow(')
+          ..write('id: $id, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('pinSalt: $pinSalt, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('wrongTries: $wrongTries, ')
+          ..write('waitUntil: $waitUntil, ')
+          ..write('lastBackupAt: $lastBackupAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pinHash,
+    pinSalt,
+    fingerprint,
+    wrongTries,
+    waitUntil,
+    lastBackupAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceSettingsRow &&
+          other.id == this.id &&
+          other.pinHash == this.pinHash &&
+          other.pinSalt == this.pinSalt &&
+          other.fingerprint == this.fingerprint &&
+          other.wrongTries == this.wrongTries &&
+          other.waitUntil == this.waitUntil &&
+          other.lastBackupAt == this.lastBackupAt);
+}
+
+class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
+  final Value<int> id;
+  final Value<String> pinHash;
+  final Value<String> pinSalt;
+  final Value<bool> fingerprint;
+  final Value<int> wrongTries;
+  final Value<DateTime?> waitUntil;
+  final Value<DateTime?> lastBackupAt;
+  const DeviceSettingsCompanion({
+    this.id = const Value.absent(),
+    this.pinHash = const Value.absent(),
+    this.pinSalt = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.wrongTries = const Value.absent(),
+    this.waitUntil = const Value.absent(),
+    this.lastBackupAt = const Value.absent(),
+  });
+  DeviceSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    this.pinHash = const Value.absent(),
+    this.pinSalt = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.wrongTries = const Value.absent(),
+    this.waitUntil = const Value.absent(),
+    this.lastBackupAt = const Value.absent(),
+  });
+  static Insertable<DeviceSettingsRow> custom({
+    Expression<int>? id,
+    Expression<String>? pinHash,
+    Expression<String>? pinSalt,
+    Expression<bool>? fingerprint,
+    Expression<int>? wrongTries,
+    Expression<DateTime>? waitUntil,
+    Expression<DateTime>? lastBackupAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pinHash != null) 'pin_hash': pinHash,
+      if (pinSalt != null) 'pin_salt': pinSalt,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (wrongTries != null) 'wrong_tries': wrongTries,
+      if (waitUntil != null) 'wait_until': waitUntil,
+      if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
+    });
+  }
+
+  DeviceSettingsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? pinHash,
+    Value<String>? pinSalt,
+    Value<bool>? fingerprint,
+    Value<int>? wrongTries,
+    Value<DateTime?>? waitUntil,
+    Value<DateTime?>? lastBackupAt,
+  }) {
+    return DeviceSettingsCompanion(
+      id: id ?? this.id,
+      pinHash: pinHash ?? this.pinHash,
+      pinSalt: pinSalt ?? this.pinSalt,
+      fingerprint: fingerprint ?? this.fingerprint,
+      wrongTries: wrongTries ?? this.wrongTries,
+      waitUntil: waitUntil ?? this.waitUntil,
+      lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (pinHash.present) {
+      map['pin_hash'] = Variable<String>(pinHash.value);
+    }
+    if (pinSalt.present) {
+      map['pin_salt'] = Variable<String>(pinSalt.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<bool>(fingerprint.value);
+    }
+    if (wrongTries.present) {
+      map['wrong_tries'] = Variable<int>(wrongTries.value);
+    }
+    if (waitUntil.present) {
+      map['wait_until'] = Variable<DateTime>(waitUntil.value);
+    }
+    if (lastBackupAt.present) {
+      map['last_backup_at'] = Variable<DateTime>(lastBackupAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('pinSalt: $pinSalt, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('wrongTries: $wrongTries, ')
+          ..write('waitUntil: $waitUntil, ')
+          ..write('lastBackupAt: $lastBackupAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5231,6 +5698,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BillPeopleTable billPeople = $BillPeopleTable(this);
   late final $BillItemsTable billItems = $BillItemsTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
+  late final $DeviceSettingsTable deviceSettings = $DeviceSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5246,6 +5714,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billPeople,
     billItems,
     transactions,
+    deviceSettings,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8498,6 +8967,250 @@ typedef $$TransactionsTableProcessedTableManager =
       TxRow,
       PrefetchHooks Function()
     >;
+typedef $$DeviceSettingsTableCreateCompanionBuilder =
+    DeviceSettingsCompanion Function({
+      Value<int> id,
+      Value<String> pinHash,
+      Value<String> pinSalt,
+      Value<bool> fingerprint,
+      Value<int> wrongTries,
+      Value<DateTime?> waitUntil,
+      Value<DateTime?> lastBackupAt,
+    });
+typedef $$DeviceSettingsTableUpdateCompanionBuilder =
+    DeviceSettingsCompanion Function({
+      Value<int> id,
+      Value<String> pinHash,
+      Value<String> pinSalt,
+      Value<bool> fingerprint,
+      Value<int> wrongTries,
+      Value<DateTime?> waitUntil,
+      Value<DateTime?> lastBackupAt,
+    });
+
+class $$DeviceSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $DeviceSettingsTable> {
+  $$DeviceSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinSalt => $composableBuilder(
+    column: $table.pinSalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get wrongTries => $composableBuilder(
+    column: $table.wrongTries,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get waitUntil => $composableBuilder(
+    column: $table.waitUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastBackupAt => $composableBuilder(
+    column: $table.lastBackupAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeviceSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeviceSettingsTable> {
+  $$DeviceSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinSalt => $composableBuilder(
+    column: $table.pinSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get wrongTries => $composableBuilder(
+    column: $table.wrongTries,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get waitUntil => $composableBuilder(
+    column: $table.waitUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastBackupAt => $composableBuilder(
+    column: $table.lastBackupAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeviceSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeviceSettingsTable> {
+  $$DeviceSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get pinHash =>
+      $composableBuilder(column: $table.pinHash, builder: (column) => column);
+
+  GeneratedColumn<String> get pinSalt =>
+      $composableBuilder(column: $table.pinSalt, builder: (column) => column);
+
+  GeneratedColumn<bool> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get wrongTries => $composableBuilder(
+    column: $table.wrongTries,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get waitUntil =>
+      $composableBuilder(column: $table.waitUntil, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastBackupAt => $composableBuilder(
+    column: $table.lastBackupAt,
+    builder: (column) => column,
+  );
+}
+
+class $$DeviceSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeviceSettingsTable,
+          DeviceSettingsRow,
+          $$DeviceSettingsTableFilterComposer,
+          $$DeviceSettingsTableOrderingComposer,
+          $$DeviceSettingsTableAnnotationComposer,
+          $$DeviceSettingsTableCreateCompanionBuilder,
+          $$DeviceSettingsTableUpdateCompanionBuilder,
+          (
+            DeviceSettingsRow,
+            BaseReferences<
+              _$AppDatabase,
+              $DeviceSettingsTable,
+              DeviceSettingsRow
+            >,
+          ),
+          DeviceSettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$DeviceSettingsTableTableManager(
+    _$AppDatabase db,
+    $DeviceSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> pinHash = const Value.absent(),
+                Value<String> pinSalt = const Value.absent(),
+                Value<bool> fingerprint = const Value.absent(),
+                Value<int> wrongTries = const Value.absent(),
+                Value<DateTime?> waitUntil = const Value.absent(),
+                Value<DateTime?> lastBackupAt = const Value.absent(),
+              }) => DeviceSettingsCompanion(
+                id: id,
+                pinHash: pinHash,
+                pinSalt: pinSalt,
+                fingerprint: fingerprint,
+                wrongTries: wrongTries,
+                waitUntil: waitUntil,
+                lastBackupAt: lastBackupAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> pinHash = const Value.absent(),
+                Value<String> pinSalt = const Value.absent(),
+                Value<bool> fingerprint = const Value.absent(),
+                Value<int> wrongTries = const Value.absent(),
+                Value<DateTime?> waitUntil = const Value.absent(),
+                Value<DateTime?> lastBackupAt = const Value.absent(),
+              }) => DeviceSettingsCompanion.insert(
+                id: id,
+                pinHash: pinHash,
+                pinSalt: pinSalt,
+                fingerprint: fingerprint,
+                wrongTries: wrongTries,
+                waitUntil: waitUntil,
+                lastBackupAt: lastBackupAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeviceSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeviceSettingsTable,
+      DeviceSettingsRow,
+      $$DeviceSettingsTableFilterComposer,
+      $$DeviceSettingsTableOrderingComposer,
+      $$DeviceSettingsTableAnnotationComposer,
+      $$DeviceSettingsTableCreateCompanionBuilder,
+      $$DeviceSettingsTableUpdateCompanionBuilder,
+      (
+        DeviceSettingsRow,
+        BaseReferences<_$AppDatabase, $DeviceSettingsTable, DeviceSettingsRow>,
+      ),
+      DeviceSettingsRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8522,4 +9235,6 @@ class $AppDatabaseManager {
       $$BillItemsTableTableManager(_db, _db.billItems);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db, _db.transactions);
+  $$DeviceSettingsTableTableManager get deviceSettings =>
+      $$DeviceSettingsTableTableManager(_db, _db.deviceSettings);
 }

@@ -35,6 +35,7 @@ class DraftItem {
 
   int get totalSen => priceSen * qty;
   int tapsBy(String personId) => taps.where((t) => t == personId).length;
+
   /// Every unit taken, so the card dims. A shared dish never fills up:
   /// anyone else can still tap to join it.
   bool get full => !shared && taps.length >= qty;

@@ -308,10 +308,7 @@ Future<void> showMoneyDay(
           AmountTile(
             leading: Icon(categoryIcon(t.category)),
             title: t.description,
-            subtitle: [
-              t.category.label,
-              if (t.leftOut) S.leftOut,
-            ].join(' · '),
+            subtitle: [t.category.label, if (t.leftOut) S.leftOut].join(' · '),
             amount: signedAmount(t.sen, t.dir),
             faded: !t.counts,
           ),

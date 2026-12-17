@@ -107,6 +107,7 @@ class BillSplit {
 
   int get billTotal => food + service + sst;
   int get sharesTotal => shares.fold(0, (a, s) => a + s.sen);
+
   /// Every item tapped and the shares add up to the bill.
   bool get complete =>
       untapped.isEmpty && billTotal > 0 && sharesTotal == billTotal;

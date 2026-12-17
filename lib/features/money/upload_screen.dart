@@ -148,7 +148,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   }
 
   Future<void> _add() async {
-    final rows = [for (final s in _staged!) if (s.on) s.tx];
+    final rows = [
+      for (final s in _staged!)
+        if (s.on) s.tx,
+    ];
     final now = ref.read(clockProvider)();
     final result = await ref
         .read(statementImporterProvider)
@@ -161,9 +164,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       ref.read(moneyMonthProvider.notifier).set(newest);
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(
+    ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           S.addedRows(result.added) +
@@ -251,7 +252,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   List<Widget> _review(BuildContext context, List<_Staged> staged) {
     final text = Theme.of(context).textTheme;
     final colours = Theme.of(context).extension<MoneyColors>()!;
-    final on = [for (final s in staged) if (s.on) s.tx];
+    final on = [
+      for (final s in staged)
+        if (s.on) s.tx,
+    ];
     final t = totals([
       for (final x in on)
         Tx(

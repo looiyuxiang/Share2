@@ -31,7 +31,8 @@ List<CategorySpend> whereItWent(Iterable<Tx> monthTxs) {
 }
 
 /// Whole percent of [part] in [whole], rounded like the HTML.
-int percent(int part, int whole) => whole == 0 ? 0 : roundDiv(part * 100, whole);
+int percent(int part, int whole) =>
+    whole == 0 ? 0 : roundDiv(part * 100, whole);
 
 class Insight {
   const Insight(this.title, this.text);
@@ -141,9 +142,8 @@ List<Insight> theNumbers(
     );
   }
 
-  int cat(Category c) => cats
-      .where((x) => x.category == c)
-      .fold(0, (a, x) => a + x.sen);
+  int cat(Category c) =>
+      cats.where((x) => x.category == c).fold(0, (a, x) => a + x.sen);
   final food = cat(Category.food);
   if (food > 0) {
     out.add(

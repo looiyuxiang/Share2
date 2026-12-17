@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'app/crash_report.dart';
 import 'app/router.dart';
 import 'app/strings.dart';
 import 'app/theme.dart';
+import 'features/lock/lock_gate.dart';
 
 void main() {
+  // PLACEHOLDER until the Firebase project exists: see crash_report.dart.
+  catchCrashes(const PrintReporter());
   runApp(const ProviderScope(child: Share2App()));
 }
 
@@ -33,5 +37,6 @@ class _Share2AppState extends State<Share2App> {
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
     routerConfig: _router,
+    builder: (context, child) => LockGate(child: child!),
   );
 }

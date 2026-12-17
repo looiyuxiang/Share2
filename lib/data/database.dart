@@ -20,6 +20,7 @@ part 'database.g.dart';
 ///    remove its rest day
 /// 6: QR payments link to their statement row and say if the time is known
 ///    (step 5)
+/// 7: device settings: app lock and when the last backup was made (step 6)
 @DriftDatabase(
   tables: [
     Profiles,
@@ -32,6 +33,7 @@ part 'database.g.dart';
     BillPeople,
     BillItems,
     Transactions,
+    DeviceSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -40,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +77,9 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 2 && from < 6) {
         await m.addColumn(qrPayments, qrPayments.txId);
         await m.addColumn(qrPayments, qrPayments.hasTime);
+      }
+      if (from < 7) {
+        await m.createTable(deviceSettings);
       }
     },
     beforeOpen: (details) async {

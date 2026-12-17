@@ -350,10 +350,8 @@ final _reloadIn = words(['reload', 'top ?up', 'cashback', 'refund']);
 /// like a customer paying by QR, or money out to a supplier. Everything
 /// else stays personal money only, so "Payments to check" isn't flooded
 /// with your own shopping.
-bool isStallQrRow(String description, Direction dir) =>
-    dir == Direction.moneyIn
-    ? _customerIn.hasMatch(description) &&
-          !_reloadIn.hasMatch(description)
+bool isStallQrRow(String description, Direction dir) => dir == Direction.moneyIn
+    ? _customerIn.hasMatch(description) && !_reloadIn.hasMatch(description)
     : supplierWords.hasMatch(description);
 
 /// Suggests business or personal with a reason the seller can read.

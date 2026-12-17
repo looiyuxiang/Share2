@@ -42,3 +42,9 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // AppCompat themes: fingerprint unlock crashes on Android 8 and older
+    // without them.
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}

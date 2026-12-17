@@ -121,9 +121,10 @@ void main() {
 
     test('different amounts never pair', () {
       expect(
-        pairDuplicates([cup('1', 12, 0, time: false, sen: 900)], [
-          cup('a', 20, 1),
-        ]),
+        pairDuplicates(
+          [cup('1', 12, 0, time: false, sen: 900)],
+          [cup('a', 20, 1)],
+        ),
         isEmpty,
       );
     });

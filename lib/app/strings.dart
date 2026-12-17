@@ -277,8 +277,7 @@ abstract final class S {
   static String redMeans(String limit) => 'Spent more than $limit';
   static String limitIs(String limit, String how) =>
       'Daily limit $limit = $how.';
-  static const fixedNotCounted =
-      "Rent and bills don't count toward the limit.";
+  static const fixedNotCounted = "Rent and bills don't count toward the limit.";
   static const moneyLegend =
       '\$ salary day · • normal · ! over the limit · tap a day';
   static const change = 'Change';
@@ -434,6 +433,71 @@ abstract final class S {
       '$date · $payer paid · $n people';
   static const allPaidPill = 'All paid';
   static String paidPill(int paid, int n) => '$paid/$n paid';
+
+  // App lock (step 6)
+  static const appLock = 'App lock';
+  static const appLockHint = 'Ask for a PIN when the app opens';
+  static const lockWhy =
+      'Ask for a PIN when the app opens or comes back after 2 minutes, so '
+      'others using your phone can\'t see your money.';
+  static const setPin = 'Set a PIN';
+  static const changePin = 'Change PIN';
+  static const turnOffLock = 'Turn off the lock';
+  static const lockOn = 'The lock is on.';
+  static const useFingerprint = 'Unlock with fingerprint too';
+  static const fingerprintHint = 'The PIN always works as well.';
+  static const noFingerprint =
+      'This phone has no fingerprint set up, so only the PIN unlocks.';
+  static const choosePin = 'Choose a PIN, 4 to 6 numbers';
+  static const repeatPin = 'Type the same PIN again';
+  static const pinsDiffer = 'The two PINs were different. Start again.';
+  static const pinLength = 'A PIN is 4 to 6 numbers.';
+  static const pinSaved = 'PIN saved. The app now asks for it.';
+  static const lockOff = 'The lock is off.';
+  static const enterPin = 'Enter your PIN';
+  static const enterOldPin = 'Enter your PIN first';
+  static const wrongPin = 'Wrong PIN.';
+  static String waitToTry(int seconds) =>
+      'Too many wrong tries. Try again in $seconds seconds.';
+  static const unlockReason = 'Unlock Share2 Money';
+  static const unlockFingerprint = 'Use fingerprint';
+  static const forgotPinTitle = 'Forgot your PIN?';
+  static const forgotPin =
+      'There is no way around it, to keep your money '
+      'private. Clear the app\'s storage in your phone\'s Settings, then '
+      'restore your latest backup.';
+  static const ok = 'OK';
+
+  // Backup and export (step 6)
+  static const backupTitle = 'Backup and export';
+  static const backupHint = 'Keep a copy of your records off this phone';
+  static const backupWhy =
+      'Your records are only on this phone. A backup file keeps all of them: '
+      'stall nights, QR payments, money and split bills. Save it to Google '
+      'Drive or send it to yourself, so a lost phone doesn\'t lose them.';
+  static const makeBackup = 'Make a backup';
+  static const restoreBackup = 'Restore from a backup';
+  static String lastBackup(String when) => 'Last backup: $when';
+  static const noBackupYet = 'No backup yet.';
+  static const backupSaved = 'Backup saved.';
+  static const exportCsv = 'Export for Excel (CSV)';
+  static const exportTxs = 'Transactions';
+  static const exportNights = 'Stall nights';
+  static const exportSaved = 'Saved.';
+  static const saveFailed = 'Could not save the file. Try again.';
+  static String restoreAsk(String made, int txs, int nights, int bills) =>
+      'Restore the backup made $made? It has $txs transaction'
+      '${txs == 1 ? '' : 's'}, $nights stall night${nights == 1 ? '' : 's'} '
+      'and $bills bill${bills == 1 ? '' : 's'}. Everything now in the app is '
+      'replaced by it.';
+  static const restore = 'Restore';
+  static const restored = 'Backup restored.';
+  static const notBackup = 'That file is not a Share2 Money backup.';
+  static const backupTooNew =
+      'That backup was made by a newer version of the app. Update the app '
+      'first.';
+  static const backupDamaged =
+      'That backup file is damaged, so nothing was changed.';
 
   // Money words
   static const untung = 'Untung';

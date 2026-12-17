@@ -62,10 +62,12 @@ Future<List<String>> readPdfLines(Uint8List bytes, {String? password}) async {
     final lines = <String>[];
     for (final page in doc.pages) {
       final text = await page.loadStructuredText();
-      lines.addAll(linesFromPieces([
-        for (final f in text.fragments)
-          TextPiece(f.text, f.bounds.left, f.bounds.bottom),
-      ]));
+      lines.addAll(
+        linesFromPieces([
+          for (final f in text.fragments)
+            TextPiece(f.text, f.bounds.left, f.bounds.bottom),
+        ]),
+      );
     }
     return lines;
   } finally {

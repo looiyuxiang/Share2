@@ -12,19 +12,36 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 3 Split bill | Done, except receipt scanning (needs real receipt photos) |
 | 4 Money | Done, plus every REVIEW.md fix |
 | 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
-| 6 Release must-haves | Next |
+| 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
+| 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 248 passing, 0 failing.
+**Checks:** `flutter analyze` no issues. `flutter test` 274 passing, 0 failing. `flutter build apk --debug` builds.
 
 ## What you need to do or decide
 
-1. **Read the step 4 work in the app** once you can run it on a phone (see 2).
-2. **Android SDK command-line tools** are missing, so the app has never run on a phone. Install them from Android Studio (SDK Manager, SDK Tools, "Android SDK Command-line Tools"), then run `flutter doctor --android-licenses`.
-3. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
-4. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
-5. **Real photos** for receipt scanning and TNG screenshots, when you have them. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
+1. **Try it on a phone.** The debug APK now builds: `build\app\outputs\flutter-apk\app-debug.apk`. Install it on an Android phone (copy it over, or `flutter install` with the phone plugged in, USB debugging on). Things only a real phone can check: fingerprint unlock, saving a backup to Drive, picking a statement file, speed on a low-end phone.
+2. **Android SDK command-line tools** are still missing (`flutter doctor` warns). The build works without them, but install them from Android Studio (SDK Manager, SDK Tools, "Android SDK Command-line Tools") and run `flutter doctor --android-licenses` before a release.
+3. **Firebase project for Crashlytics.** Make one, then follow the 4 steps at the top of `lib/app/crash_report.dart`. Until then crashes are only printed. Also decide: crash reports always on (needed for the Data safety answers in `docs/data-safety.md`), or a switch in Me?
+4. **Privacy policy.** Fill the [TO FILL] parts of `docs/privacy-policy.md` (your name or business name, support email, decision C) and put it on a public web page for the Play listing.
+5. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
+6. **Decision C (new): Android's own backup.** Android may copy the app's data to the user's Google account backup (on by default). Good: a new phone gets the records back. Less good: it happens without the seller choosing it. I left it on. Say if you want it off (`android:allowBackup="false"`); the in-app backup works either way.
+7. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
+8. **Real photos** for receipt scanning and TNG screenshots, when you have them. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
+9. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### Step 6: release must-haves (17 Dec)
+
+- **Backup and restore** (Me → Backup and export), free: one file with every record (stall, QR payments, money, split bills), saved where you pick, e.g. Google Drive. Restoring shows what the file holds and asks first, then replaces everything in one go: a damaged file, a file from a newer app or a file that isn't a backup changes nothing. Backups from older versions fill new fields with defaults. "Last backup" date shown.
+- **CSV export** for Excel: transactions, and stall nights with the same numbers as each night's working. Amounts are plain 2-decimal numbers; text a spreadsheet would run as a formula is made safe.
+- **App lock** (Me → App lock), optional: a 4 to 6 number PIN on big number keys, asked when the app opens and when you come back after 2 minutes away. Fingerprint can unlock too; the PIN always works. The PIN is stored only as a slow salted hash (PBKDF2, checked against the published test values). After 5 wrong PINs you wait 30 seconds, doubling up to 15 minutes, even if the app is restarted. The lock is never in a backup, so restoring on a new phone never brings an old PIN.
+- **Crashes:** Flutter and background errors all go to one crash handler. It prints for now; Crashlytics is a marked placeholder (see 3 above).
+- **Large text:** the PIN pad, lock settings, backup screen, QR payments and the add-QR sheet are checked at 200% text on a 360dp phone.
+- **Privacy policy and Data safety drafts:** `docs/privacy-policy.md` and `docs/data-safety.md`.
+- **Android:** fingerprint needs `FlutterFragmentActivity`, the `USE_BIOMETRIC` permission and AppCompat themes (without them it crashes on Android 8 and older). The Gradle wrapper was at 9.7.1, which can't build with this Android plugin (8.11.1); it is now 9.5.0, which works with the Java 25 on this PC. The first build downloaded Android SDK Platforms 35 and 36 and CMake.
+- Database version 7 (this phone's settings: lock and last backup), with a migration test from every older version.
+
 
 ### Step 5: QR payments (17 Dec)
 
@@ -80,6 +97,8 @@ Every item in REVIEW.md is fixed, with a test:
 - Receipt scanning (step 3) and reading statement photos: need real photos to build the text reader against.
 - Reading TNG screenshots (step 5): needs real screenshots and a phone to build the ML Kit text reader against. Until then, add QR payments by hand or upload the e-wallet statement.
 - Showing your own QR picture to customers (from step 2): needs a photo picker; left for later.
+- Crashlytics (step 6): needs your Firebase project. Placeholder in `lib/app/crash_report.dart`.
+- Low-end phone check (step 6): lists are lazy and nothing heavy runs on start, but speed can only be measured on a real low-end phone.
 - Running on a phone: Android command-line tools missing (see above).
 
 ## Notes

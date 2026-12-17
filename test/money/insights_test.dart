@@ -4,7 +4,14 @@ import 'package:share2_money/money/dates.dart';
 import 'package:share2_money/money/insights.dart';
 import 'package:share2_money/money/spending.dart';
 
-Tx out(int d, String desc, int sen, Category c, {int m = 12, bool leftOut = false}) => Tx(
+Tx out(
+  int d,
+  String desc,
+  int sen,
+  Category c, {
+  int m = 12,
+  bool leftOut = false,
+}) => Tx(
   date: day(2026, m, d),
   description: desc,
   sen: sen,
@@ -36,12 +43,15 @@ final txs = [
 void main() {
   test('where it went: counted money out by category, biggest first', () {
     final w = whereItWent(inMonth(txs, 2026, 12));
-    expect([for (final c in w) (c.category, c.sen)], [
-      (Category.rent, 70000),
-      (Category.food, 7000),
-      (Category.bills, 5500),
-      (Category.shopping, 2000),
-    ]);
+    expect(
+      [for (final c in w) (c.category, c.sen)],
+      [
+        (Category.rent, 70000),
+        (Category.food, 7000),
+        (Category.bills, 5500),
+        (Category.shopping, 2000),
+      ],
+    );
   });
 
   test('percent rounds like the HTML and survives zero', () {
@@ -58,25 +68,29 @@ void main() {
       days: 16,
       limit: const DailyLimit(5000, 'test'),
     );
-    expect({for (final i in n) i.title: i.text}, {
-      // in 300000, out 70000 + 1000 + 5500 + 6000 + 2000 = 84500
-      'Savings rate':
-          'You kept 72% of your income: net RM2,155.00 ÷ income RM3,000.00.',
-      'Biggest category':
-          'Rent & home took RM700.00, which is 83% of RM845.00 spent.',
-      // weekend 8000 ÷ 4 = 2000; weekday 76500 ÷ 12 = 6375; 2000 ÷ 6375 = 0.31
-      'Weekend vs weekday':
-          'On weekends you spend RM20.00 a day (RM80.00 ÷ 4 days), against '
-          'RM63.75 on weekdays (RM765.00 ÷ 12 days): 0.3×.',
-      'Eating out': 'Food and drinks cost RM70.00, 8% of RM845.00 spent.',
-      'Fixed commitments':
-          'Rent and bills took RM755.00, 89% of spending. Day-to-day '
-          'spending was RM90.00 = RM845.00 − RM755.00.',
-      // 5 Dec: RM60.00 > RM50.00. 1 Dec is a salary day; 4 Dec is all bills.
-      'Over-limit days':
-          '1 red day this month, each above your daily limit of RM50.00.',
-      'Regular payments': 'These came out in two or more months: NETFLIX.COM.',
-    });
+    expect(
+      {for (final i in n) i.title: i.text},
+      {
+        // in 300000, out 70000 + 1000 + 5500 + 6000 + 2000 = 84500
+        'Savings rate':
+            'You kept 72% of your income: net RM2,155.00 ÷ income RM3,000.00.',
+        'Biggest category':
+            'Rent & home took RM700.00, which is 83% of RM845.00 spent.',
+        // weekend 8000 ÷ 4 = 2000; weekday 76500 ÷ 12 = 6375; 2000 ÷ 6375 = 0.31
+        'Weekend vs weekday':
+            'On weekends you spend RM20.00 a day (RM80.00 ÷ 4 days), against '
+            'RM63.75 on weekdays (RM765.00 ÷ 12 days): 0.3×.',
+        'Eating out': 'Food and drinks cost RM70.00, 8% of RM845.00 spent.',
+        'Fixed commitments':
+            'Rent and bills took RM755.00, 89% of spending. Day-to-day '
+            'spending was RM90.00 = RM845.00 − RM755.00.',
+        // 5 Dec: RM60.00 > RM50.00. 1 Dec is a salary day; 4 Dec is all bills.
+        'Over-limit days':
+            '1 red day this month, each above your daily limit of RM50.00.',
+        'Regular payments':
+            'These came out in two or more months: NETFLIX.COM.',
+      },
+    );
   });
 
   test('spending more than came in says so, with the working', () {
@@ -114,7 +128,10 @@ void main() {
   });
 
   test('merchant key drops brackets and long numbers', () {
-    expect(merchantKey('DuitNow TRF FROM KAVIN (makan) 123456'), 'DUITNOW TRF FROM KAVIN');
+    expect(
+      merchantKey('DuitNow TRF FROM KAVIN (makan) 123456'),
+      'DUITNOW TRF FROM KAVIN',
+    );
   });
 
   test('weekend vs weekday counts only the days so far', () {

@@ -16,6 +16,7 @@ Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   double textScale = 1,
   DateTime? now,
+  DateTime Function()? clock,
   Future<void> Function(StallRepo repo)? seed,
   List<Override> overrides = const [],
   bool narrow = false,
@@ -29,12 +30,12 @@ Future<AppDatabase> pumpApp(
 
   final db = AppDatabase(NativeDatabase.memory());
   if (seed != null) await tester.runAsync(() => seed(StallRepo(db)));
-  final clock = now ?? testNow;
+  final fixed = now ?? testNow;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        clockProvider.overrideWithValue(() => clock),
+        clockProvider.overrideWithValue(clock ?? () => fixed),
         ...overrides,
       ],
       child: const Share2App(),

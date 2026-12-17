@@ -18,6 +18,8 @@ dependencies:
   url_launcher: ^6.3.3
   pdfrx: ^2.4.7
   file_picker: ^13.6.3
+  local_auth: ^3.0.2
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

@@ -186,11 +186,7 @@ class _MonthCard extends ConsumerWidget {
                     ),
                   ),
                   Working(
-                    S.netWorking(
-                      rm(t.net),
-                      rm(t.moneyIn),
-                      rm(t.moneyOut),
-                    ),
+                    S.netWorking(rm(t.net), rm(t.moneyIn), rm(t.moneyOut)),
                   ),
                   const SizedBox(height: 12),
                   LabelValue(S.moneyIn, rm(t.moneyIn)),

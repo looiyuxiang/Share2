@@ -183,9 +183,7 @@ Future<void> showQrSheet(BuildContext context, QrPayment q) => showFormSheet(
             const SizedBox(height: 16),
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: Theme.of(
-                  ctx,
-                ).extension<MoneyColors>()!.rugi,
+                foregroundColor: Theme.of(ctx).extension<MoneyColors>()!.rugi,
               ),
               onPressed: () => then(repo.deleteQr(q.id)),
               child: const Text(S.deleteQr),
@@ -228,13 +226,7 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
     final sen = senOf(_amount);
     final saved = ref.read(stallBookProvider).value?.snap.qr ?? const [];
     final same = possibleDuplicates(
-      QrSeen(
-        id: 'new',
-        at: _at,
-        sen: sen,
-        dir: _dir,
-        source: QrSource.hand,
-      ),
+      QrSeen(id: 'new', at: _at, sen: sen, dir: _dir, source: QrSource.hand),
       [
         for (final q in saved)
           QrSeen(

@@ -307,9 +307,7 @@ class AmountTile extends StatelessWidget {
     );
     return Opacity(
       opacity: faded ? 0.55 : 1,
-      child: onTap == null
-          ? row
-          : InkWell(onTap: onTap, child: row),
+      child: onTap == null ? row : InkWell(onTap: onTap, child: row),
     );
   }
 }

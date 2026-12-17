@@ -192,3 +192,27 @@ class Transactions extends Table {
   BoolColumn get sample => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
 }
+
+// ---- This phone only (version 7). Never in a backup, so restoring one on a
+// new phone never brings an old PIN with it.
+
+@DataClassName('DeviceSettingsRow')
+class DeviceSettings extends Table {
+  IntColumn get id => integer()();
+
+  /// PBKDF2-HMAC-SHA256 of the PIN, base64. Empty = no lock.
+  TextColumn get pinHash => text().withDefault(const Constant(''))();
+  TextColumn get pinSalt => text().withDefault(const Constant(''))();
+
+  /// Fingerprint (or face) can unlock too. The PIN always works.
+  BoolColumn get fingerprint => boolean().withDefault(const Constant(false))();
+
+  /// Wrong PINs in a row, and when the next try is allowed.
+  IntColumn get wrongTries => integer().withDefault(const Constant(0))();
+  DateTimeColumn get waitUntil => dateTime().nullable()();
+
+  DateTimeColumn get lastBackupAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
