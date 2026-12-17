@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:share2_money/app/strings.dart';
 import 'package:share2_money/features/split/bill_draft.dart';
+import 'package:share2_money/import/receipt_parser.dart';
 
 void main() {
   BillDraft withItems() => BillDraft.fresh('Xiang')
@@ -166,5 +168,66 @@ void main() {
     expect(d.people.map((p) => p.name), ['Xiang', 'Ali']);
     expect(d.items, isEmpty);
     expect(d.title, isEmpty);
+  });
+
+  group('scanned receipt', () {
+    const read = ReceiptRead(
+      shop: 'Kedai Kopi',
+      items: [
+        ReadItem(name: 'Nasi Lemak', priceSen: 1200, qty: 2),
+        ReadItem(name: 'Teh Tarik', priceSen: 300, qty: 1),
+      ],
+      subtotalSen: 2700,
+      serviceSen: 270,
+      sstSen: 178,
+      roundingSen: 2,
+      totalSen: 3150,
+    );
+
+    test(
+      'keeps friends, uses printed charges, total checked without rounding',
+      () {
+        final d = withReceipt(BillDraft.fresh('Aina').addPerson('Ali'), read);
+        expect(d.people.map((p) => p.name), ['Aina', 'Ali']);
+        expect(d.title, 'Kedai Kopi');
+        expect(d.items.map((i) => (i.name, i.priceSen, i.qty)), [
+          ('Nasi Lemak', 1200, 2),
+          ('Teh Tarik', 300, 1),
+        ]);
+        expect(
+          (d.mode, d.serviceSen, d.sstSen),
+          (ChargeMode.amounts, 270, 178),
+        );
+        // 31.50 printed − 0.02 rounding = 31.48 = 27.00 + 2.70 + 1.78
+        expect(d.receiptTotalSen, 3148);
+        expect(d.receiptCheck, S.receiptMatches('RM31.48'));
+        expect(d.subtotalCheck, S.subtotalMatches('RM27.00'));
+        expect(d.scanned, isTrue);
+      },
+    );
+
+    test('a misread item shows in the subtotal check', () {
+      final d = withReceipt(BillDraft.fresh(''), read);
+      final fixed = d.updateItem(
+        d.items.last.id,
+        name: 'Teh Tarik',
+        priceSen: 800,
+        qty: 1,
+        shared: false,
+      );
+      expect(fixed.subtotalCheck, S.subtotalDiffers('RM27.00', 'RM32.00'));
+    });
+
+    test('no shop name: a plain title', () {
+      final d = withReceipt(
+        BillDraft.fresh(''),
+        const ReceiptRead(
+          items: [ReadItem(name: 'Kopi', priceSen: 250, qty: 1)],
+        ),
+      );
+      expect(d.title, S.scannedBillTitle);
+      expect(d.receiptTotalSen, isNull);
+      expect(d.subtotalCheck, isNull);
+    });
   });
 }

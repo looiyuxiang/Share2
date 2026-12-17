@@ -385,6 +385,28 @@ abstract final class S {
   static const splitTitle = 'Split a bill';
   static const splitNew = 'Split a new bill';
   static const trySampleReceipt = 'Try the sample receipt';
+  static const scanReceipt = 'Scan receipt';
+  static const scanReceiptHint = 'Read the items from a photo, on your phone';
+  static const scanCamera = 'Take a photo';
+  static const scanGallery = 'Pick a photo';
+  static const scanPrivacy =
+      'Read on your phone with no internet. The photo is not kept.';
+  static const scanFailed =
+      'Could not read items from that photo. Try a flat, well-lit photo of '
+      'the whole receipt, or type the items in.';
+  static String scanFound(int n) =>
+      '$n item${n == 1 ? '' : 's'} found. Check them against the receipt, '
+      'then tap who ate what.';
+  static const scannedNote =
+      'Read from your photo. Check each name, price and quantity: tap an '
+      'item to fix it.';
+  static const scannedBillTitle = 'Makan';
+  static String subtotalMatches(String sub) =>
+      'Items add up to $sub, same as the receipt subtotal.';
+  static String subtotalDiffers(String printed, String items) =>
+      'Receipt subtotal $printed, items read add up to $items. '
+      'An item may be missing or misread.';
+  static const addScanSplit = 'Scan a receipt to split';
   static const sampleReceipt = 'Sample receipt';
   static const billTitleLabel = 'What was it?';
   static const billTitleHint = 'Shop name, for example Restoran Ali';

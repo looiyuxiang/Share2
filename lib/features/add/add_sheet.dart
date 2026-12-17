@@ -106,6 +106,11 @@ class _AddSheet extends ConsumerWidget {
               () => then((c) async => c.push('/money/upload')),
             ),
             item(
+              Icons.document_scanner_outlined,
+              S.addScanSplit,
+              () => then((c) async => c.push('/split/new?scan=1')),
+            ),
+            item(
               Icons.call_split,
               S.addSplitBill,
               () => then((c) async => c.push('/split/new')),

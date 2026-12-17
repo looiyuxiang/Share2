@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
+import '../../import/receipt_parser.dart';
 import '../../money/sen.dart';
 import '../../money/split_bill.dart';
 
@@ -84,6 +85,8 @@ class BillDraft {
     this.tapperId = meId,
     this.receiptTotalSen,
     this.sampleReceipt = false,
+    this.scanned = false,
+    this.printedSubtotalSen,
     this.nextId = 1,
   });
 
@@ -113,6 +116,12 @@ class BillDraft {
   final String tapperId;
   final int? receiptTotalSen;
   final bool sampleReceipt;
+
+  /// Items were read from a receipt photo: the seller should check them.
+  final bool scanned;
+
+  /// The subtotal printed on a scanned receipt, to check the items read.
+  final int? printedSubtotalSen;
   final int nextId;
 
   BillDraft copyWith({
@@ -128,6 +137,8 @@ class BillDraft {
     String? tapperId,
     int? Function()? receiptTotalSen,
     bool? sampleReceipt,
+    bool? scanned,
+    int? Function()? printedSubtotalSen,
     int? nextId,
   }) => BillDraft(
     title: title ?? this.title,
@@ -144,6 +155,10 @@ class BillDraft {
         ? receiptTotalSen()
         : this.receiptTotalSen,
     sampleReceipt: sampleReceipt ?? this.sampleReceipt,
+    scanned: scanned ?? this.scanned,
+    printedSubtotalSen: printedSubtotalSen != null
+        ? printedSubtotalSen()
+        : this.printedSubtotalSen,
     nextId: nextId ?? this.nextId,
   );
 
@@ -277,6 +292,41 @@ class BillDraft {
     if (printed == bill) return S.receiptMatches(rm(printed));
     return S.receiptDiffers(rm(printed), rm(bill));
   }
+
+  /// Compares a scanned receipt's printed subtotal with the items read.
+  String? get subtotalCheck {
+    final printed = printedSubtotalSen;
+    if (!scanned || printed == null) return null;
+    final food = items.fold(0, (a, i) => a + i.totalSen);
+    if (printed == food) return S.subtotalMatches(rm(printed));
+    return S.subtotalDiffers(rm(printed), rm(food));
+  }
+}
+
+/// A new bill from a scanned receipt, keeping the friends already added.
+/// Service charge and SST are the amounts printed. A rounding line is left
+/// out of the bill (it is cash rounding), so the printed total is compared
+/// without it.
+BillDraft withReceipt(BillDraft d, ReceiptRead r) {
+  var out = BillDraft(
+    title: r.shop.isEmpty ? S.scannedBillTitle : r.shop,
+    people: d.people,
+    payerId: meId,
+    tapperId: meId,
+    nextId: d.nextId,
+  );
+  for (final i in r.items) {
+    out = out.addItem(name: i.name, priceSen: i.priceSen, qty: i.qty);
+  }
+  final total = r.totalSen;
+  return out.copyWith(
+    mode: ChargeMode.amounts,
+    serviceSen: r.serviceSen,
+    sstSen: r.sstSen,
+    receiptTotalSen: () => total == null ? null : total - r.roundingSen,
+    scanned: true,
+    printedSubtotalSen: () => r.subtotalSen,
+  );
 }
 
 // ---- the sample receipt (same items as the old HTML app)
