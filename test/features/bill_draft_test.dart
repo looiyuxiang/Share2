@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/features/split/bill_draft.dart';
+import 'package:share2_money/import/receipt_parser.dart';
 
 void main() {
   BillDraft withItems() => BillDraft.fresh('Xiang')
@@ -166,5 +167,62 @@ void main() {
     expect(d.people.map((p) => p.name), ['Xiang', 'Ali']);
     expect(d.items, isEmpty);
     expect(d.title, isEmpty);
+  });
+
+  group('a scanned receipt', () {
+    const scan = ReceiptScan(
+      shop: 'RESTORAN ALI MAJU',
+      items: [
+        ScannedItem('Nasi Lemak Ayam', 3, 3600),
+        ScannedItem('Kuih', 3, 1000), // 3 for RM10.00
+        ScannedItem('Teh Tarik', 1, 300),
+      ],
+      subtotalSen: 4900,
+      serviceSen: 490,
+      sstSen: 323,
+      roundingSen: 2,
+      totalSen: 5715,
+    );
+
+    test('becomes items, charges and the total to check against', () {
+      final d = withScan(BillDraft.fresh('Xiang').addPerson('Ali'), scan);
+      expect(d.title, 'Restoran Ali Maju');
+      expect(d.people.map((p) => p.name), ['Xiang', 'Ali']);
+      expect(
+        [for (final i in d.items) (i.name, i.priceSen, i.qty)],
+        [
+          ('Nasi Lemak Ayam', 1200, 3),
+          ('Kuih ×3', 1000, 1),
+          ('Teh Tarik', 300, 1),
+        ],
+      );
+      expect((d.mode, d.serviceSen, d.sstSen), (ChargeMode.amounts, 490, 323));
+      // The split has no rounding: compare with the total before it.
+      expect(d.receiptTotalSen, 5713);
+      expect(d.split.billTotal, 5713);
+      expect(d.receiptCheck, 'Receipt total RM57.13 matches the bill.');
+      expect(d.scan, same(scan));
+      expect(d.tapperId, meId);
+    });
+
+    test('starting over or the sample receipt drops the scan notes', () {
+      final d = withScan(BillDraft.fresh('Xiang'), scan);
+      expect(withSample(d).scan, isNull);
+      expect(d.copyWith(title: 'x').scan, same(scan));
+    });
+
+    test('a receipt without a shop name keeps the title typed', () {
+      final d = withScan(
+        BillDraft.fresh('Xiang').copyWith(title: 'Makan malam'),
+        const ReceiptScan(items: [ScannedItem('Mee', 1, 600)]),
+      );
+      expect(d.title, 'Makan malam');
+      expect(d.receiptTotalSen, isNull);
+    });
+
+    test('title case only for all-capital names', () {
+      expect(titleCase('KEDAI KOPI HENG'), 'Kedai Kopi Heng');
+      expect(titleCase('Cafe de Bakery'), 'Cafe de Bakery');
+    });
   });
 }

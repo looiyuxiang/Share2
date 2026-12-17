@@ -7,7 +7,9 @@ import '../../data/bill_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
+import '../../import/receipt_parser.dart';
 import '../common/fields.dart';
+import '../common/photo_text.dart';
 import 'bill_draft.dart';
 
 /// Colours for people's dots. Each dot also has the person's name for
@@ -39,6 +41,13 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
   /// Bumped when the draft is replaced, so text fields reload their values.
   int _generation = 0;
   bool _saving = false;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   BillDraftNotifier get _n => ref.read(billDraftProvider.notifier);
   void _update(BillDraft Function(BillDraft) f) => _n.update(f);
@@ -56,6 +65,28 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
     context.pushReplacement('/split/bill/$id');
   }
 
+  Future<void> _scan(PhotoFrom from) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final rows = await readPhotoRows(context, ref, from);
+    if (rows == null || !mounted) return;
+    final scan = parseReceipt(rows);
+    if (scan.items.isEmpty) {
+      messenger.showSnackBar(const SnackBar(content: Text(S.noItemsFound)));
+      return;
+    }
+    _replace(withScan(ref.read(billDraftProvider), scan));
+  }
+
+  /// A new bill in the editor: fields reload, and the list goes back to the
+  /// top, where the receipt card says what to check.
+  void _replace(BillDraft d) {
+    setState(() {
+      _generation++;
+      _n.set(d);
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = ref.watch(billDraftProvider);
@@ -70,12 +101,23 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
         title: const Text(S.splitTitle),
         actions: [
           PopupMenuButton<String>(
-            onSelected: (v) => setState(() {
-              _generation++;
-              if (v == 'over') _n.startOver();
-              if (v == 'sample') _n.set(withSample(d));
-            }),
+            onSelected: (v) {
+              if (v == 'camera' || v == 'gallery') {
+                _scan(v == 'camera' ? PhotoFrom.camera : PhotoFrom.gallery);
+                return;
+              }
+              if (v == 'over') {
+                _n.startOver();
+                _replace(ref.read(billDraftProvider));
+              }
+              if (v == 'sample') _replace(withSample(d));
+            },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'camera', child: Text(S.scanReceipt)),
+              PopupMenuItem(
+                value: 'gallery',
+                child: Text(S.receiptFromGallery),
+              ),
               PopupMenuItem(value: 'over', child: Text(S.startOver)),
               PopupMenuItem(value: 'sample', child: Text(S.trySampleReceipt)),
             ],
@@ -84,6 +126,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
       ),
       body: SafeArea(
         child: ListView(
+          controller: _scroll,
           padding: const EdgeInsets.all(20),
           children: [
             TextFormField(
@@ -101,6 +144,10 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               const SizedBox(height: 12),
               const _SampleReceiptCard(),
             ],
+            if (d.scan != null) ...[
+              const SizedBox(height: 12),
+              _ScanCard(draft: d, scan: d.scan!),
+            ],
             const SizedBox(height: 20),
             Text(S.tappingFor, style: text.titleMedium),
             const SizedBox(height: 8),
@@ -111,14 +158,21 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(S.noItems),
+                      const SizedBox(height: 12),
+                      MainButton(
+                        label: S.scanReceipt,
+                        icon: Icons.photo_camera_outlined,
+                        onPressed: () => _scan(PhotoFrom.camera),
+                      ),
                       TextButton(
-                        onPressed: () => setState(() {
-                          _generation++;
-                          _n.set(withSample(d));
-                        }),
+                        onPressed: () => _scan(PhotoFrom.gallery),
+                        child: const Text(S.receiptFromGallery),
+                      ),
+                      TextButton(
+                        onPressed: () => _replace(withSample(d)),
                         child: const Text(S.trySampleReceipt),
                       ),
                     ],
@@ -203,6 +257,63 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               const SizedBox(height: 6),
               const Center(child: Working(S.tapAllFirst)),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What was read from the photo, and what to check.
+class _ScanCard extends StatelessWidget {
+  const _ScanCard({required this.draft, required this.scan});
+  final BillDraft draft;
+  final ReceiptScan scan;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = draft.split.food;
+    final sub = scan.subtotalSen;
+    final total = scan.totalSen;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              S.scannedTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            const Text(S.scannedCheck),
+            if (sub != null && sub != items) ...[
+              const SizedBox(height: 8),
+              Working(S.itemsVsSubtotal(rm(items), rm(sub))),
+            ],
+            if (scan.roundingSen != 0 && total != null) ...[
+              const SizedBox(height: 8),
+              Working(
+                S.roundingLeftOut(
+                  rm(scan.roundingSen, sign: true),
+                  rm(total - scan.roundingSen),
+                ),
+              ),
+            ],
+            if (scan.unread.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(S.notReadRows(scan.unread.length)),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final r in scan.unread)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(r),
+                    ),
+                ],
+              ),
           ],
         ),
       ),

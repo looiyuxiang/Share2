@@ -546,6 +546,26 @@ abstract final class S {
   static const deleteEverything = 'Delete everything';
   static const allDeleted = 'Every record is deleted.';
 
+  // Reading photos on the phone
+  static const readingPhoto = 'Reading the photo…';
+  static const photoFailed =
+      'Couldn\'t read that photo. Try again, or type it in.';
+  static const scanReceipt = 'Scan the receipt';
+  static const receiptFromGallery = 'Pick a receipt photo';
+  static const noItemsFound =
+      'No items found in that photo. Try again with the whole receipt flat '
+      'and in good light, or type the items.';
+  static const scannedTitle = 'Read from your photo';
+  static const scannedCheck =
+      'Check each item and price against the receipt. Tap an item to fix '
+      'it, or add one that was missed.';
+  static String itemsVsSubtotal(String items, String sub) =>
+      'Items add up to $items, but the receipt\'s subtotal is $sub: an item '
+      'may be missing or misread.';
+  static String roundingLeftOut(String r, String total) =>
+      'The receipt\'s rounding ($r) is left out, so the bill is $total.';
+  static String notReadRows(int n) => 'Not read as items ($n)';
+
   // Money words
   static const untung = 'Untung';
   static const rugi = 'Rugi';

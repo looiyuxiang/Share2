@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
+import '../../import/receipt_parser.dart';
 import '../../money/sen.dart';
 import '../../money/split_bill.dart';
 
@@ -84,6 +85,7 @@ class BillDraft {
     this.tapperId = meId,
     this.receiptTotalSen,
     this.sampleReceipt = false,
+    this.scan,
     this.nextId = 1,
   });
 
@@ -113,6 +115,9 @@ class BillDraft {
   final String tapperId;
   final int? receiptTotalSen;
   final bool sampleReceipt;
+
+  /// Read from a receipt photo: shown so the seller checks every line.
+  final ReceiptScan? scan;
   final int nextId;
 
   BillDraft copyWith({
@@ -128,6 +133,7 @@ class BillDraft {
     String? tapperId,
     int? Function()? receiptTotalSen,
     bool? sampleReceipt,
+    ReceiptScan? Function()? scan,
     int? nextId,
   }) => BillDraft(
     title: title ?? this.title,
@@ -144,6 +150,7 @@ class BillDraft {
         ? receiptTotalSen()
         : this.receiptTotalSen,
     sampleReceipt: sampleReceipt ?? this.sampleReceipt,
+    scan: scan != null ? scan() : this.scan,
     nextId: nextId ?? this.nextId,
   );
 
@@ -319,6 +326,46 @@ BillDraft withSample(BillDraft d) {
     receiptTotalSen: () => t.total,
     sampleReceipt: true,
   );
+}
+
+// ---- a scanned receipt
+
+/// A draft from a receipt photo, keeping the people already added. A line
+/// whose price can't be shared out evenly per unit ("3 for RM10.00") stays
+/// one item with the quantity in its name.
+BillDraft withScan(BillDraft d, ReceiptScan s) {
+  var out = BillDraft(
+    title: s.shop.isEmpty ? d.title : titleCase(s.shop),
+    people: d.people,
+    payerId: d.people.any((p) => p.id == d.payerId) ? d.payerId : meId,
+    tapperId: meId,
+    nextId: d.nextId,
+  );
+  for (final i in s.items) {
+    out = i.qty > 1 && i.lineSen % i.qty == 0
+        ? out.addItem(name: i.name, priceSen: i.lineSen ~/ i.qty, qty: i.qty)
+        : out.addItem(
+            name: i.qty > 1 ? '${i.name} ×${i.qty}' : i.name,
+            priceSen: i.lineSen,
+          );
+  }
+  return out.copyWith(
+    mode: ChargeMode.amounts,
+    serviceSen: s.serviceSen,
+    sstSen: s.sstSen,
+    receiptTotalSen: () => s.totalBeforeRounding,
+    scan: () => s,
+  );
+}
+
+/// "RESTORAN ALI MAJU" → "Restoran Ali Maju". Mixed case is kept.
+String titleCase(String s) {
+  if (s != s.toUpperCase()) return s;
+  return s
+      .toLowerCase()
+      .split(' ')
+      .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+      .join(' ');
 }
 
 // ---- state

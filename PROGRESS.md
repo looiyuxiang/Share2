@@ -9,14 +9,14 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 0 Set up | Done |
 | 1 Money core | Done |
 | 2 Stall | Done |
-| 3 Split bill | Done, except receipt scanning (needs real receipt photos) |
+| 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos |
 | 4 Money | Done, plus every REVIEW.md fix |
 | 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
 | Me screen finish | Done: show my QR, theme, your data and delete all |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 285 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 304 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
@@ -31,6 +31,13 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 9. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### Receipt scanning (17 Dec)
+
+- Split bill → Scan the receipt (camera) or Pick a receipt photo (gallery), also in the ⋮ menu. The text is read on the phone with ML Kit (free, offline, BM and English); nothing is sent anywhere. Big photos are made smaller first so low-end phones cope.
+- The reader puts names and prices that sit on one printed row back together, then reads items (quantity before the name, "2 x 2.50" or "x2" after it, quantity and unit price columns, long names with the price on the next row), service charge, SST, rounding and the total. It stops at the total, so Cash and Change are never items. Item codes, dates and times are not read as prices; OCR slips like 6.5O are fixed.
+- The bill opens with a "Read from your photo" card: check each line. It warns when the items don't add up to the printed subtotal, says the printed rounding is left out, and lists rows it didn't take as items (like a discount). The usual "Receipt total … matches the bill" check runs too.
+- **Not tuned yet:** written against typed receipts of common layouts. A few real receipt photos (names blurred) will show what it misses.
 
 ### Me screen finish (17 Dec)
 
@@ -103,7 +110,7 @@ Every item in REVIEW.md is fixed, with a test:
 
 ## Skipped, and why
 
-- Receipt scanning (step 3) and reading statement photos: need real photos to build the text reader against.
+- Reading statement photos: next, using the same text reader.
 - Reading TNG screenshots (step 5): needs real screenshots and a phone to build the ML Kit text reader against. Until then, add QR payments by hand or upload the e-wallet statement.
 - Crashlytics (step 6): needs your Firebase project. Placeholder in `lib/app/crash_report.dart`.
 - Low-end phone check (step 6): lists are lazy and nothing heavy runs on start, but speed can only be measured on a real low-end phone.
