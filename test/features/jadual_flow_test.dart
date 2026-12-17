@@ -1,0 +1,164 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/data/database.dart';
+import 'package:share2_money/data/stall_repo.dart';
+import 'package:share2_money/money/jadual.dart';
+
+import '../helpers.dart';
+
+/// testNow is Wednesday 16 Dec 2026, 7pm.
+Future<void> _twoPlaces(StallRepo repo) => repo.saveSetup(
+  stallName: 'Matcha Kita',
+  product: 'matcha',
+  places: const [
+    // Tuesday and Sunday
+    PlaceDraft(name: 'Taman Melati', feeSen: 1500, days: 2 + 64),
+    // Wednesday, closes 11pm
+    PlaceDraft(name: 'Setia Jaya', feeSen: 2000, days: 4, closesAt: 1380),
+  ],
+);
+
+Future<void> _openStallDetails(WidgetTester tester) async {
+  await tester.tap(find.text(S.tabMe).last);
+  await settle(tester);
+  await tapText(tester, S.editStall);
+}
+
+void main() {
+  testWidgets('tonight follows the jadual: place picked, closing shown', (
+    tester,
+  ) async {
+    await pumpApp(tester, seed: _twoPlaces);
+    expect(
+      find.text(S.tonightOnJadual('Setia Jaya (${S.closesAtText('11:00pm')})')),
+      findsOneWidget,
+    );
+    await tapText(tester, S.startSelling);
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Setia Jaya'),
+    );
+    expect(chip.selected, isTrue);
+  });
+
+  testWidgets('pick jadual days in stall details; they are saved', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester, seed: _twoPlaces);
+    await _openStallDetails(tester);
+    // Taman Melati is first: add Friday.
+    await tester.tap(find.widgetWithText(FilterChip, 'Jum').first);
+    await settle(tester);
+    await tapText(tester, S.save);
+
+    final places = await tester.runAsync(() => db.select(db.places).get());
+    final taman = places!.firstWhere((p) => p.name == 'Taman Melati');
+    expect(taman.days, 2 + 16 + 64);
+    // Untouched closing time stays.
+    expect(places.firstWhere((p) => p.name == 'Setia Jaya').closesAt, 1380);
+  });
+
+  testWidgets('reminder: asks permission, then sets the jadual reminders', (
+    tester,
+  ) async {
+    final reminders = FakeReminders(allowed: false);
+    await pumpApp(tester, seed: _twoPlaces, reminders: reminders);
+    expect(reminders.slots, isEmpty);
+    await _openStallDetails(tester);
+
+    // Refused: the switch stays off and says why.
+    await tapText(tester, S.closingReminder);
+    expect(reminders.asked, 1);
+    expect(find.text(S.reminderOff), findsOneWidget);
+    expect(reminders.slots, isEmpty);
+    await letSnackBarGo(tester);
+
+    // Allowed: Wednesday 10:30pm for Setia Jaya. Taman Melati has no
+    // closing time, so no reminder.
+    reminders.allowed = true;
+    await tapText(tester, S.closingReminder);
+    expect(reminders.slots, const [
+      ReminderSlot(weekday: 3, minutes: 1350, places: ['Setia Jaya']),
+    ]);
+
+    // Off again: every reminder is cancelled.
+    await tapText(tester, S.closingReminder);
+    expect(reminders.slots, isEmpty);
+  });
+
+  testWidgets('reminder needs a place with days and a closing time', (
+    tester,
+  ) async {
+    final reminders = FakeReminders();
+    await pumpApp(
+      tester,
+      reminders: reminders,
+      seed: (repo) => repo.saveSetup(
+        stallName: 'Kuih',
+        product: '',
+        places: const [PlaceDraft(name: 'Bazar', feeSen: 0)],
+      ),
+    );
+    await _openStallDetails(tester);
+    await tapText(tester, S.closingReminder);
+    expect(find.text(S.closingReminderNeedsJadual), findsOneWidget);
+    expect(reminders.asked, 0);
+  });
+
+  testWidgets('a rest night can say hujan; the calendar shows it', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester, seed: _twoPlaces);
+    await tester.tap(find.text(S.tabCalendar).last);
+    await settle(tester);
+    // Tuesday 15 Dec, a jadual night.
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Tue 15 Dec')));
+    await settle(tester);
+    await tapText(tester, S.notSelling);
+    await tapText(tester, S.hujan);
+    final night = await tester.runAsync(
+      () => db.select(db.stallNights).getSingle(),
+    );
+    expect((night!.resting, night.restReason), (true, 'hujan'));
+
+    // Unmarking clears the reason.
+    await tapText(tester, S.notSelling);
+    final after = await tester.runAsync(
+      () => db.select(db.stallNights).getSingle(),
+    );
+    expect((after!.resting, after.restReason), (false, ''));
+  });
+
+  testWidgets('add a night you forgot to start, from the calendar', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester, seed: _twoPlaces);
+    await tester.tap(find.text(S.tabCalendar).last);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Tue 15 Dec')));
+    await settle(tester);
+    await tapText(tester, S.addMissedNight);
+    // Tuesday's jadual place is picked.
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Taman Melati'))
+          .selected,
+      isTrue,
+    );
+    await tester.enterText(field(S.floatStart), '50');
+    await tapText(tester, S.startSelling);
+    // Straight on to packing up.
+    await tester.enterText(field(S.floatEnd), '250');
+    await tapText(tester, S.packUp);
+
+    final Stall s = (await tester.runAsync(
+      () => db.select(db.stalls).getSingle(),
+    ))!;
+    expect(
+      (s.night, s.floatStartSen, s.floatEndSen, s.feeSen),
+      ('2026-12-15', 5000, 25000, 1500),
+    );
+    expect(find.text('Untung RM185.00'), findsWidgets);
+  });
+}

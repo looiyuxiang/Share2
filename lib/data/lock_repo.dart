@@ -65,6 +65,7 @@ class LockRepo {
     fingerprint: false,
     wrongTries: 0,
     theme: 'system',
+    closingReminder: false,
   );
 
   Future<DeviceSettingsRow> load() async =>
@@ -144,6 +145,9 @@ class LockRepo {
 
   Future<void> setTheme(AppTheme theme) =>
       _save(DeviceSettingsCompanion(theme: Value(theme.name)));
+
+  Future<void> setClosingReminder(bool on) =>
+      _save(DeviceSettingsCompanion(closingReminder: Value(on)));
 }
 
 /// This phone's look. Stored by name.

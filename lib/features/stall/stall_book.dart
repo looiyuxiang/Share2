@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/strings.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../money/jadual.dart';
 import '../../money/stall.dart';
 
 export '../../data/qr_rules.dart';
@@ -89,6 +91,13 @@ class StallBook {
   NightResult? night(DateTime d) => nights[d];
 
   bool isResting(DateTime d) => snap.restingNights.contains(nightKey(d));
+
+  /// 'Rest day', or 'Rest day: hujan' when a reason was given.
+  String restLabel(DateTime d) => switch (snap.restReason(d)) {
+    RestReason.hujan => S.restHujan,
+    RestReason.takBuka => S.restTakBuka,
+    RestReason.none => S.restDay,
+  };
 
   List<NightResult> inMonth(int y, int m) =>
       nights.values.where((n) => n.date.year == y && n.date.month == m).toList()

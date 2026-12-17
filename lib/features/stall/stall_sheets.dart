@@ -10,15 +10,25 @@ import '../../money/sen.dart';
 import '../../money/stall.dart';
 import '../common/fields.dart';
 
-Future<void> showStartSheet(BuildContext context) =>
-    showFormSheet<void>(context, (_) => const _StartForm());
+/// Start a stall tonight, or add one for an earlier [night] you forgot to
+/// start. An earlier night goes straight on to packing up.
+Future<void> showStartSheet(BuildContext context, {DateTime? night}) async {
+  final id = await showFormSheet<int>(context, (_) => _StartForm(night: night));
+  if (night == null || id == null || !context.mounted) return;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final row = await container.read(stallRepoProvider).stall(id);
+  if (row != null && context.mounted) await showPackUpSheet(context, row);
+}
 
 /// Pack up an open stall, or fix one that was packed up.
 Future<void> showPackUpSheet(BuildContext context, Stall stall) =>
     showFormSheet<void>(context, (_) => _PackUpForm(stall: stall));
 
 class _StartForm extends ConsumerStatefulWidget {
-  const _StartForm();
+  const _StartForm({this.night});
+
+  /// An earlier night to add; null = tonight.
+  final DateTime? night;
 
   @override
   ConsumerState<_StartForm> createState() => _StartFormState();
@@ -50,30 +60,40 @@ class _StartFormState extends ConsumerState<_StartForm> {
   Future<void> _start() async {
     if (!_form.currentState!.validate()) return;
     final now = ref.read(clockProvider)();
+    final earlier = widget.night;
     final messenger = ScaffoldMessenger.of(context);
-    await ref
+    final id = await ref
         .read(stallRepoProvider)
         .startStall(
-          night: nightDateFor(now),
+          night: earlier ?? nightDateFor(now),
           placeId: _placeId,
           floatStartSen: senOf(_float),
           feeSen: senOf(_fee),
           runBy: _runBy.text,
-          now: now,
+          // An earlier night: when the pasar usually opens.
+          now: earlier == null
+              ? now
+              : DateTime(earlier.year, earlier.month, earlier.day, 18),
         );
     if (!mounted) return;
-    Navigator.of(context).pop();
-    messenger.showSnackBar(const SnackBar(content: Text(S.selamatBerniaga)));
+    Navigator.of(context).pop(id);
+    if (earlier == null) {
+      messenger.showSnackBar(const SnackBar(content: Text(S.selamatBerniaga)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final snap = ref.watch(stallSnapshotProvider).value;
     final places = snap?.activePlaces ?? const <Place>[];
-    if (!_picked && places.isNotEmpty) {
-      // Default to the first place; the seller can change it.
+    if (!_picked && snap != null && places.isNotEmpty) {
+      // Default to the night's place on the jadual, else the first place;
+      // the seller can change it.
+      final night = widget.night ?? nightDateFor(ref.read(clockProvider)());
+      final onJadual = snap.placesOn(night);
+      final first = onJadual.isNotEmpty ? onJadual.first : places.first;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_picked) _pick(places.first);
+        if (mounted && !_picked) _pick(first);
       });
     }
     final text = Theme.of(context).textTheme;
@@ -82,7 +102,12 @@ class _StartFormState extends ConsumerState<_StartForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(S.startTitle, style: text.titleLarge),
+          Text(
+            widget.night == null
+                ? S.startTitle
+                : '${S.addMissedNight}: ${dayLabel(widget.night!)}',
+            style: text.titleLarge,
+          ),
           const SizedBox(height: 16),
           Text(S.wherePlace, style: text.titleMedium),
           const SizedBox(height: 8),

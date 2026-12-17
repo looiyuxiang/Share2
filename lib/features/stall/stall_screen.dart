@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/strings.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../money/jadual.dart';
 import '../../money/stall.dart';
 import '../common/fields.dart';
 import 'sample_stall.dart';
@@ -144,6 +145,10 @@ class _Tonight extends ConsumerWidget {
                   ),
                 if (open.isEmpty && !packedTonight) ...[
                   Text(S.readyTonight, style: text.headlineSmall),
+                  if (_jadualLine(book, tonight) case final line?) ...[
+                    const SizedBox(height: 4),
+                    Text(line, style: text.bodyLarge),
+                  ],
                   const SizedBox(height: 16),
                   MainButton(
                     label: S.startSelling,
@@ -230,8 +235,24 @@ class _Tonight extends ConsumerWidget {
     );
   }
 
+  /// 'Malam ni: Taman Melati (tutup 11:00pm)', or null when tonight is not
+  /// on the jadual.
+  static String? _jadualLine(StallBook b, DateTime tonight) {
+    final places = b.snap.placesOn(tonight);
+    if (places.isEmpty) return null;
+    return S.tonightOnJadual(
+      places
+          .map(
+            (p) => p.closesAt == null
+                ? p.name
+                : '${p.name} (${S.closesAtText(clockText(p.closesAt!))})',
+          )
+          .join(', '),
+    );
+  }
+
   static String _where(StallBook b, NightResult n) {
-    if (n.resting) return S.restDay;
+    if (n.resting) return b.restLabel(n.date);
     return n.stalls
         .map((s) => b.placeName(s.entry.placeId))
         .where((p) => p.isNotEmpty)

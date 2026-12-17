@@ -13,11 +13,18 @@ import '../stall/stall_book.dart';
 
 /// The mark a day cell shows, so colour is never the only signal:
 /// + untung, − rugi, – rest day.
-enum StallDayMark { none, untung, rugi, even, rest }
+/// • a coming night on your jadual.
+enum StallDayMark { none, untung, rugi, even, rest, jadual }
 
-StallDayMark stallDayMark(NightResult? n, {required bool resting}) {
+StallDayMark stallDayMark(
+  NightResult? n, {
+  required bool resting,
+  bool upcomingOnJadual = false,
+}) {
   if (resting && (n == null || !n.counts)) return StallDayMark.rest;
-  if (n == null || !n.counts) return StallDayMark.none;
+  if (n == null || !n.counts) {
+    return upcomingOnJadual ? StallDayMark.jadual : StallDayMark.none;
+  }
   if (n.profit > 0) return StallDayMark.untung;
   if (n.profit < 0) return StallDayMark.rugi;
   return StallDayMark.even;
@@ -142,17 +149,27 @@ class _Grid extends StatelessWidget {
 
   Widget _cell(BuildContext context, MoneyColors c, DateTime d) {
     final n = book.night(d);
-    final mark = stallDayMark(n, resting: book.isResting(d));
+    final mark = stallDayMark(
+      n,
+      resting: book.isResting(d),
+      upcomingOnJadual: !d.isBefore(today) && book.snap.placesOn(d).isNotEmpty,
+    );
     final (Color? bg, String sign) = switch (mark) {
       StallDayMark.untung => (c.untung.withValues(alpha: 0.22), '+'),
       StallDayMark.rugi => (c.rugi.withValues(alpha: 0.22), '−'),
       StallDayMark.even => (c.mute.withValues(alpha: 0.15), '0'),
       StallDayMark.rest => (c.mute.withValues(alpha: 0.22), '–'),
+      StallDayMark.jadual => (null, '•'),
       StallDayMark.none => (null, ''),
     };
     final label = StringBuffer(dayLabel(d));
     if (n != null && n.counts) label.write(', ${profitText(n.profit)}');
-    if (mark == StallDayMark.rest) label.write(', ${S.restDay}');
+    if (mark == StallDayMark.rest) label.write(', ${book.restLabel(d)}');
+    if (mark == StallDayMark.jadual) {
+      label.write(
+        ', ${S.tonightOnJadual(book.snap.placesOn(d).map((p) => p.name).join(', '))}',
+      );
+    }
     final isToday = d == today;
 
     return Padding(
