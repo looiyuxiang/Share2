@@ -16,7 +16,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | Me screen finish | Done: show my QR, theme, your data and delete all |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 316 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 317 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
@@ -36,7 +36,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ### Accessibility check and release signing (17 Dec)
 
-- A new test runs Android's own accessibility rules (tap targets at least 48dp, every button named for screen readers, readable text contrast) on Stall, QR payments, Money, Calendar, Me, Backup, App lock and Split bill. One gap found and fixed: holding a friend's name on a split bill (rename or remove) was a nameless control for screen readers. It also now says "Hold a name to rename or remove it."
+- A new test runs Android's own accessibility rules (tap targets at least 48dp, every button named for screen readers, readable text contrast) on Stall, QR payments, Money, Calendar, Me, Backup, App lock and Split bill, in light and dark. One gap found and fixed: holding a friend's name on a split bill (rename or remove) was a nameless control for screen readers. It also now says "Hold a name to rename or remove it."
 - Release signing is wired to an upload key read from `android/key.properties` (git-ignored). Without it, release builds use the debug key as before.
 
 ### TNG screenshots and statement photos (17 Dec)

@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/data/lock_repo.dart';
 import 'package:share2_money/data/money_repo.dart';
 import 'package:share2_money/features/money/sample_money.dart';
 import 'package:share2_money/features/stall/sample_stall.dart';
@@ -53,6 +55,35 @@ void main() {
     await pressBack(tester);
 
     // Split bill with the sample receipt
+    await tester.tap(find.text(S.tabAdd));
+    await settle(tester);
+    await tapText(tester, S.addSplitBill);
+    await tapText(tester, S.trySampleReceipt);
+    await meetsAndroidRules(tester);
+    semantics.dispose();
+  });
+
+  testWidgets('dark theme: the same rules', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      seed: (repo) async {
+        await loadSampleStall(repo, testNow);
+        await MoneyRepo(repo.db).loadSample(sampleMoney(testNow), testNow);
+        await LockRepo(repo.db).setTheme(AppTheme.dark);
+      },
+    );
+    expect(
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
+      Brightness.dark,
+    );
+    await meetsAndroidRules(tester);
+    await tapTab(tester, S.tabMoney);
+    await meetsAndroidRules(tester);
+    await tapTab(tester, S.tabCalendar);
+    await meetsAndroidRules(tester);
+    await tapTab(tester, S.tabMe);
+    await meetsAndroidRules(tester);
     await tester.tap(find.text(S.tabAdd));
     await settle(tester);
     await tapText(tester, S.addSplitBill);
