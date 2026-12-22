@@ -23,13 +23,16 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Needed by flutter_local_notifications (closing-time reminder).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.share2.share2_money"
+        // The Play Store id. It can never change once the app is on Play.
+        // (The Kotlin namespace above is internal and can stay as it is.)
+        applicationId = "my.share2.money"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -76,4 +79,5 @@ dependencies {
     // AppCompat themes: fingerprint unlock crashes on Android 8 and older
     // without them.
     implementation("androidx.appcompat:appcompat:1.7.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app/crash_report.dart';
+import 'app/reminders.dart';
 import 'app/router.dart';
 import 'app/strings.dart';
 import 'app/theme.dart';
@@ -25,6 +26,12 @@ class Share2App extends ConsumerStatefulWidget {
 
 class _Share2AppState extends ConsumerState<Share2App> {
   late final GoRouter _router = buildRouter();
+
+  @override
+  void initState() {
+    super.initState();
+    keepRemindersInStep(ref);
+  }
 
   @override
   void dispose() {

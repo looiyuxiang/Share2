@@ -67,6 +67,7 @@ class LockRepo {
     wrongTries: 0,
     theme: 'system',
     language: 'en',
+    closingReminder: false,
   );
 
   Future<DeviceSettingsRow> load() async =>
@@ -149,6 +150,9 @@ class LockRepo {
 
   Future<void> setLanguage(Language l) =>
       _save(DeviceSettingsCompanion(language: Value(l.code)));
+
+  Future<void> setClosingReminder(bool on) =>
+      _save(DeviceSettingsCompanion(closingReminder: Value(on)));
 }
 
 /// This phone's look. Stored by name.

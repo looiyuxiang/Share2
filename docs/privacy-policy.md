@@ -12,7 +12,7 @@ Share2 Money helps pasar malam sellers track their stall, their own money and sp
 
 ## What the app keeps on your phone
 
-- Your stall: its name, what you sell, your places and stall fees, each night's float, sales, costs and number sold, stock you bought.
+- Your stall: its name, what you sell, your places, their stall fees, weekdays (jadual) and closing times, why you rested a night, each night's float, sales, costs and number sold, stock you bought.
 - QR payments you add or that come from statements you upload, and whether each one is for business or personal.
 - Your own money: transactions you type in or upload from bank and e-wallet statements (date, description, amount, category, bank name).
 - Split bills: bill items, the names you type for friends, each person's share and whether they paid.
@@ -28,6 +28,10 @@ All of this is kept in the app's own storage on your phone. We cannot see it.
 - **Photos and screenshots.** When you scan a receipt, or pick TNG screenshots or a photo of a statement, the app reads the text on your phone (Google ML Kit's on-device text recognition, which works offline). The photo and its text are not sent anywhere and the photo is not kept; only what you choose to add is saved.
 - **Your QR picture.** When you pick a picture of your payment QR, the app keeps a copy (made smaller if it is big) in its own storage. It is not sent anywhere.
 - **Backups and CSV exports.** When you make a backup or export a CSV, the app saves the file where you choose (for example Google Drive or your phone's Downloads). That place's own privacy terms then apply. A backup file holds all your records and is not encrypted, so keep it somewhere private.
+
+## Reminders
+
+If you turn on the closing-time reminder, the app asks Android to show a notification before each closing time on your jadual days. It is set on your phone only; nothing is sent anywhere.
 
 ## Android's own backup
 

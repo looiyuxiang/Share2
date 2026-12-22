@@ -6,6 +6,7 @@ import '../../app/strings.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../money/jadual.dart';
 import '../../money/sen.dart';
 import '../common/bottom_action.dart';
 import '../common/fields.dart';
@@ -14,18 +15,27 @@ import 'stall_book.dart';
 
 /// Start selling as its own page: from +, or for another stall tonight.
 class StartScreen extends ConsumerWidget {
-  const StartScreen({super.key});
+  const StartScreen({super.key, this.night});
+
+  /// An earlier night you forgot to start; null = tonight.
+  final DateTime? night;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final book = ref.watch(stallBookProvider).value;
     final tonight = nightDateFor(ref.watch(clockProvider)());
-    final another = book?.rows.containsKey(tonight) ?? false;
+    final another = book?.rows.containsKey(night ?? tonight) ?? false;
     return Scaffold(
-      appBar: AppBar(title: another ? Text(S.anotherStall) : null),
+      appBar: AppBar(
+        title: night != null
+            ? Text('${S.addMissedNight}: ${dayLabel(night!)}')
+            : another
+            ? Text(S.anotherStall)
+            : null,
+      ),
       body: book == null
           ? const Center(child: CircularProgressIndicator())
-          : StartBody(book: book, askWho: true),
+          : StartBody(book: book, askWho: true, night: night),
     );
   }
 }
@@ -38,8 +48,13 @@ class StartBody extends ConsumerStatefulWidget {
     required this.book,
     this.top = const [],
     this.askWho = false,
+    this.night,
   });
   final StallBook book;
+
+  /// An earlier night you forgot to start: it goes straight on to pack up.
+  /// Null = tonight.
+  final DateTime? night;
 
   /// Shown above the two rows, away from the thumb.
   final List<Widget> top;
@@ -74,7 +89,8 @@ class _StartBodyState extends ConsumerState<StartBody> {
     try {
       final float = floatSen ?? await _askFloat(null, S.startSelling);
       if (float == null || !mounted) return;
-      await ref
+      final earlier = widget.night;
+      final id = await ref
           .read(stallRepoProvider)
           .startStall(
             night: night,
@@ -82,9 +98,17 @@ class _StartBodyState extends ConsumerState<StartBody> {
             floatStartSen: float,
             feeSen: place?.feeSen ?? 0,
             runBy: _runBy.text,
-            now: ref.read(clockProvider)(),
+            // An earlier night: when the pasar usually opens.
+            now: earlier == null
+                ? ref.read(clockProvider)()
+                : DateTime(earlier.year, earlier.month, earlier.day, 18),
           );
-      if (mounted) context.go('/stall');
+      if (!mounted) return;
+      if (earlier == null) {
+        context.go('/stall');
+      } else {
+        context.pushReplacement('/packup/$id');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -152,7 +176,7 @@ class _StartBodyState extends ConsumerState<StartBody> {
 
   @override
   Widget build(BuildContext context) {
-    final night = nightDateFor(ref.watch(clockProvider)());
+    final night = widget.night ?? nightDateFor(ref.watch(clockProvider)());
     final guess = widget.book.startGuess(night);
     final pick = _placePick;
     final picked = widget.book.snap.activePlaces.where((p) => p.id == pick?.id);
@@ -176,6 +200,10 @@ class _StartBodyState extends ConsumerState<StartBody> {
         [
           const SizedBox(height: 16),
           Text(S.readyTonight, style: text.headlineSmall),
+          if (jadualLine(widget.book, night) case final line?) ...[
+            const SizedBox(height: 4),
+            Text(line, style: text.bodyLarge),
+          ],
           const SizedBox(height: 12),
           Card(
             margin: EdgeInsets.zero,
@@ -301,5 +329,21 @@ class _PlaceTile extends StatelessWidget {
     title: Text(title),
     subtitle: note == null ? null : Text(note!),
     onTap: onTap,
+  );
+}
+
+/// "Tonight: Taman Melati (closes 11:00pm)", or null when [night] is not on
+/// the weekly schedule.
+String? jadualLine(StallBook b, DateTime night) {
+  final places = b.snap.placesOn(night);
+  if (places.isEmpty) return null;
+  return S.tonightOnJadual(
+    places
+        .map(
+          (p) => p.closesAt == null
+              ? p.name
+              : '${p.name} (${S.closesAtText(clockText(p.closesAt!))})',
+        )
+        .join(', '),
   );
 }
