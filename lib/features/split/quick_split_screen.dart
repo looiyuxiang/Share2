@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/bill_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -64,6 +65,7 @@ class _QuickSplitScreenState extends ConsumerState<QuickSplitScreen> {
         .read(billRepoProvider)
         .save(bill, date: dayOf(now), now: now);
     if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.billSaved);
     messenger.showSnackBar(SnackBar(content: Text(S.billSaved)));
     context.pushReplacement('/split/bill/$id');
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -125,6 +126,8 @@ class _PackUpState extends ConsumerState<_PackUp>
   Future<void> _save() async {
     if (_busy) return;
     _busy = true;
+    // Fix comes back here with the stall already packed up.
+    final first = widget.stall.floatEndSen == null;
     try {
       int sen(int step) => parseSen(_typed[step]) ?? 0;
       await ref
@@ -136,7 +139,12 @@ class _PackUpState extends ConsumerState<_PackUp>
             cashForSuppliesSen: sen(_paid),
             now: ref.read(clockProvider)(),
           );
-      if (mounted) _go(_result);
+      if (!mounted) return;
+      // The sample stall is only for looking around.
+      if (first && !widget.stall.sample) {
+        ref.read(usageProvider).count(UsageEvent.nightPackedUp);
+      }
+      _go(_result);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(

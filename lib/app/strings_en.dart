@@ -639,6 +639,20 @@ class WordsEn {
 
   String get yourData => 'Your data';
   String get yourDataHint => 'Where your records are, delete them all';
+  // Usage counts: asked once on first open, then a switch in Me.
+  String get usageAsk => 'May we count how this app is used?';
+  String get usageWhat =>
+      'This helps us see which screens are hard to use. We count only that a '
+      'thing happened, like "night started" or "bill saved". The counts go to '
+      'Google Firebase with a random ID, your phone model and rough area.';
+  String get usageNever =>
+      'Never sent: RM amounts, profit or loss, names, your places or photos.';
+  String get usageYes => 'Yes';
+  String get usageNo => 'No';
+  String get usageLater =>
+      'The app works the same either way. Change this anytime in Me.';
+  String get usageSwitch => 'Count how the app is used';
+  String get usageSwitchHint => 'Counts only. Never RM, names or photos.';
   List<String> get dataFacts => const [
     // PLACEHOLDER: update when Crashlytics is turned on (crash reports leave
     // the phone then). Keep in step with docs/privacy-policy.md.

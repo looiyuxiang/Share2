@@ -1023,6 +1023,24 @@ class WordsZh implements WordsEn {
   String get yourData => '你的数据';
   @override
   String get yourDataHint => '记录存在哪里，以及全部删除';
+  // Usage counts: asked once on first open, then a switch in Me.
+  @override
+  String get usageAsk => '可以让我们统计应用的使用情况吗？';
+  @override
+  String get usageWhat =>
+      '这能帮我们知道哪些页面不好用。我们只统计发生了什么事，例如“开摊”或“账单已保存”。统计会发送到 Google Firebase，附上一个随机 ID、你的手机型号和大概地区。';
+  @override
+  String get usageNever => '绝不发送：RM 金额、赚或亏、名字、你的地点或照片。';
+  @override
+  String get usageYes => '可以';
+  @override
+  String get usageNo => '不可以';
+  @override
+  String get usageLater => '选哪个都一样能用。随时可以在“我”里更改。';
+  @override
+  String get usageSwitch => '统计应用的使用情况';
+  @override
+  String get usageSwitchHint => '只统计次数，绝不包括 RM 金额、名字或照片。';
   @override
   List<String> get dataFacts => const [
     // PLACEHOLDER: keep in step with strings_en.dart.
