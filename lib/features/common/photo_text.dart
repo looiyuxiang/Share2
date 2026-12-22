@@ -79,13 +79,13 @@ Future<T?> whileReading<T>(
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const PopScope(
+      builder: (context) => PopScope(
         canPop: false,
         child: AlertDialog(
           content: Row(
             children: [
-              CircularProgressIndicator(),
-              SizedBox(width: 20),
+              const CircularProgressIndicator(),
+              const SizedBox(width: 20),
               Expanded(child: Text(S.readingPhoto)),
             ],
           ),
@@ -96,7 +96,7 @@ Future<T?> whileReading<T>(
   try {
     return await job();
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text(S.photoFailed)));
+    messenger.showSnackBar(SnackBar(content: Text(S.photoFailed)));
     return null;
   } finally {
     navigator.pop();
@@ -116,7 +116,7 @@ Future<List<String>?> readPhotoRows(
   try {
     path = await ref.read(photoPickerProvider)(from);
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text(S.photoFailed)));
+    messenger.showSnackBar(SnackBar(content: Text(S.photoFailed)));
     return null;
   }
   if (path == null || !context.mounted) return null;

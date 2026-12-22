@@ -1,7 +1,12 @@
+import '../app/strings.dart';
 import 'allocate.dart';
 import 'sen.dart';
 
 /// One line of a person's working: what it is and how many sen.
+///
+/// [label] is always written in English here, because it is saved with the
+/// bill. Show it with workingLabel (app/saved_text.dart), which turns it into
+/// the language chosen, also for bills saved before in another language.
 class WorkLine {
   const WorkLine(this.label, this.sen);
   final String label;
@@ -112,12 +117,12 @@ class BillSplit {
   bool get complete =>
       untapped.isEmpty && billTotal > 0 && sharesTotal == billTotal;
 
-  String get working {
-    final parts = ['food ${rm(food)}'];
-    if (service > 0) parts.add('service charge ${rm(service)}');
-    if (sst > 0) parts.add('SST ${rm(sst)}');
-    return 'Bill ${rm(billTotal)} = ${parts.join(' + ')}';
-  }
+  String get working => S.billWorking(
+    rm(billTotal),
+    rm(food),
+    service > 0 ? rm(service) : null,
+    sst > 0 ? rm(sst) : null,
+  );
 }
 
 /// Splits a bill.

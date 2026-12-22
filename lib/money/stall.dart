@@ -1,3 +1,4 @@
+import '../app/strings.dart';
 import 'allocate.dart';
 import 'dates.dart';
 import 'sen.dart';
@@ -37,10 +38,14 @@ class StallEntry {
       packedUp ? floatEnd! - floatStart! + cashForSupplies + cashTaken : 0;
 
   String get cashWorking => packedUp
-      ? 'Cash sales ${rm(cashSales)} = float at end ${rm(floatEnd!)} − '
-            'float at start ${rm(floatStart!)} + cash for supplies '
-            '${rm(cashForSupplies)} + cash taken ${rm(cashTaken)}'
-      : 'Not packed up yet';
+      ? S.cashWorking(
+          rm(cashSales),
+          rm(floatEnd!),
+          rm(floatStart!),
+          rm(cashForSupplies),
+          rm(cashTaken),
+        )
+      : S.notPackedUp;
 }
 
 /// A bulk buy whose cost is spread over the nights it lasts.
@@ -73,7 +78,7 @@ class StockCharge {
   final int cost;
   final int nights;
 
-  String get working => '$name: ${rm(cost)} ÷ $nights nights';
+  String get working => S.stockWorking(name, rm(cost), nights);
 }
 
 class StockSpread {
@@ -140,7 +145,7 @@ class StallResult {
   PerItem? get perItem => PerItem.of(sales, costs, entry.sold);
 
   String get working =>
-      '${_ur(profit)} ${rm(profit.abs())} = sales ${rm(sales)} − costs ${rm(costs)}';
+      S.stallWorking(profitText(profit), rm(sales), rm(costs));
 }
 
 class NightResult {
@@ -181,7 +186,7 @@ class NightResult {
       ? PerItem.of(sales, costs, sold)
       : null;
 
-  String get perItemWorking => 'Each = night total ÷ $sold sold';
+  String get perItemWorking => S.eachNightWorking(sold);
 
   bool get packedUp => stalls.any((s) => s.entry.packedUp);
 
@@ -193,15 +198,19 @@ class NightResult {
   bool get counts => selling || qrIn > 0 || qrOut > 0 || stockSen > 0;
 
   String get working =>
-      '${_ur(profit)} ${rm(profit.abs())} = cash ${rm(cashSales)} + QR '
-      '${rm(qrIn)} − costs ${rm(costs)}';
+      S.nightWorking(profitText(profit), rm(cashSales), rm(qrIn), rm(costs));
 
-  String get costsWorking =>
-      'Costs ${rm(costs)} = stall fee ${rm(fees)} + cash for supplies '
-      '${rm(cashForSupplies)} + QR out ${rm(qrOut)} + stock ${rm(stockSen)}';
+  String get costsWorking => S.costsWorking(
+    rm(costs),
+    rm(fees),
+    rm(cashForSupplies),
+    rm(qrOut),
+    rm(stockSen),
+  );
 }
 
-String _ur(int profit) => profit < 0 ? 'Rugi' : 'Untung';
+/// "Profit RM84.50" or "Loss RM12.00", in the language chosen.
+String profitText(int sen) => '${sen < 0 ? S.rugi : S.untung} ${rm(sen.abs())}';
 
 /// Works out one night. Night profit = cash sales + business QR in −
 /// (stall fee + cash for supplies + business QR out + stock share).
@@ -310,13 +319,13 @@ class StallMonth {
 
   PerItem? get perItem => PerItem.of(sales, costs, sold);
 
-  String get profitWorking => '= sales ${rm(sales)} − costs ${rm(costs)}';
+  String get profitWorking => S.monthWorking(rm(sales), rm(costs));
 
   String? get perNightWorking => nights == 0
       ? null
-      : '= ${rm(profit)} ÷ $nights nights ($untungDays untung, $rugiDays rugi)';
+      : S.perNightWorking(rm(profit), nights, untungDays, rugiDays);
 
-  String get perItemWorking => 'Each = month total ÷ $sold sold';
+  String get perItemWorking => S.eachMonthWorking(sold);
 }
 
 StallMonth stallMonth(Iterable<NightResult> nights) => StallMonth(
@@ -344,8 +353,7 @@ class SpotRank {
   /// Average profit a night = total profit at the place ÷ nights there.
   int get average => roundDiv(profit, nights);
   int get soldPerNight => roundDiv(sold, nights);
-  String get working =>
-      '${rm(profit)} ÷ $nights night${nights == 1 ? '' : 's'}';
+  String get working => S.spotWorking(rm(profit), nights);
 }
 
 /// Places by average profit a night, best first. One row per stall per night.
@@ -399,8 +407,7 @@ class SalesTrend {
     final pc = percent;
     if (pc == null) return null;
     final how = '(${rm(recent)} − ${rm(before)}) ÷ ${rm(before)}';
-    if (pc == 0) return 'Sales about the same as the 4 weeks before: $how';
-    return 'Sales ${pc > 0 ? 'up' : 'down'} ${pc.abs()}% on the 4 weeks before: $how';
+    return S.trendWorking(pc, how);
   }
 }
 

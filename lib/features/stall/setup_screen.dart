@@ -78,7 +78,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.setupTitle)),
+      appBar: AppBar(title: Text(S.setupTitle)),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : Form(
@@ -89,9 +89,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   TextFormField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: S.stallNameLabel,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                     autovalidateMode: recheckAfterError,
                     validator: (v) =>
@@ -100,10 +100,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _product,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: S.productLabel,
                       hintText: S.productHint,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -125,9 +125,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                     controller: p.name,
                                     textCapitalization:
                                         TextCapitalization.words,
-                                    decoration: const InputDecoration(
+                                    decoration: InputDecoration(
                                       labelText: S.placeName,
-                                      border: OutlineInputBorder(),
+                                      border: const OutlineInputBorder(),
                                     ),
                                   ),
                                   const SizedBox(height: 12),
@@ -156,7 +156,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     child: TextButton.icon(
                       onPressed: () => setState(() => _places.add(_PlaceRow())),
                       icon: const Icon(Icons.add),
-                      label: const Text(S.addPlace),
+                      label: Text(S.addPlace),
                     ),
                   ),
                   const SizedBox(height: 20),

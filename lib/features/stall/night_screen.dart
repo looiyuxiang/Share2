@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -155,7 +156,7 @@ class _Body extends ConsumerWidget {
                             '${isBusiness(q)
                                 ? S.business
                                 : needsCheck(q)
-                                ? q.guessReason
+                                ? savedText(q.guessReason)
                                 : S.personal}',
                         amount: qrAmount(q),
                         onTap: () => showQrSheet(context, q),
@@ -166,8 +167,8 @@ class _Body extends ConsumerWidget {
             ),
           const SizedBox(height: 8),
           SwitchListTile(
-            title: const Text(S.notSelling),
-            subtitle: const Text(S.notSellingHelp),
+            title: Text(S.notSelling),
+            subtitle: Text(S.notSellingHelp),
             value: resting,
             onChanged: (v) => ref.read(stallRepoProvider).setResting(date, v),
           ),

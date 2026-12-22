@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/money_repo.dart';
@@ -137,15 +138,15 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     final from = await showDialog<PhotoFrom>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text(S.statementPhoto),
+        title: Text(S.statementPhoto),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, PhotoFrom.camera),
-            child: const Text(S.takePhoto),
+            child: Text(S.takePhoto),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, PhotoFrom.gallery),
-            child: const Text(S.fromGallery),
+            child: Text(S.fromGallery),
           ),
         ],
       ),
@@ -234,7 +235,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     final text = Theme.of(context).textTheme;
     final staged = _staged;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.uploadTitle)),
+      appBar: AppBar(title: Text(S.uploadTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -243,13 +244,13 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               DropdownButtonFormField<String>(
                 initialValue: _bank,
                 isExpanded: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: S.whichBank,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   for (final b in banks)
-                    DropdownMenuItem(value: b, child: Text(b)),
+                    DropdownMenuItem(value: b, child: Text(bankName(b))),
                 ],
                 onChanged: (b) => setState(() => _bank = b ?? _bank),
               ),
@@ -260,24 +261,24 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 onPressed: _busy ? null : _choose,
               ),
               const SizedBox(height: 8),
-              const Working(S.chooseStatementHint),
+              Working(S.chooseStatementHint),
               TextButton.icon(
                 onPressed: _busy ? null : _photo,
                 icon: const Icon(Icons.photo_camera_outlined),
-                label: const Text(S.statementPhoto),
+                label: Text(S.statementPhoto),
               ),
               if (_locked != null) ...[
                 const SizedBox(height: 16),
-                const Text(S.pdfLocked),
+                Text(S.pdfLocked),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _password,
                   obscureText: true,
                   autocorrect: false,
                   enableSuggestions: false,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: S.password,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -285,10 +286,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                   onPressed: _busy
                       ? null
                       : () => _read(_locked!, password: _password.text),
-                  child: const Text(S.unlock),
+                  child: Text(S.unlock),
                 ),
                 const SizedBox(height: 4),
-                const Working(S.passwordNotSaved),
+                Working(S.passwordNotSaved),
               ],
               if (_status.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -297,7 +298,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               const SizedBox(height: 24),
               const _YourStatements(),
               const SizedBox(height: 12),
-              const Working(S.statementPrivate),
+              Working(S.statementPrivate),
             ] else
               ..._review(context, staged),
           ],
@@ -329,13 +330,13 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       const SizedBox(height: 4),
       Working(
         [
-          _bank,
-          'in ${rm(t.moneyIn)}',
-          'out ${rm(t.moneyOut)}',
+          bankName(_bank),
+          S.inAmount(rm(t.moneyIn)),
+          S.outAmount(rm(t.moneyOut)),
           if (dups > 0) S.alreadyAdded(dups),
         ].join(' · '),
       ),
-      const Working(S.untickWrong),
+      Working(S.untickWrong),
       const SizedBox(height: 8),
       for (final s in staged)
         MergeSemantics(
@@ -365,7 +366,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       const SizedBox(height: 8),
       TextButton(
         onPressed: () => setState(() => _staged = null),
-        child: const Text(S.cancel),
+        child: Text(S.cancel),
       ),
     ];
   }
@@ -397,7 +398,7 @@ class _YourStatements extends ConsumerWidget {
         for (final e in per.entries)
           Card(
             child: ListTile(
-              title: Text(e.key),
+              title: Text(bankName(e.key)),
               subtitle: Text(
                 S.bankRange(
                   e.value.length,
@@ -410,15 +411,15 @@ class _YourStatements extends ConsumerWidget {
                   final yes = await showDialog<bool>(
                     context: context,
                     builder: (c) => AlertDialog(
-                      content: Text(S.removeBankAsk(e.key)),
+                      content: Text(S.removeBankAsk(bankName(e.key))),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(c, false),
-                          child: const Text(S.cancel),
+                          child: Text(S.cancel),
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(c, true),
-                          child: const Text(S.remove),
+                          child: Text(S.remove),
                         ),
                       ],
                     ),
@@ -427,7 +428,7 @@ class _YourStatements extends ConsumerWidget {
                     await ref.read(moneyRepoProvider).deleteBank(e.key);
                   }
                 },
-                child: const Text(S.remove),
+                child: Text(S.remove),
               ),
             ),
           ),

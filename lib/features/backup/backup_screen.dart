@@ -121,11 +121,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text(S.restore),
+            child: Text(S.restore),
           ),
         ],
       ),
@@ -153,12 +153,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final last = ref.watch(deviceSettingsProvider).value?.lastBackupAt;
     final db = ref.read(databaseProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text(S.backupTitle)),
+      appBar: AppBar(title: Text(S.backupTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Working(S.backupWhy),
+            Working(S.backupWhy),
             const SizedBox(height: 12),
             Text(
               last == null
@@ -181,16 +181,16 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
               onPressed: _busy ? null : _restore,
               icon: const Icon(Icons.restore),
-              label: const Text(S.restoreBackup, textAlign: TextAlign.center),
+              label: Text(S.restoreBackup, textAlign: TextAlign.center),
             ),
             const SizedBox(height: 12),
             Card(
               child: ExpansionTile(
                 leading: const Icon(Icons.table_view_outlined),
-                title: const Text(S.exportCsv),
+                title: Text(S.exportCsv),
                 children: [
                   ListTile(
-                    title: const Text(S.exportTxs),
+                    title: Text(S.exportTxs),
                     trailing: const Icon(Icons.download_outlined),
                     enabled: !_busy,
                     onTap: () => _export(
@@ -199,7 +199,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     ),
                   ),
                   ListTile(
-                    title: const Text(S.exportNights),
+                    title: Text(S.exportNights),
                     trailing: const Icon(Icons.download_outlined),
                     enabled: !_busy,
                     onTap: () => _export(

@@ -7,6 +7,8 @@ import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../money/sen.dart';
 
+export '../../money/stall.dart' show profitText;
+
 /// Sen as the seller would type it: 1250 → "12.50".
 String senText(int sen) =>
     '${sen ~/ 100}.${(sen % 100).toString().padLeft(2, '0')}';
@@ -127,18 +129,18 @@ Color profitColour(BuildContext context, int sen) {
 
 String untungRugi(int sen) => sen < 0 ? S.rugi : S.untung;
 
-/// "Untung RM84.50" or "Rugi RM12.00".
-String profitText(int sen) => '${untungRugi(sen)} ${rm(sen.abs())}';
+/// Dates and times in the language chosen. English is built into intl, so it
+/// needs no locale.
+DateFormat _fmt(String pattern) =>
+    DateFormat(pattern, language == Language.english ? null : language.code);
 
-final _dayFmt = DateFormat('EEE d MMM');
-final _dayYearFmt = DateFormat('EEE d MMM yyyy');
-final _monthFmt = DateFormat('MMMM yyyy');
-final _timeFmt = DateFormat('h:mm a');
-
-String dayLabel(DateTime d, {bool year = false}) =>
-    (year ? _dayYearFmt : _dayFmt).format(DateTime(d.year, d.month, d.day));
-String monthLabel(int y, int m) => _monthFmt.format(DateTime(y, m));
-String timeLabel(DateTime t) => _timeFmt.format(t.toLocal());
+String dayLabel(DateTime d, {bool year = false}) => _fmt(
+  year ? S.dayYearPattern : S.dayPattern,
+).format(DateTime(d.year, d.month, d.day));
+String shortDay(DateTime d) =>
+    _fmt(S.shortDayPattern).format(DateTime(d.year, d.month, d.day));
+String monthLabel(int y, int m) => _fmt(S.monthPattern).format(DateTime(y, m));
+String timeLabel(DateTime t) => _fmt(S.timePattern).format(t.toLocal());
 
 /// A bottom sheet with a scrollable form that moves above the keyboard.
 Future<T?> showFormSheet<T>(

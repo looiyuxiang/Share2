@@ -55,7 +55,7 @@ class _StockFormState extends ConsumerState<_StockForm> {
         );
     if (!mounted) return;
     Navigator.of(context).pop();
-    messenger.showSnackBar(const SnackBar(content: Text(S.stockSaved)));
+    messenger.showSnackBar(SnackBar(content: Text(S.stockSaved)));
   }
 
   @override
@@ -72,10 +72,10 @@ class _StockFormState extends ConsumerState<_StockForm> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: S.stockName,
               hintText: S.stockNameHint,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
             autovalidateMode: recheckAfterError,
             validator: (v) => (v ?? '').trim().isEmpty ? S.stockName : null,
@@ -100,7 +100,7 @@ class _StockFormState extends ConsumerState<_StockForm> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event),
-            title: const Text(S.stockBoughtOn),
+            title: Text(S.stockBoughtOn),
             subtitle: Text(dayLabel(_bought, year: true)),
             onTap: _pickDate,
           ),

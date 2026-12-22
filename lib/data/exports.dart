@@ -1,3 +1,5 @@
+import '../app/saved_text.dart';
+import '../app/strings.dart';
 import '../features/stall/stall_book.dart';
 import '../money/categories.dart';
 import '../money/dates.dart';
@@ -37,25 +39,17 @@ String _csv(
 
 /// Every saved transaction, oldest first.
 String transactionsCsv(List<SavedTx> txs) => _csv(
-  const [
-    'Date',
-    'Description',
-    'Money in (RM)',
-    'Money out (RM)',
-    'Category',
-    'Bank',
-    'Counted in totals',
-  ],
+  S.csvTxHeader,
   [
     for (final s in txs)
       [
         nightKey(s.tx.date),
-        s.tx.description,
+        savedText(s.tx.description),
         s.tx.dir == Direction.moneyIn ? csvAmount(s.tx.sen) : '',
         s.tx.dir == Direction.moneyOut ? csvAmount(s.tx.sen) : '',
         s.tx.category.label,
-        s.bank,
-        s.isStall ? 'No (stall)' : (s.tx.counts ? 'Yes' : 'No'),
+        bankName(s.bank),
+        s.isStall ? S.csvNoStall : (s.tx.counts ? S.csvYes : S.csvNo),
       ],
   ],
   amountColumns: {2, 3},
@@ -66,20 +60,7 @@ String transactionsCsv(List<SavedTx> txs) => _csv(
 String stallNightsCsv(StallBook book) {
   final days = book.nights.keys.toList()..sort();
   return _csv(
-    const [
-      'Night',
-      'Places',
-      'Sold',
-      'Cash sales (RM)',
-      'QR in (RM)',
-      'Stall fees (RM)',
-      'Supplies paid in cash (RM)',
-      'Paid by QR (RM)',
-      'Stock used (RM)',
-      'Costs (RM)',
-      'Untung (RM)',
-      'Not selling',
-    ],
+    S.csvNightHeader,
     [
       for (final (d, n) in [for (final d in days) (d, book.nights[d]!)])
         [
@@ -97,7 +78,7 @@ String stallNightsCsv(StallBook book) {
           csvAmount(n.stockSen),
           csvAmount(n.costs),
           csvAmount(n.profit),
-          n.resting ? 'Yes' : '',
+          n.resting ? S.csvYes : '',
         ],
     ],
     amountColumns: {3, 4, 5, 6, 7, 8, 9, 10},

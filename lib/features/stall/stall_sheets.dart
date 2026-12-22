@@ -63,7 +63,7 @@ class _StartFormState extends ConsumerState<_StartForm> {
         );
     if (!mounted) return;
     Navigator.of(context).pop();
-    messenger.showSnackBar(const SnackBar(content: Text(S.selamatBerniaga)));
+    messenger.showSnackBar(SnackBar(content: Text(S.selamatBerniaga)));
   }
 
   @override
@@ -97,7 +97,7 @@ class _StartFormState extends ConsumerState<_StartForm> {
                   onSelected: (_) => _pick(p),
                 ),
               ChoiceChip(
-                label: const Text(S.noPlace),
+                label: Text(S.noPlace),
                 selected: _picked && _placeId == null,
                 onSelected: (_) => _pick(null),
               ),
@@ -122,10 +122,10 @@ class _StartFormState extends ConsumerState<_StartForm> {
             TextFormField(
               controller: _runBy,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: S.runBy,
                 hintText: S.runByHint,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -227,15 +227,15 @@ class _PackUpFormState extends ConsumerState<_PackUpForm> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        content: const Text(S.deleteStallAsk),
+        content: Text(S.deleteStallAsk),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(S.delete),
+            child: Text(S.delete),
           ),
         ],
       ),
@@ -313,7 +313,7 @@ class _PackUpFormState extends ConsumerState<_PackUpForm> {
               child: TextButton.icon(
                 onPressed: _delete,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text(S.deleteStall),
+                label: Text(S.deleteStall),
               ),
             ),
           ],

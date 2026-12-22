@@ -147,13 +147,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                     OutlinedButton.icon(
                       onPressed: _fingerprint,
                       icon: const Icon(Icons.fingerprint),
-                      label: const Text(S.unlockFingerprint),
+                      label: Text(S.unlockFingerprint),
                     ),
                   ],
                   const SizedBox(height: 12),
-                  const ExpansionTile(
+                  ExpansionTile(
                     title: Text(S.forgotPinTitle),
-                    childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     children: [Text(S.forgotPin)],
                   ),
                 ],

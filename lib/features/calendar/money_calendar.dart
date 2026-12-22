@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../money/dates.dart';
@@ -111,7 +112,7 @@ class MoneyCalendar extends ConsumerWidget {
                   today: book.today,
                 ),
                 const SizedBox(height: 8),
-                const Working(S.moneyLegend),
+                Working(S.moneyLegend),
               ],
             ),
           ),
@@ -150,7 +151,7 @@ class MoneyCalendar extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     onPressed: () => context.push('/me/money'),
-                    child: const Text(S.change),
+                    child: Text(S.change),
                   ),
                 ),
               ],
@@ -195,7 +196,7 @@ class _Grid extends StatelessWidget {
     while (cells.length % 7 != 0) {
       cells.add(const SizedBox.shrink());
     }
-    const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final heads = S.weekdayHeads;
     return Column(
       children: [
         Row(
@@ -230,7 +231,7 @@ class _Grid extends StatelessWidget {
     final colour = dayColour(money, limit);
     final label = StringBuffer(dayLabel(d));
     if (money != null) {
-      label.write(', spent ${rm(money.spent)}');
+      label.write(', ${S.spentAmount(rm(money.spent))}');
       switch (colour) {
         case DayColour.salary:
           label.write(', ${S.salaryDay}');
@@ -297,7 +298,7 @@ Future<void> showMoneyDay(
       Text(dayLabel(d, year: true), style: text.titleLarge),
       const SizedBox(height: 8),
       if (money == null)
-        const Text(S.noTxDay)
+        Text(S.noTxDay)
       else ...[
         LabelValue(S.moneyIn, rm(money.moneyIn)),
         LabelValue(S.moneyOut, rm(money.moneyOut)),
@@ -307,7 +308,7 @@ Future<void> showMoneyDay(
         for (final t in money.txs)
           AmountTile(
             leading: Icon(categoryIcon(t.category)),
-            title: t.description,
+            title: savedText(t.description),
             subtitle: [t.category.label, if (t.leftOut) S.leftOut].join(' · '),
             amount: signedAmount(t.sen, t.dir),
             faded: !t.counts,
@@ -316,7 +317,7 @@ Future<void> showMoneyDay(
       const SizedBox(height: 8),
       TextButton(
         onPressed: () => Navigator.of(ctx).pop(),
-        child: const Text(S.close),
+        child: Text(S.close),
       ),
     ],
   );

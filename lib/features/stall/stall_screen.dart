@@ -29,7 +29,7 @@ class StallScreen extends ConsumerWidget {
       body: SafeArea(
         child: book.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => const Center(child: Text(S.somethingWrong)),
+          error: (e, _) => Center(child: Text(S.somethingWrong)),
           data: (b) => b.snap.profile.stallSetUp
               ? _Tonight(book: b)
               : const _SetupIntro(),
@@ -73,10 +73,10 @@ class _SetupIntro extends ConsumerWidget {
                         ref.read(clockProvider)(),
                       );
                       messenger.showSnackBar(
-                        const SnackBar(content: Text(S.sampleLoaded)),
+                        SnackBar(content: Text(S.sampleLoaded)),
                       );
                     },
-                    child: const Text(S.trySample),
+                    child: Text(S.trySample),
                   ),
                 ),
               ],
@@ -155,7 +155,7 @@ class _Tonight extends ConsumerWidget {
                   TextButton.icon(
                     onPressed: () => showStartSheet(context),
                     icon: const Icon(Icons.add),
-                    label: const Text(S.anotherStall),
+                    label: Text(S.anotherStall),
                   ),
               ],
             ),
@@ -171,30 +171,29 @@ class _Tonight extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.help_outline),
                   title: Text(S.paymentsToCheck(toCheck)),
-                  subtitle: const Text(S.paymentsToCheckHint),
+                  subtitle: Text(S.paymentsToCheckHint),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/stall/qr'),
                 )
               else
                 ListTile(
                   leading: const Icon(Icons.qr_code_2),
-                  title: const Text(S.qrPayments),
+                  title: Text(S.qrPayments),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/stall/qr'),
                 ),
               ListTile(
                 leading: const Icon(Icons.qr_code),
-                title: const Text(S.myQr),
-                subtitle: const Text(S.myQrHint),
+                title: Text(S.myQr),
+                subtitle: Text(S.myQrHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/stall/myqr'),
               ),
               ExpansionTile(
                 leading: const Icon(Icons.history),
-                title: const Text(S.lastNights),
+                title: Text(S.lastNights),
                 children: [
-                  if (book.recent.isEmpty)
-                    const ListTile(title: Text(S.noNightsYet)),
+                  if (book.recent.isEmpty) ListTile(title: Text(S.noNightsYet)),
                   for (final n in book.recent.take(7))
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -211,15 +210,15 @@ class _Tonight extends ConsumerWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.insights),
-                title: const Text(S.report),
-                subtitle: const Text(S.reportHint),
+                title: Text(S.report),
+                subtitle: Text(S.reportHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/stall/report'),
               ),
               ListTile(
                 leading: const Icon(Icons.inventory_2_outlined),
-                title: const Text(S.boughtStock),
-                subtitle: const Text(S.boughtStockHint),
+                title: Text(S.boughtStock),
+                subtitle: Text(S.boughtStockHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showStockSheet(context),
               ),
@@ -294,7 +293,7 @@ class _SampleBanner extends ConsumerWidget {
             children: [
               const Icon(Icons.info_outline),
               const SizedBox(width: 12),
-              const Expanded(child: Text(S.sampleNote)),
+              Expanded(child: Text(S.sampleNote)),
             ],
           ),
           Align(
@@ -304,10 +303,10 @@ class _SampleBanner extends ConsumerWidget {
                 final messenger = ScaffoldMessenger.of(context);
                 await ref.read(stallRepoProvider).clearSample();
                 messenger.showSnackBar(
-                  const SnackBar(content: Text(S.sampleCleared)),
+                  SnackBar(content: Text(S.sampleCleared)),
                 );
               },
-              child: const Text(S.clearSample),
+              child: Text(S.clearSample),
             ),
           ),
         ],

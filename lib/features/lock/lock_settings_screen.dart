@@ -37,12 +37,12 @@ class LockSettingsScreen extends ConsumerWidget {
     final on = s.pinHash.isNotEmpty;
     final canFinger = ref.watch(biometricsAvailableProvider).value ?? false;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.appLock)),
+      appBar: AppBar(title: Text(S.appLock)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Working(S.lockWhy),
+            Working(S.lockWhy),
             const SizedBox(height: 16),
             if (!on)
               MainButton(
@@ -55,7 +55,7 @@ class LockSettingsScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Card(
                 child: SwitchListTile(
-                  title: const Text(S.useFingerprint),
+                  title: Text(S.useFingerprint),
                   subtitle: Text(
                     canFinger ? S.fingerprintHint : S.noFingerprint,
                   ),
@@ -77,7 +77,7 @@ class LockSettingsScreen extends ConsumerWidget {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.pin_outlined),
-                  title: const Text(S.changePin),
+                  title: Text(S.changePin),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
                     if (!await _askPin(context) || !context.mounted) return;
@@ -88,7 +88,7 @@ class LockSettingsScreen extends ConsumerWidget {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.lock_open_outlined),
-                  title: const Text(S.turnOffLock),
+                  title: Text(S.turnOffLock),
                   onTap: () async {
                     if (!await _askPin(context)) return;
                     await ref.read(lockRepoProvider).removePin();
@@ -183,7 +183,7 @@ class _PinPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(S.appLock)),
+    appBar: AppBar(title: Text(S.appLock)),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
