@@ -74,13 +74,10 @@ void main() {
         // in 300000, out 70000 + 1000 + 5500 + 6000 + 2000 = 84500
         'Savings rate':
             'You kept 72% of your income: net RM2,155.00 ÷ income RM3,000.00.',
-        'Biggest category':
-            'Rent & home took RM700.00, which is 83% of RM845.00 spent.',
         // weekend 8000 ÷ 4 = 2000; weekday 76500 ÷ 12 = 6375; 2000 ÷ 6375 = 0.31
         'Weekend vs weekday':
             'On weekends you spend RM20.00 a day (RM80.00 ÷ 4 days), against '
             'RM63.75 on weekdays (RM765.00 ÷ 12 days): 0.3×.',
-        'Eating out': 'Food and drinks cost RM70.00, 8% of RM845.00 spent.',
         'Fixed commitments':
             'Rent and bills took RM755.00, 89% of spending. Day-to-day '
             'spending was RM90.00 = RM845.00 − RM755.00.',

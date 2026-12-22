@@ -104,6 +104,8 @@ class _WhereItWent extends StatelessWidget {
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(4),
                   color: AppColors.gold,
+                  // The theme's own track is gold too: every bar looked full.
+                  backgroundColor: Theme.of(context).colorScheme.outline,
                 ),
                 const SizedBox(height: 8),
               ],

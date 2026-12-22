@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 
 /// Big choices, two in a row; one in a row at large text.
 class TileGrid extends StatelessWidget {
-  const TileGrid({super.key, required this.tiles});
+  const TileGrid({super.key, required this.tiles, this.oneInARow = false});
   final List<BigTile> tiles;
+
+  /// For long words.
+  final bool oneInARow;
 
   @override
   Widget build(BuildContext context) {
-    final n = MediaQuery.textScalerOf(context).scale(16) > 21 ? 1 : 2;
+    final n = oneInARow || MediaQuery.textScalerOf(context).scale(16) > 21
+        ? 1
+        : 2;
     return Column(
       children: [
         for (var i = 0; i < tiles.length; i += n)
@@ -49,7 +54,7 @@ class BigTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 60),
+        minimumSize: const Size(0, 56),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         backgroundColor: scheme.surfaceContainer,
         foregroundColor: scheme.onSurface,

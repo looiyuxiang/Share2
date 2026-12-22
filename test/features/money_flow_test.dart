@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/features/calendar/month_grid.dart';
 import 'package:share2_money/features/money/sample_money.dart';
+import 'package:share2_money/features/common/fields.dart';
 import 'package:share2_money/features/common/photo_text.dart';
 import 'package:share2_money/features/money/upload_screen.dart';
 import 'package:share2_money/import/pdf_lines.dart';
@@ -57,19 +59,19 @@ void main() {
     await letSnackBarGo(tester);
     expect(find.text(S.sampleMoneyBanner), findsOneWidget);
     final t = sampleDecember();
-    expect(find.text(rm(t.net, sign: true)), findsOneWidget);
-    expect(
-      find.text(S.netWorking(rm(t.net), rm(t.moneyIn), rm(t.moneyOut))),
-      findsOneWidget,
-    );
+    expect(find.text(S.spent), findsOneWidget);
+    expect(find.text(rm(t.moneyOut)), findsOneWidget);
 
-    // Last month has the salary.
+    // Last month has the salary, so the net shows too.
     await tester.tap(find.byTooltip(S.prevMonth));
     await settle(tester);
     expect(find.text('November 2026'), findsOneWidget);
+    expect(find.textContaining('Net RM'), findsOneWidget);
 
-    await tapText(tester, S.theNumbers);
-    expect(find.text('Savings rate'), findsOneWidget);
+    await tapText(tester, S.moneyMore);
+    await tapText(tester, S.whereItWent);
+    await scrollTo(tester, find.text(S.theNumbers));
+    await scrollTo(tester, find.text('Savings rate'));
     await scrollTo(tester, find.text('Over-limit days'));
     expect(find.text('Over-limit days'), findsOneWidget);
     expect(find.textContaining('Aim for'), findsNothing);
@@ -82,11 +84,16 @@ void main() {
     await settle(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
     await settle(tester);
-    await scrollTo(tester, find.textContaining('Daily limit'));
+    await tapText(tester, S.colourMeaning);
+    expect(find.textContaining('Daily limit'), findsOneWidget);
     expect(find.textContaining("Rent and bills don't count"), findsOneWidget);
-    // 25 Nov is a salary day; December's calendar: open 16 Dec.
+    await pressBack(tester);
+    // The first tap shows the day at the bottom, the next one opens it.
     await scrollToTop(tester);
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^Wed 16 Dec')));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Tue 15 Dec')));
+    await settle(tester);
+    expect(find.text(S.close), findsNothing);
+    await tester.tap(find.byType(DayCard));
     await settle(tester);
     expect(find.text(S.close), findsOneWidget);
     await tapText(tester, S.close);
@@ -97,21 +104,104 @@ void main() {
     expect(find.text(S.moneyEmptyTitle), findsOneWidget);
   });
 
-  testWidgets('add spending by hand from +', (tester) async {
+  testWidgets('add spending: number keys, one tap, saved', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text(S.tabAdd));
-    await settle(tester);
-    await tapText(tester, S.addSpending);
-    await tester.enterText(field(S.amount), '12.50');
-    await tester.enterText(field(S.whatFor), 'Nasi lemak');
-    await settle(tester);
-    await tapText(tester, S.save);
+    await addSpending(tester, '12.5', Category.food);
+    expect(
+      find.text(S.savedAs(Category.food.label, 'RM12.50')),
+      findsOneWidget,
+    );
+    await letSnackBarGo(tester);
 
     await openMoney(tester);
-    // The month's net flow and the row itself.
-    expect(rm(-1250, sign: true), '−RM12.50');
-    expect(find.text('−RM12.50'), findsNWidgets(2));
+    expect(find.text('RM12.50'), findsOneWidget); // the month
+    expect(find.text('−RM12.50'), findsOneWidget); // the row
+    expect(find.text(Category.food.label), findsOneWidget);
+    // Added from Money too: back on Money after it.
+    await tester.tap(find.widgetWithText(FilledButton, S.addSpending));
+    await settle(tester);
+    await typeKeys(tester, '7.5');
+    await tapText(tester, S.next);
+    await tapText(tester, Category.transport.label);
+    expect(find.text('RM20.00'), findsOneWidget);
+  });
+
+  testWidgets('Undo takes a spending back', (tester) async {
+    await pumpApp(tester);
+    await openMoney(tester);
+    await addSpending(tester, '12.5', Category.food);
+    expect(find.text('RM12.50'), findsOneWidget);
+    await tapText(tester, S.undo);
+    expect(find.text('RM12.50'), findsNothing);
+    expect(find.text(S.moneyEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets('a note, another day and money in', (tester) async {
+    await pumpApp(tester);
+    await openAdd(tester, S.addSpending);
+    await typeKeys(tester, '50');
+    await tapText(tester, S.next);
+    expect(find.text(S.oneTapSaves('Wed 16 Dec')), findsOneWidget);
+    await tapText(tester, S.addNote);
+    await tester.enterText(find.byType(TextField), 'Nasi lemak');
+    await tapText(tester, S.save);
+    await tester.tap(find.widgetWithText(ActionChip, 'Wed 16 Dec'));
+    await settle(tester);
+    await tapText(tester, '3');
+    await tapText(tester, 'OK');
+    expect(find.text(S.oneTapSaves('Thu 3 Dec')), findsOneWidget);
+    await tapText(tester, S.isMoneyIn);
+    expect(find.text(S.incomeWhat('RM50.00')), findsOneWidget);
+    // Money in is never food or rent.
+    expect(find.text(Category.food.label), findsNothing);
+    await tapText(tester, Category.income.label);
+    await openMoney(tester);
+    expect(find.text('+RM50.00'), findsOneWidget);
     expect(find.text('Nasi lemak'), findsOneWidget);
+    expect(find.textContaining('3 Dec · '), findsOneWidget);
+  });
+
+  testWidgets('a double tap on Next does not pick a category', (tester) async {
+    await pumpApp(tester);
+    await openAdd(tester, S.addSpending);
+    await typeKeys(tester, '5');
+    final next = tester.getCenter(find.text(S.next));
+    await tester.tapAt(next);
+    await tester.pump(const Duration(milliseconds: 80));
+    // Where a category is about to be: nothing happens yet.
+    await tester.tapAt(tester.getCenter(find.text(Category.others.label)));
+    await settle(tester);
+    expect(find.text(S.spendWhat('RM5.00')), findsOneWidget);
+  });
+
+  testWidgets('fix a spending typed by hand: amount and category', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await addSpending(tester, '12.5', Category.food);
+    await letSnackBarGo(tester);
+    await openMoney(tester);
+    await tapText(tester, Category.food.label);
+    await tester.tap(find.widgetWithText(ChangeRow, '−RM12.50'));
+    await settle(tester);
+    await typeKeys(tester, '21');
+    await tapText(tester, S.next);
+    await tester.tap(find.widgetWithText(ChoiceChip, Category.groceries.label));
+    await settle(tester);
+    await tapText(tester, S.save);
+    expect(find.text('−RM21.00'), findsOneWidget);
+    expect(find.text(Category.groceries.label), findsOneWidget);
+  });
+
+  testWidgets('phone Back on another tab goes to Stall first', (tester) async {
+    await pumpApp(tester);
+    for (final tab in [S.tabMoney, S.tabCalendar, S.tabMe]) {
+      await tapTab(tester, tab);
+      expect(find.text(S.setUpStall), findsNothing);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text(S.setUpStall), findsOneWidget);
+    }
   });
 
   testWidgets('upload a CSV, review, add; the same file again is unticked', (
@@ -135,8 +225,12 @@ void main() {
     expect(find.text(S.addedRows(3)), findsOneWidget);
     await letSnackBarGo(tester);
     // 3000.00 − 15.00 − 60.50
-    expect(find.text(rm(292450, sign: true)), findsOneWidget);
+    expect(
+      find.text('Net RM2,924.50 = in RM3,000.00 − out RM75.50'),
+      findsOneWidget,
+    );
 
+    await tapText(tester, S.moneyMore);
     await tapText(tester, S.uploadTitle);
     expect(find.text(S.yourStatements), findsOneWidget);
     await tapText(tester, S.chooseStatement);
@@ -213,7 +307,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
     await settle(tester);
-    await scrollTo(tester, find.textContaining('Daily limit RM30.00'));
+    await tapText(tester, S.colourMeaning);
     expect(
       find.textContaining('Daily limit RM30.00 = your own daily limit.'),
       findsOneWidget,
@@ -225,8 +319,9 @@ void main() {
     await openMoney(tester);
     await tapText(tester, S.trySampleMoney);
     await letSnackBarGo(tester);
+    await tapText(tester, S.moneyMore);
     await tapText(tester, S.whereItWent);
-    await tapText(tester, S.theNumbers);
+    await scrollTo(tester, find.text(S.theNumbers));
     await tester.pageBack();
     await settle(tester);
     await tapText(tester, S.seeAll);
@@ -236,7 +331,9 @@ void main() {
     await settle(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
     await settle(tester);
-    await scrollTo(tester, find.text(S.change));
+    await tapText(tester, S.colourMeaning);
+    await tapText(tester, S.change);
+    expect(find.text(S.ownLimit), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -245,11 +342,11 @@ void main() {
     await tester.tap(find.text(S.tabAdd));
     await settle(tester);
     await tapText(tester, S.addSpending);
-    await tester.enterText(field(S.amount), '0');
-    await tester.enterText(field(S.whatFor), 'Test');
-    await settle(tester);
-    await tapText(tester, S.save);
+    await typeKeys(tester, '0');
+    await tapText(tester, S.next);
     expect(find.text(S.moreThanZero), findsOneWidget);
+    await tapText(tester, S.next);
+    expect(find.text(S.spendAsk), findsOneWidget); // still here
   });
 
   testWidgets('a newest-first statement shows its newest month', (
@@ -316,6 +413,8 @@ void main() {
 
     // A photo with no rows says so.
     lines = photoOf(const [('A cat', null)]);
+    await letSnackBarGo(tester);
+    await tapText(tester, S.moneyMore);
     await tapText(tester, S.uploadTitle);
     await tapText(tester, S.statementPhoto);
     await tapText(tester, S.takePhoto);

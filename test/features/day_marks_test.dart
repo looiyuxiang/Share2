@@ -47,7 +47,7 @@ void main() {
       ..salary = salary;
 
     test('a mark for every colour, so colour is never the only signal', () {
-      expect(moneyDayMark(DayColour.salary), r'$');
+      expect(moneyDayMark(DayColour.salary), '+');
       expect(moneyDayMark(DayColour.normal), '•');
       expect(moneyDayMark(DayColour.over), '!');
       expect(moneyDayMark(DayColour.none), '');
@@ -80,7 +80,7 @@ void main() {
     });
 
     test('a salary day says so', () {
-      expect(dayVerdict(spent(9000, salary: true), 5000), 'Salary day.');
+      expect(dayVerdict(spent(9000, salary: true), 5000), 'Big money in.');
     });
   });
 

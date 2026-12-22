@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/bill_repo.dart';
 import '../../data/database.dart';
 import '../../money/sen.dart';
+import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import 'bill_messages.dart';
+import 'share_sheet.dart';
 
 /// Opens WhatsApp with [text]; if that fails, copies it instead.
 Future<void> sendOnWhatsApp(BuildContext context, String text) async {
@@ -47,6 +48,17 @@ class BillScreen extends ConsumerWidget {
     }
     return Scaffold(
       appBar: AppBar(title: Text(b?.bill.title ?? S.splitTitle)),
+      bottomNavigationBar: b == null || b.others.isEmpty
+          ? null
+          : PinnedBar(
+              children: [
+                MainButton(
+                  label: S.sendToGroup,
+                  icon: Icons.groups_outlined,
+                  onPressed: () => sendOnWhatsApp(context, groupMessage(b!)),
+                ),
+              ],
+            ),
       body: bills == null
           ? const Center(child: CircularProgressIndicator())
           : b == null
@@ -65,13 +77,13 @@ class _Body extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final repo = ref.read(billRepoProvider);
     final n = b.others.length;
-    final payerName = b.payerName;
+    final youPaid = b.payer != null && b.payer!.isMe;
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(
-          '${dayLabel(b.date, year: true)} · ${rm(b.total)} · ${S.namePaid(payerName)}',
+          '${dayLabel(b.date, year: true)} · ${rm(b.total)} · ${whoPaidText(b)}',
           style: text.bodyLarge,
         ),
         const SizedBox(height: 12),
@@ -87,34 +99,24 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(
           '${S.paidBack(b.paidBack, n)} · '
-          '${b.settled ? S.allSettled : S.stillOwedTo(rm(b.owing), payerName)}',
+          '${b.settled
+              ? S.allSettled
+              : youPaid
+              ? S.stillOwedToYou(rm(b.owing))
+              : S.stillOwedTo(rm(b.owing), b.payerName)}',
         ),
         const SizedBox(height: 16),
         for (final p in b.people)
           if (p.isPayer)
-            Card(
-              child: ListTile(
-                title: Text(p.shownName, style: text.titleMedium),
-                subtitle: Text(
-                  p.shareSen > 0
-                      ? '${S.paidTheBill} · ${S.ownShare(rm(p.shareSen))}'
-                      : S.paidTheBill,
-                ),
-              ),
-            )
+            _PayerCard(p: p)
           else
             _PersonCard(b: b, p: p, onPaid: (v) => repo.setPaid(p.id, v)),
         const SizedBox(height: 12),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
           children: [
-            FilledButton.icon(
-              onPressed: () => sendOnWhatsApp(context, groupMessage(b)),
-              icon: const Icon(Icons.groups_outlined),
-              label: Text(S.sendToGroup),
-            ),
-            OutlinedButton.icon(
+            TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 await Clipboard.setData(ClipboardData(text: groupMessage(b)));
@@ -123,39 +125,57 @@ class _Body extends ConsumerWidget {
               icon: const Icon(Icons.copy),
               label: Text(S.copySummary),
             ),
+            TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () async {
+                if (!await askDelete(context, S.deleteBillAsk)) return;
+                await repo.delete(b.bill.id);
+                if (context.mounted) context.pop();
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: Text(S.deleteBill),
+            ),
           ],
-        ),
-        const SizedBox(height: 24),
-        Center(
-          child: TextButton.icon(
-            onPressed: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  content: Text(S.deleteBillAsk),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: Text(S.cancel),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: Text(S.delete),
-                    ),
-                  ],
-                ),
-              );
-              if (ok != true || !context.mounted) return;
-              await repo.delete(b.bill.id);
-              if (context.mounted) context.pop();
-            },
-            icon: const Icon(Icons.delete_outline),
-            label: Text(S.deleteBill),
-          ),
         ),
       ],
     );
   }
+}
+
+/// Who paid the bill, with their own share and its working.
+class _PayerCard extends StatelessWidget {
+  const _PayerCard({required this.p});
+  final BillPersonRow p;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(p.shownName, style: Theme.of(context).textTheme.titleMedium),
+          Text(p.isMe ? S.youPaidTheBill : S.paidTheBill),
+          if (p.shareSen > 0) _HowMuch(S.ownShare(rm(p.shareSen)), p),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The working of a share, one tap away.
+class _HowMuch extends StatelessWidget {
+  const _HowMuch(this.title, this.p);
+  final String title;
+  final BillPersonRow p;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    tilePadding: EdgeInsets.zero,
+    childrenPadding: const EdgeInsets.only(bottom: 8),
+    title: Text(title),
+    children: [ShareLines(SavedBillView.workingOf(p))],
+  );
 }
 
 class _PersonCard extends StatelessWidget {
@@ -167,7 +187,6 @@ class _PersonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final lines = SavedBillView.workingOf(p);
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -175,17 +194,7 @@ class _PersonCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LabelValue(p.shownName, rm(p.shareSen), style: text.titleMedium),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(S.whatTheyHad(p.shownName)),
-              children: [
-                for (final l in lines)
-                  SizedBox(
-                    width: double.infinity,
-                    child: LabelValue(workingLabel(l.label), rm(l.sen)),
-                  ),
-              ],
-            ),
+            _HowMuch(p.isMe ? S.whatYouHad : S.whatTheyHad(p.shownName), p),
             Wrap(
               spacing: 8,
               runSpacing: 8,

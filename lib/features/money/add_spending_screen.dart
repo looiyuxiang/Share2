@@ -117,7 +117,6 @@ class _AddSpendingScreenState extends ConsumerState<AddSpendingScreen> {
           [
             Wrap(
               spacing: 8,
-              runSpacing: 8,
               children: [
                 ActionChip(
                   avatar: const Icon(Icons.event),

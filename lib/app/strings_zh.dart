@@ -430,8 +430,6 @@ class WordsZh implements WordsEn {
   @override
   String get moneyEmptyHint => '先从小的开始。手动添加今天的花费，或上传一份银行结单。';
   @override
-  String get addByHand => '手动添加花费';
-  @override
   String get trySampleMoney => '或试试示范结单';
   @override
   String get sampleMoneyLoaded => '已载入 3 个月的 Maybank 和 TNG eWallet 示范结单';
@@ -463,8 +461,6 @@ class WordsZh implements WordsEn {
   String savedAs(String what, String amount) => '已保存：$what $amount';
   @override
   String get undo => '撤销';
-  @override
-  String get netFlow => '净流动';
   @override
   String get moneyIn => '进账';
   @override
@@ -515,15 +511,11 @@ class WordsZh implements WordsEn {
   @override
   String get deleteTxAsk => '删除这笔交易吗？';
   @override
-  String get whatFor => '用途？';
-  @override
   String get whatForHint => '椰浆饭、Grab、汽油…';
   @override
   String get date => '日期';
   @override
   String get amount => '金额';
-  @override
-  String get enterWhatFor => '请写用途';
   @override
   String get savedTx => '已保存';
 
@@ -643,8 +635,6 @@ class WordsZh implements WordsEn {
 
   // Calendar
   @override
-  String get calendarTitle => '日历';
-  @override
   String get calendarStall => '摊位';
   @override
   String get calendarMoney => '钱';
@@ -710,8 +700,6 @@ class WordsZh implements WordsEn {
   @override
   String get addTitle => '你要添加什么？';
   @override
-  String get addStartSelling => '开摊';
-  @override
   String get addDoneTonight => '今晚收摊';
   @override
   String get addQrPayment => '添加 QR 付款';
@@ -766,7 +754,11 @@ class WordsZh implements WordsEn {
   @override
   String get seeShares => '看每人付多少';
   @override
-  String allTaken(int n) => '$n 份都有人点了。先去掉一份，或点“$shareItem”。';
+  String allTaken(int n) => '$n 份都有人点了。先去掉一份；如果是一起分的，请选“$everyone”。';
+  @override
+  String get everyone => '所有人';
+  @override
+  String get tapWhatShared => '点大家一起分的';
   @override
   String get billKept => '还没完成。账单会保留到你关闭应用为止。';
   @override
@@ -786,15 +778,11 @@ class WordsZh implements WordsEn {
   @override
   String get quickAskHelp => '你们一起分的饮料或菜的价钱。';
   @override
-  String get tappingFor => '点这个人吃了或喝了什么';
-  @override
   String get addFriend => '添加朋友';
   @override
   String get friendName => '名字';
   @override
   String get rename => '改名';
-  @override
-  String get noItems => '还没有项目。请添加收据上的项目。';
   @override
   String get addItem => '添加项目';
   @override
@@ -806,15 +794,13 @@ class WordsZh implements WordsEn {
   @override
   String get itemQty => '数量';
   @override
-  String get sharedDish => '一起吃的菜，平均分';
-  @override
   String get removeItem => '移除项目';
   @override
   String get untapOne => '减一份';
   @override
   String unitsLeft(int n) => n == 0 ? '全部有人点了' : '还剩 $n 份';
   @override
-  String sharedBy(int n) => n == 0 ? '一起吃的菜 · 点一下加入' : '$n 人一起分';
+  String sharedBy(int n) => '$n 人一起分';
   @override
   String get shareItem => '这份一起分';
   @override
@@ -835,8 +821,6 @@ class WordsZh implements WordsEn {
       '$item 只有 1 个人（$name），所以全部由这个人付。';
   @override
   String get quickSplit => '分一杯饮料或一道菜';
-  @override
-  String get quickPrice => '总价';
   @override
   String get quickName => '是什么？（可不填）';
   @override
@@ -870,14 +854,6 @@ class WordsZh implements WordsEn {
   @override
   String get whoPaid => '谁付了账单？';
   @override
-  String get sharesTitle => '每人的份';
-  @override
-  String get tapToSeeShares => '点项目就能看到每个人的份。';
-  @override
-  String notTappedYet(String items) => '还没点：$items';
-  @override
-  String get everythingTapped => '所有项目都点了。';
-  @override
   String receiptMatches(String total) => '收据总数 $total 和账单一样。';
   @override
   String receiptDiffers(String printed, String bill) =>
@@ -890,8 +866,6 @@ class WordsZh implements WordsEn {
   String get roundingNote => '进位不会让付账的人吃亏：最多只多 RM0.01。';
   @override
   String get saveBill => '保存账单';
-  @override
-  String get tapAllFirst => '保存前请点完所有项目。';
   @override
   String get startOver => '重新开始';
   @override
@@ -924,6 +898,8 @@ class WordsZh implements WordsEn {
   String get deleteBillAsk => '删除这张账单吗？删除后不能恢复。';
   @override
   String ownShare(String amount) => '自己的份 $amount';
+  @override
+  String get whatYouHad => '你吃了什么';
   @override
   String get yourBills => '你的账单';
   @override
@@ -1316,11 +1292,6 @@ class WordsZh implements WordsEn {
   String overspentWorking(int rate, String net, String income) =>
       '你花的比进账多：净额 $net ÷ 收入 $income = −$rate%。';
   @override
-  String get biggestCategory => '最大类别';
-  @override
-  String biggestWorking(String name, String sen, int percent, String spent) =>
-      '$name花了 $sen，占总支出 $spent 的 $percent%。';
-  @override
   String get weekendVsWeekday => '周末和平日';
   @override
   String weekendWorking({
@@ -1334,11 +1305,6 @@ class WordsZh implements WordsEn {
   }) =>
       '周末每天花 $weekendAverage（$weekend ÷ $weekendDays 天），'
       '平日每天花 $weekdayAverage（$weekday ÷ $weekdayDays 天）：$times×。';
-  @override
-  String get eatingOut => '外食';
-  @override
-  String eatingWorking(String food, int percent, String spent) =>
-      '饮食花了 $food，占总支出 $spent 的 $percent%。';
   @override
   String get fixedCommitments => '固定开销';
   @override

@@ -15,11 +15,26 @@ class PinnedAction extends StatelessWidget {
     child: Column(
       children: [
         Expanded(child: child),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: action,
-        ),
+        Padding(padding: _barPadding, child: action),
       ],
+    ),
+  );
+}
+
+const _barPadding = EdgeInsets.fromLTRB(20, 8, 20, 16);
+
+/// The same bar for a page's bottomNavigationBar, so a message at the bottom
+/// ("Bill saved") shows above the button instead of over it.
+class PinnedBar extends StatelessWidget {
+  const PinnedBar({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: _barPadding,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
     ),
   );
 }

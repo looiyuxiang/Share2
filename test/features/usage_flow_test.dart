@@ -126,7 +126,8 @@ void main() {
     );
     await tapText(tester, S.usageYes);
     Future<void> split() async {
-      await tester.enterText(field(S.quickPrice), '20');
+      await typeKeys(tester, '20');
+      await tapText(tester, S.next);
       await tapText(tester, S.addFriend);
       await tester.enterText(find.byType(TextField).last, 'Ali');
       await tapText(tester, S.save);

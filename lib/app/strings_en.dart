@@ -274,7 +274,6 @@ class WordsEn {
   String get moneyEmptyHint =>
       'Start small. Add today\'s spending by hand, or upload one bank '
       'statement.';
-  String get addByHand => 'Add spending by hand';
   String get trySampleMoney => 'or try with sample statements';
   String get sampleMoneyLoaded =>
       'Loaded 3 months of sample Maybank and TNG eWallet statements';
@@ -292,7 +291,6 @@ class WordsEn {
   String get isMoneyIn => 'It is money in';
   String savedAs(String what, String amount) => 'Saved: $what $amount';
   String get undo => 'Undo';
-  String get netFlow => 'Net flow';
   String get moneyIn => 'Money in';
   String get moneyOut => 'Money out';
   String netWorking(String net, String inn, String out) =>
@@ -323,11 +321,9 @@ class WordsEn {
   String get leftOut => 'left out';
   String get deleteTx => 'Delete transaction';
   String get deleteTxAsk => 'Delete this transaction?';
-  String get whatFor => 'What for?';
   String get whatForHint => 'Nasi lemak, Grab, petrol…';
   String get date => 'Date';
   String get amount => 'Amount';
-  String get enterWhatFor => 'Write what it was for';
   String get savedTx => 'Saved';
 
   // Upload statement
@@ -405,7 +401,6 @@ class WordsEn {
   String get salaryThreshold => 'Green when income of at least';
 
   // Calendar
-  String get calendarTitle => 'Calendar';
   String get calendarStall => 'Stall';
   String get calendarMoney => 'Money';
   String get calendarEmptyHint => 'Your nights and spending show here by day.';
@@ -443,7 +438,6 @@ class WordsEn {
 
   // + sheet
   String get addTitle => 'What do you want to add?';
-  String get addStartSelling => 'Start selling';
   String get addDoneTonight => 'Done for tonight';
   String get addQrPayment => 'Add QR payment';
   String get addBoughtStock => 'Bought stock';
@@ -476,7 +470,10 @@ class WordsEn {
   String itemsLeft(int n) => '$n item${n == 1 ? '' : 's'} left';
   String get seeShares => 'See shares';
   String allTaken(int n) =>
-      'All $n are taken. Take one off first, or tap "$shareItem".';
+      'All $n are taken. Take one off first, or pick "$everyone" if you '
+      'shared it.';
+  String get everyone => 'Everyone';
+  String get tapWhatShared => 'Tap what everyone shared';
   String get billKept =>
       'Not finished yet. The bill is kept until you close the app.';
   String continueBill(String title) => 'Continue: $title';
@@ -487,22 +484,18 @@ class WordsEn {
   String stillOwedToYou(String amount) => '$amount still owed to you';
   String get total => 'Total';
   String get quickAskHelp => 'The price of the drink or dish you shared.';
-  String get tappingFor => 'Tap what this person had';
   String get addFriend => 'Add a friend';
   String get friendName => 'Name';
   String get rename => 'Rename';
-  String get noItems => 'No items yet. Add what is on the receipt.';
   String get addItem => 'Add item';
   String get editItem => 'Edit item';
   String get itemName => 'Item';
   String get itemPrice => 'Price of one';
   String get itemQty => 'How many';
-  String get sharedDish => 'Shared dish, split equally';
   String get removeItem => 'Remove item';
   String get untapOne => 'Take one off';
   String unitsLeft(int n) => n == 0 ? 'all taken' : '$n left';
-  String sharedBy(int n) =>
-      n == 0 ? 'shared dish · tap to join' : 'shared by $n';
+  String sharedBy(int n) => 'shared by $n';
   String get shareItem => 'We shared this';
   String get changeSharers => 'Change who shared';
   String whoShared(String item) => 'Who shared $item?';
@@ -514,7 +507,6 @@ class WordsEn {
   String onlyOneShares(String name, String item) =>
       'Only 1 person is on $item ($name), so they pay for all of it.';
   String get quickSplit => 'Split one drink or dish';
-  String get quickPrice => 'Total price';
   String get quickName => 'What was it? (optional)';
   String get quickItem => 'Shared drink';
   String get whoSharedIt => 'Who shared it?';
@@ -532,10 +524,6 @@ class WordsEn {
       'Service charge on the food, then SST on food + service charge.';
   String get rateHint => 'Type a rate like 6 or 10';
   String get whoPaid => 'Who paid the bill?';
-  String get sharesTitle => 'Shares';
-  String get tapToSeeShares => 'Tap items to see each share.';
-  String notTappedYet(String items) => 'Not tapped yet: $items';
-  String get everythingTapped => 'Every item is tapped.';
   String receiptMatches(String total) =>
       'Receipt total $total matches the bill.';
   String receiptDiffers(String printed, String bill) =>
@@ -546,7 +534,6 @@ class WordsEn {
   String get roundingNote =>
       'Rounding never costs the payer: they come out at most RM0.01 ahead.';
   String get saveBill => 'Save bill';
-  String get tapAllFirst => 'Tap every item before saving.';
   String get startOver => 'Start over';
   String get billSaved => 'Bill saved';
   String paidBack(int paid, int n) => '$paid of $n paid back';
@@ -564,7 +551,8 @@ class WordsEn {
   String get paid => 'Paid';
   String get deleteBill => 'Delete bill';
   String get deleteBillAsk => 'Delete this bill? This cannot be undone.';
-  String ownShare(String amount) => 'own share $amount';
+  String ownShare(String amount) => 'Own share $amount';
+  String get whatYouHad => 'What you had';
   String get yourBills => 'Your bills';
   String get noBills =>
       'No saved bills yet. Split a bill and save it, and it shows here.';
@@ -849,9 +837,6 @@ class WordsEn {
       'You kept $rate% of your income: net $net ÷ income $income.';
   String overspentWorking(int rate, String net, String income) =>
       'You spent more than came in: net $net ÷ income $income = −$rate%.';
-  String get biggestCategory => 'Biggest category';
-  String biggestWorking(String name, String sen, int percent, String spent) =>
-      '$name took $sen, which is $percent% of $spent spent.';
   String get weekendVsWeekday => 'Weekend vs weekday';
   String weekendWorking({
     required String weekendAverage,
@@ -865,9 +850,6 @@ class WordsEn {
       'On weekends you spend $weekendAverage a day ($weekend ÷ '
       '$weekendDays days), against $weekdayAverage on weekdays ($weekday ÷ '
       '$weekdayDays days): $times×.';
-  String get eatingOut => 'Eating out';
-  String eatingWorking(String food, int percent, String spent) =>
-      'Food and drinks cost $food, $percent% of $spent spent.';
   String get fixedCommitments => 'Fixed commitments';
   String fixedWorking(String fixed, int percent, String rest, String spent) =>
       'Rent and bills took $fixed, $percent% of spending. '

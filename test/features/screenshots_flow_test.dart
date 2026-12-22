@@ -31,6 +31,7 @@ final screenB = photoOf(const [
 Future<void> openScreenshots(WidgetTester tester) async {
   await tester.tap(find.text(S.tabAdd));
   await settle(tester);
+  await tapText(tester, S.addRead);
   await tapText(tester, S.addScreenshots);
 }
 

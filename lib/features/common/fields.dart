@@ -150,6 +150,45 @@ String shortDay(DateTime d) =>
 String monthLabel(int y, int m) => _fmt(S.monthPattern).format(DateTime(y, m));
 String timeLabel(DateTime t) => _fmt(S.timePattern).format(t.toLocal());
 
+/// ‹ December 2026 ›
+class MonthRow extends StatelessWidget {
+  const MonthRow({
+    super.key,
+    required this.month,
+    required this.onShift,
+    this.canGoForward = true,
+  });
+  final DateTime month;
+  final ValueChanged<int> onShift;
+  final bool canGoForward;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      IconButton(
+        tooltip: S.prevMonth,
+        icon: const Icon(Icons.chevron_left),
+        onPressed: () => onShift(-1),
+      ),
+      Expanded(
+        // Large text gets a little smaller instead of breaking a word.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            monthLabel(month.year, month.month),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: S.nextMonth,
+        icon: const Icon(Icons.chevron_right),
+        onPressed: canGoForward ? () => onShift(1) : null,
+      ),
+    ],
+  );
+}
+
 /// A bottom sheet with a scrollable form that moves above the keyboard.
 Future<T?> showFormSheet<T>(
   BuildContext context,
@@ -249,12 +288,12 @@ class BigAmount extends StatelessWidget {
     super.key,
     required this.label,
     required this.amount,
-    required this.working,
+    this.working,
     this.colour,
   });
   final String label;
   final String amount;
-  final String working;
+  final String? working;
   final Color? colour;
 
   @override
@@ -263,7 +302,7 @@ class BigAmount extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: text.titleMedium?.copyWith(color: colour)),
+        Text(label, style: text.titleMedium),
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -275,7 +314,7 @@ class BigAmount extends StatelessWidget {
             ),
           ),
         ),
-        Working(working),
+        if (working != null) Working(working!),
       ],
     );
   }

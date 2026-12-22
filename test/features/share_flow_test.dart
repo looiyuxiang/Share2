@@ -6,18 +6,6 @@ import 'package:share2_money/app/strings.dart';
 import '../helpers.dart';
 import 'accessibility_test.dart' show meetsAndroidRules;
 
-Future<void> openSplit(WidgetTester tester) async {
-  await tester.tap(find.text(S.tabAdd));
-  await settle(tester);
-  await tapText(tester, S.addSplitBill);
-}
-
-Future<void> addFriend(WidgetTester tester, String name) async {
-  await tapText(tester, S.addFriend);
-  await tester.enterText(find.byType(TextField).last, name);
-  await tapText(tester, S.save);
-}
-
 Future<void> tick(WidgetTester tester, String name) async {
   final chip = find.widgetWithText(FilterChip, name);
   await tester.ensureVisible(chip);
@@ -26,14 +14,11 @@ Future<void> tick(WidgetTester tester, String name) async {
 }
 
 /// Opens the sharing sheet of the bill's only item.
-Future<void> openShareSheet(WidgetTester tester) =>
-    tapText(tester, S.shareItem);
-
-Future<void> addJug(WidgetTester tester) async {
-  await tapText(tester, S.addItem);
-  await tester.enterText(field(S.itemName), 'Jug');
-  await tester.enterText(field(S.itemPrice), '20');
-  await tapText(tester, S.save);
+Future<void> openShareSheet(WidgetTester tester, [String? button]) async {
+  await scrollTo(tester, find.byTooltip(S.editItem));
+  await tester.tap(find.byTooltip(S.editItem));
+  await settle(tester);
+  await tapText(tester, button ?? S.shareItem);
 }
 
 void main() {
@@ -41,11 +26,10 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await openSplit(tester);
+    await typeFirstItem(tester, 'Jug', '20');
     for (final n in ['Ali', 'Siti', 'Abu']) {
       await addFriend(tester, n);
     }
-    await addJug(tester);
 
     await openShareSheet(tester);
     expect(find.text('RM20.00 ÷ 4 people = RM5.00 each'), findsOneWidget);
@@ -56,13 +40,14 @@ void main() {
     );
     await tapText(tester, S.done);
 
-    expect(find.text(S.sharedBy(3)), findsOneWidget);
-    await scrollTo(tester, find.text(S.everythingTapped));
-    expect(find.text('RM6.67'), findsNWidgets(2));
-    expect(find.text('RM6.66'), findsOneWidget);
+    expect(find.text('Me, Ali, Siti · shared by 3'), findsOneWidget);
+    await tapText(tester, S.seeShares);
+    expect(find.text('RM6.67'), findsNWidgets(4)); // amount and working, × 2
+    expect(find.text('RM6.66'), findsNWidgets(2));
+    await tapText(tester, S.back);
 
     // Opening it again keeps who was ticked.
-    await tapText(tester, S.changeSharers);
+    await openShareSheet(tester, S.changeSharers);
     final abu = tester.widget<FilterChip>(
       find.widgetWithText(FilterChip, 'Abu'),
     );
@@ -73,8 +58,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await openSplit(tester);
-    await addJug(tester);
+    await typeFirstItem(tester, 'Jug', '20');
     await openShareSheet(tester);
     // Add a friend from inside the sheet: ticked straight away.
     await addFriend(tester, 'Ali');
@@ -90,7 +74,7 @@ void main() {
     );
     await tick(tester, 'Ali');
     await tapText(tester, S.done);
-    await scrollTo(tester, find.text(S.onlyOneShares('Ali', 'Jug')));
+    await tapText(tester, S.seeShares);
     expect(find.text(S.onlyOneShares('Ali', 'Jug')), findsOneWidget);
   });
 
@@ -98,21 +82,21 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await openSplit(tester);
+    await openAdd(tester, S.addSplitBill);
     await tapText(tester, S.quickSplit);
-    expect(find.text(S.quickNeeds), findsOneWidget);
-    await tester.enterText(field(S.quickPrice), '20');
-    await settle(tester);
+    await typeKeys(tester, '20');
+    await tapText(tester, S.next);
     // Only me so far: nobody owes anything, so it can't be saved.
-    expect(find.text(S.quickNeeds), findsOneWidget);
+    expect(find.text('RM20.00 · ${S.quickNeeds}'), findsOneWidget);
     await addFriend(tester, 'Ali');
     await addFriend(tester, 'Siti');
     expect(
       find.text('RM20.00 ÷ 3 people = RM6.66 to RM6.67 each'),
       findsOneWidget,
     );
-    expect(find.text('RM6.67'), findsNWidgets(2));
-    expect(find.text('RM6.66'), findsOneWidget);
+    expect(find.text('RM6.67'), findsNWidgets(4)); // amount and working, × 2
+    await scrollTo(tester, find.text(S.roundingNote));
+    expect(find.text('RM6.66'), findsNWidgets(2));
     await tapText(tester, S.saveBill);
     expect(find.text(S.billSaved), findsOneWidget);
     expect(find.text(S.quickItem), findsWidgets);
@@ -121,20 +105,35 @@ void main() {
     await pressBack(tester);
 
     // Next time Ali is one tap, no typing.
-    await openSplit(tester);
+    await openAdd(tester, S.addSplitBill);
     await tapText(tester, S.quickSplit);
-    await tester.enterText(field(S.quickPrice), '9');
-    await settle(tester);
+    await typeKeys(tester, '9');
+    await tapText(tester, S.next);
     await tick(tester, 'Ali');
     expect(find.text('RM9.00 ÷ 2 people = RM4.50 each'), findsOneWidget);
+  });
+
+  testWidgets('quick split: RM0.00 is refused, Back goes to the price', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openAdd(tester, S.addSplitBill);
+    await tapText(tester, S.quickSplit);
+    await typeKeys(tester, '0');
+    await tapText(tester, S.next);
+    expect(find.text(S.moreThanZero), findsOneWidget);
+    await typeKeys(tester, '8');
+    await tapText(tester, S.next);
+    expect(find.text(S.whoSharedIt), findsOneWidget);
+    await pressBack(tester);
+    expect(find.text('RM 8'), findsOneWidget); // kept
   });
 
   testWidgets('share sheet at 200% text, and Android rules', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester, textScale: 2, narrow: true);
-    await openSplit(tester);
+    await typeFirstItem(tester, 'Jug', '20');
     await addFriend(tester, 'Ali');
-    await addJug(tester);
     await openShareSheet(tester);
     await meetsAndroidRules(tester);
     await tapText(tester, S.done);
@@ -145,9 +144,11 @@ void main() {
   testWidgets('quick split at 200% text, and Android rules', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester, textScale: 2, narrow: true);
-    await openSplit(tester);
+    await openAdd(tester, S.addSplitBill);
     await tapText(tester, S.quickSplit);
-    await tester.enterText(field(S.quickPrice), '20');
+    await typeKeys(tester, '20');
+    await meetsAndroidRules(tester);
+    await tapText(tester, S.next);
     await addFriend(tester, 'Ali');
     await meetsAndroidRules(tester);
     await scrollTo(tester, find.text(S.saveBill));

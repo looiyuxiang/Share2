@@ -128,4 +128,24 @@ void main() {
     expect(isStallQrRow('SALARY ABC', inn), isFalse);
     expect(isStallQrRow('QR RELOAD REFUND', inn), isFalse);
   });
+
+  test(
+    'categories to pick: money out is never income, money in never food',
+    () {
+      final out = categoriesFor(Direction.moneyOut);
+      expect(out, isNot(contains(Category.income)));
+      expect(out, isNot(contains(Category.topUp)));
+      expect(out, containsAll([Category.food, Category.rent, Category.others]));
+      expect(categoriesFor(Direction.moneyIn), [
+        Category.income,
+        Category.transfers,
+        Category.others,
+      ]);
+      // A statement row can be a top-up.
+      expect(
+        categoriesFor(Direction.moneyOut, topUp: true),
+        contains(Category.topUp),
+      );
+    },
+  );
 }

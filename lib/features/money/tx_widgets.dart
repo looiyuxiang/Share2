@@ -52,7 +52,10 @@ class TxTile extends StatelessWidget {
       faded: !t.counts && t.category != Category.topUp,
       leading: CircleAvatar(
         backgroundColor: AppColors.gold.withValues(alpha: 0.18),
-        child: Icon(categoryIcon(t.category), color: AppColors.purple),
+        child: Icon(
+          categoryIcon(t.category),
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
       title: txName(t),
       subtitle: sub,

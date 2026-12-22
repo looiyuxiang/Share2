@@ -83,6 +83,9 @@ class PersonShare {
 
   /// The working; always adds up to [sen].
   final List<WorkLine> lines;
+
+  /// The last line is a rounding of a sen or so.
+  bool get rounded => lines.last.label.startsWith('Rounding');
 }
 
 class UntappedItem {
@@ -109,6 +112,12 @@ class BillSplit {
   /// In the order people were given. Only people who tapped something.
   final List<PersonShare> shares;
   final List<UntappedItem> untapped;
+
+  /// Friends first, the payer last: what friends pay is what you look for.
+  List<PersonShare> get payerLast => [
+    ...shares.where((s) => !s.isPayer),
+    ...shares.where((s) => s.isPayer),
+  ];
 
   int get billTotal => food + service + sst;
   int get sharesTotal => shares.fold(0, (a, s) => a + s.sen);
@@ -157,7 +166,13 @@ BillSplit splitBill({
 
   for (final it in items) {
     if (it.shared) {
-      final who = _sharers(it, known);
+      // The payer last: an odd sen goes to a friend, and the payer's share is
+      // the one rounded down below. So one shared item needs no rounding line.
+      final sharers = _sharers(it, known);
+      final who = [
+        ...sharers.where((p) => p != payerId),
+        ...sharers.where((p) => p == payerId),
+      ];
       if (who.isEmpty) {
         if (it.totalSen > 0) {
           untapped.add(UntappedItem(it.name, it.qty, shared: true));

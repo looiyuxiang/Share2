@@ -71,7 +71,7 @@ AsyncValue<MonthView> moneyMonthView(
       total: BigAmount(
         label: S.spent,
         amount: rm(t.moneyOut),
-        working: t.working,
+        working: t.moneyIn > 0 ? t.working : null,
       ),
       grid: MonthGrid(
         month: month,

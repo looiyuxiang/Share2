@@ -342,4 +342,26 @@ void main() {
       expect(s.complete, isFalse); // shares (RM0.00) don't add up to RM5.00
     });
   });
+
+  test('one item shared by 3: the odd sen is on friends, no rounding line', () {
+    final s = splitBill(
+      people: ['me', 'ali', 'siti'],
+      payerId: 'me',
+      items: const [
+        BillItem(
+          name: 'Jug',
+          priceSen: 2000,
+          shared: true,
+          taps: ['me', 'ali', 'siti'],
+        ),
+      ],
+    );
+    // RM20.00 ÷ 3 = RM6.66⅔: friends RM6.67 each, the payer RM6.66.
+    expect(
+      {for (final p in s.shares) p.personId: p.sen},
+      {'me': 666, 'ali': 667, 'siti': 667},
+    );
+    expect(s.shares.every((p) => p.lines.length == 1 && !p.rounded), isTrue);
+    expect(s.payerLast.map((p) => p.personId), ['ali', 'siti', 'me']);
+  });
 }

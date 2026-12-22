@@ -6,6 +6,7 @@ import 'package:share2_money/data/database.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/money/jadual.dart';
 
+import 'package:share2_money/features/calendar/month_grid.dart';
 import '../helpers.dart';
 
 /// testNow is Wednesday 16 Dec 2026, 7pm.
@@ -114,6 +115,8 @@ void main() {
     // Tuesday 15 Dec, a jadual night.
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Tue 15 Dec')));
     await settle(tester);
+    await tester.tap(find.byType(DayCard));
+    await settle(tester);
     await tapText(tester, S.notSelling);
     await tapText(tester, S.hujan);
     final night = await tester.runAsync(
@@ -136,6 +139,8 @@ void main() {
     await tester.tap(find.text(S.tabCalendar).last);
     await settle(tester);
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Tue 15 Dec')));
+    await settle(tester);
+    await tester.tap(find.byType(DayCard));
     await settle(tester);
     await tapText(tester, S.addMissedNight);
     // Tuesday's place on the schedule is filled in.
