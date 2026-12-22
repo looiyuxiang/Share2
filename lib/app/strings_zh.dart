@@ -677,6 +677,36 @@ class WordsZh implements WordsEn {
   @override
   String sharedBy(int n) => n == 0 ? '一起吃的菜 · 点一下加入' : '$n 人一起分';
   @override
+  String get shareItem => '这份一起分';
+  @override
+  String get changeSharers => '更改谁一起分';
+  @override
+  String whoShared(String item) => '谁一起分 $item？';
+  @override
+  String get tickWhoShared => '请至少勾选一个人。';
+  @override
+  String equalShare(String total, int n, String each) =>
+      '$total ÷ $n 人 = 每人 $each';
+  @override
+  String amountRange(String low, String high) => '$low 到 $high';
+  @override
+  String get chargesAfter => '服务费和 SST 之后再加。';
+  @override
+  String onlyOneShares(String name, String item) =>
+      '$item 只有 1 个人（$name），所以全部由这个人付。';
+  @override
+  String get quickSplit => '分一杯饮料或一道菜';
+  @override
+  String get quickPrice => '总价';
+  @override
+  String get quickName => '是什么？（可不填）';
+  @override
+  String get quickItem => '一起分的饮料';
+  @override
+  String get whoSharedIt => '谁一起分？';
+  @override
+  String get quickNeeds => '请输入价钱，并勾选谁一起分。';
+  @override
   String get chargesTitle => '服务费和 SST';
   @override
   String get chargesAmounts => '收据上的金额';
