@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/stall_repo.dart';
 import '../common/fields.dart';
 
@@ -68,7 +69,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               PlaceDraft(id: p.id, name: p.name.text, feeSen: senOf(p.fee)),
           ],
         );
-    if (mounted) context.pop();
+    if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.stallSetUp);
+    context.pop();
   }
 
   @override

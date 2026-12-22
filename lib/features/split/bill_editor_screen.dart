@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/saved_text.dart';
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/bill_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -46,6 +47,12 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
   final _scroll = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    ref.read(usageProvider).count(UsageEvent.billStarted);
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
@@ -63,12 +70,14 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
         .save(d, date: dayOf(now), now: now);
     _n.startOver();
     if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.billSaved);
     messenger.showSnackBar(SnackBar(content: Text(S.billSaved)));
     context.pushReplacement('/split/bill/$id');
   }
 
   Future<void> _scan(PhotoFrom from) async {
     final messenger = ScaffoldMessenger.of(context);
+    ref.read(usageProvider).count(UsageEvent.scanStarted);
     final rows = await readPhotoRows(context, ref, from);
     if (rows == null || !mounted) return;
     final scan = parseReceipt(rows);
@@ -76,6 +85,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
       messenger.showSnackBar(SnackBar(content: Text(S.noItemsFound)));
       return;
     }
+    ref.read(usageProvider).count(UsageEvent.scanFinished);
     _replace(withScan(ref.read(billDraftProvider), scan));
   }
 

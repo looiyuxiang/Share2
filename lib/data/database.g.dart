@@ -2225,7 +2225,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
   final int sen;
   final bool moneyIn;
 
-  /// screenshot, statement, hand, sample
+  /// screenshot, statement, hand, sample, or total: the one QR total typed
+  /// at pack up (see NightQr)
   final String source;
 
   /// business, personal, unsure
@@ -5328,6 +5329,18 @@ class $DeviceSettingsTable extends DeviceSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('en'),
   );
+  static const VerificationMeta _usageChoiceMeta = const VerificationMeta(
+    'usageChoice',
+  );
+  @override
+  late final GeneratedColumn<String> usageChoice = GeneratedColumn<String>(
+    'usage_choice',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('notAsked'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5339,6 +5352,7 @@ class $DeviceSettingsTable extends DeviceSettings
     lastBackupAt,
     theme,
     language,
+    usageChoice,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5409,6 +5423,15 @@ class $DeviceSettingsTable extends DeviceSettings
         language.isAcceptableOrUnknown(data['language']!, _languageMeta),
       );
     }
+    if (data.containsKey('usage_choice')) {
+      context.handle(
+        _usageChoiceMeta,
+        usageChoice.isAcceptableOrUnknown(
+          data['usage_choice']!,
+          _usageChoiceMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5454,6 +5477,10 @@ class $DeviceSettingsTable extends DeviceSettings
         DriftSqlType.string,
         data['${effectivePrefix}language'],
       )!,
+      usageChoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}usage_choice'],
+      )!,
     );
   }
 
@@ -5484,6 +5511,9 @@ class DeviceSettingsRow extends DataClass
 
   /// en, ms or zh (v9).
   final String language;
+
+  /// May the app count how it is used: notAsked, yes or no (v11).
+  final String usageChoice;
   const DeviceSettingsRow({
     required this.id,
     required this.pinHash,
@@ -5494,6 +5524,7 @@ class DeviceSettingsRow extends DataClass
     this.lastBackupAt,
     required this.theme,
     required this.language,
+    required this.usageChoice,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5511,6 +5542,7 @@ class DeviceSettingsRow extends DataClass
     }
     map['theme'] = Variable<String>(theme);
     map['language'] = Variable<String>(language);
+    map['usage_choice'] = Variable<String>(usageChoice);
     return map;
   }
 
@@ -5529,6 +5561,7 @@ class DeviceSettingsRow extends DataClass
           : Value(lastBackupAt),
       theme: Value(theme),
       language: Value(language),
+      usageChoice: Value(usageChoice),
     );
   }
 
@@ -5547,6 +5580,7 @@ class DeviceSettingsRow extends DataClass
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       theme: serializer.fromJson<String>(json['theme']),
       language: serializer.fromJson<String>(json['language']),
+      usageChoice: serializer.fromJson<String>(json['usageChoice']),
     );
   }
   @override
@@ -5562,6 +5596,7 @@ class DeviceSettingsRow extends DataClass
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'theme': serializer.toJson<String>(theme),
       'language': serializer.toJson<String>(language),
+      'usageChoice': serializer.toJson<String>(usageChoice),
     };
   }
 
@@ -5575,6 +5610,7 @@ class DeviceSettingsRow extends DataClass
     Value<DateTime?> lastBackupAt = const Value.absent(),
     String? theme,
     String? language,
+    String? usageChoice,
   }) => DeviceSettingsRow(
     id: id ?? this.id,
     pinHash: pinHash ?? this.pinHash,
@@ -5585,6 +5621,7 @@ class DeviceSettingsRow extends DataClass
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
     theme: theme ?? this.theme,
     language: language ?? this.language,
+    usageChoice: usageChoice ?? this.usageChoice,
   );
   DeviceSettingsRow copyWithCompanion(DeviceSettingsCompanion data) {
     return DeviceSettingsRow(
@@ -5603,6 +5640,9 @@ class DeviceSettingsRow extends DataClass
           : this.lastBackupAt,
       theme: data.theme.present ? data.theme.value : this.theme,
       language: data.language.present ? data.language.value : this.language,
+      usageChoice: data.usageChoice.present
+          ? data.usageChoice.value
+          : this.usageChoice,
     );
   }
 
@@ -5617,7 +5657,8 @@ class DeviceSettingsRow extends DataClass
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('theme: $theme, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('usageChoice: $usageChoice')
           ..write(')'))
         .toString();
   }
@@ -5633,6 +5674,7 @@ class DeviceSettingsRow extends DataClass
     lastBackupAt,
     theme,
     language,
+    usageChoice,
   );
   @override
   bool operator ==(Object other) =>
@@ -5646,7 +5688,8 @@ class DeviceSettingsRow extends DataClass
           other.waitUntil == this.waitUntil &&
           other.lastBackupAt == this.lastBackupAt &&
           other.theme == this.theme &&
-          other.language == this.language);
+          other.language == this.language &&
+          other.usageChoice == this.usageChoice);
 }
 
 class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
@@ -5659,6 +5702,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
   final Value<DateTime?> lastBackupAt;
   final Value<String> theme;
   final Value<String> language;
+  final Value<String> usageChoice;
   const DeviceSettingsCompanion({
     this.id = const Value.absent(),
     this.pinHash = const Value.absent(),
@@ -5669,6 +5713,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
     this.language = const Value.absent(),
+    this.usageChoice = const Value.absent(),
   });
   DeviceSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -5680,6 +5725,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
     this.language = const Value.absent(),
+    this.usageChoice = const Value.absent(),
   });
   static Insertable<DeviceSettingsRow> custom({
     Expression<int>? id,
@@ -5691,6 +5737,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Expression<DateTime>? lastBackupAt,
     Expression<String>? theme,
     Expression<String>? language,
+    Expression<String>? usageChoice,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5702,6 +5749,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (theme != null) 'theme': theme,
       if (language != null) 'language': language,
+      if (usageChoice != null) 'usage_choice': usageChoice,
     });
   }
 
@@ -5715,6 +5763,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Value<DateTime?>? lastBackupAt,
     Value<String>? theme,
     Value<String>? language,
+    Value<String>? usageChoice,
   }) {
     return DeviceSettingsCompanion(
       id: id ?? this.id,
@@ -5726,6 +5775,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       theme: theme ?? this.theme,
       language: language ?? this.language,
+      usageChoice: usageChoice ?? this.usageChoice,
     );
   }
 
@@ -5759,6 +5809,9 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     if (language.present) {
       map['language'] = Variable<String>(language.value);
     }
+    if (usageChoice.present) {
+      map['usage_choice'] = Variable<String>(usageChoice.value);
+    }
     return map;
   }
 
@@ -5773,7 +5826,8 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('theme: $theme, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('usageChoice: $usageChoice')
           ..write(')'))
         .toString();
   }
@@ -9266,6 +9320,7 @@ typedef $$DeviceSettingsTableCreateCompanionBuilder =
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
       Value<String> language,
+      Value<String> usageChoice,
     });
 typedef $$DeviceSettingsTableUpdateCompanionBuilder =
     DeviceSettingsCompanion Function({
@@ -9278,6 +9333,7 @@ typedef $$DeviceSettingsTableUpdateCompanionBuilder =
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
       Value<String> language,
+      Value<String> usageChoice,
     });
 
 class $$DeviceSettingsTableFilterComposer
@@ -9331,6 +9387,11 @@ class $$DeviceSettingsTableFilterComposer
 
   ColumnFilters<String> get language => $composableBuilder(
     column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usageChoice => $composableBuilder(
+    column: $table.usageChoice,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9388,6 +9449,11 @@ class $$DeviceSettingsTableOrderingComposer
     column: $table.language,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get usageChoice => $composableBuilder(
+    column: $table.usageChoice,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DeviceSettingsTableAnnotationComposer
@@ -9431,6 +9497,11 @@ class $$DeviceSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get language =>
       $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get usageChoice => $composableBuilder(
+    column: $table.usageChoice,
+    builder: (column) => column,
+  );
 }
 
 class $$DeviceSettingsTableTableManager
@@ -9479,6 +9550,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
                 Value<String> language = const Value.absent(),
+                Value<String> usageChoice = const Value.absent(),
               }) => DeviceSettingsCompanion(
                 id: id,
                 pinHash: pinHash,
@@ -9489,6 +9561,7 @@ class $$DeviceSettingsTableTableManager
                 lastBackupAt: lastBackupAt,
                 theme: theme,
                 language: language,
+                usageChoice: usageChoice,
               ),
           createCompanionCallback:
               ({
@@ -9501,6 +9574,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
                 Value<String> language = const Value.absent(),
+                Value<String> usageChoice = const Value.absent(),
               }) => DeviceSettingsCompanion.insert(
                 id: id,
                 pinHash: pinHash,
@@ -9511,6 +9585,7 @@ class $$DeviceSettingsTableTableManager
                 lastBackupAt: lastBackupAt,
                 theme: theme,
                 language: language,
+                usageChoice: usageChoice,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

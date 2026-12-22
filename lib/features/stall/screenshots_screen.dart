@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/saved_text.dart';
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../app/theme.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
@@ -152,6 +153,7 @@ class _ScreenshotsScreenState extends ConsumerState<ScreenshotsScreen> {
       return;
     }
     if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.qrAdded);
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
     messenger.showSnackBar(SnackBar(content: Text(S.addedQr(on.length))));

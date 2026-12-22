@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -84,7 +85,9 @@ class _StartBodyState extends ConsumerState<StartBody> {
             runBy: _runBy.text,
             now: ref.read(clockProvider)(),
           );
-      if (mounted) context.go('/stall');
+      if (!mounted) return;
+      ref.read(usageProvider).count(UsageEvent.nightStarted);
+      context.go('/stall');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

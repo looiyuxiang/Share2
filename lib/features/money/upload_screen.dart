@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
+import '../../app/usage.dart';
 import '../../data/money_repo.dart';
 import '../../data/statement_import.dart';
 import '../../data/stall_repo.dart';
@@ -93,7 +94,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
   Future<void> _choose() async {
     final f = await ref.read(statementPickerProvider)();
-    if (f != null) await _read(f);
+    if (f == null || !mounted) return;
+    ref.read(usageProvider).count(UsageEvent.uploadStarted);
+    await _read(f);
   }
 
   Future<void> _read(PickedFile f, {String? password}) async {
@@ -152,6 +155,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       ),
     );
     if (from == null || !mounted) return;
+    ref.read(usageProvider).count(UsageEvent.uploadStarted);
     setState(() {
       _status = '';
       _staged = null;
@@ -217,6 +221,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       ref.read(moneyMonthProvider.notifier).set(newest);
     }
     if (!mounted) return;
+    if (rows.isNotEmpty) {
+      ref.read(usageProvider).count(UsageEvent.uploadFinished);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

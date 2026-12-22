@@ -32,7 +32,16 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 10. **Logo:** the app icon is a placeholder. Send a logo if you have one.
 11. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
+12. **Firebase Analytics (usage counts for your dashboard).** The question, the switch in Me and the counting are built but asleep: with no Firebase project, nobody is asked and nothing is sent. When the project exists, follow the steps in `lib/app/usage.dart`. The Android app id for Firebase is `my.share2.money` (decided 23 Dec).
+
 ## Done
+
+### Usage counts, asleep until Firebase (23 Dec)
+
+- On first open the app will ask "May we count how this app is used?" with Yes and No, in English, BM or Chinese: the seller picks the language on that page. Nothing is counted before Yes. Me gets a switch to change it.
+- It can count 14 things, such as night started, bill saved and scan finished. An event is only a name: the code has no way to attach an RM amount, name or place.
+- Packing up a sample stall is not counted, and fixing a night after pack up is not counted again. A quick split counts as a bill.
+- Database version 11 (the answer, on this phone only, never in a backup), with migration tests.
 
 ### Easier stall night (22 Dec)
 

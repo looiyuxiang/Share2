@@ -220,6 +220,10 @@ class DeviceSettings extends Table {
   /// en, ms or zh (v9).
   TextColumn get language => text().withDefault(const Constant('en'))();
 
+  /// May the app count how it is used: notAsked, yes or no (v11).
+  TextColumn get usageChoice =>
+      text().withDefault(const Constant('notAsked'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

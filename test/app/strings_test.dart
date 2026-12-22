@@ -41,8 +41,8 @@ String wordsOnly(String s) => s
     .replaceAll(
       RegExp(
         "Share2 Money|Touch 'n Go|TNG eWallet|eWallet|TNG|DuitNow|WhatsApp|"
-        'Google Drive|Excel|Maybank|Shopee|GrabFood|Grab|Restoran Ali|'
-        r'Matcha Mood|\bQR\b|\bPIN\b|\bPDF\b|\bCSV\b|\bSST\b|\bRM(?![a-z])|'
+        'Google Drive|Google Firebase|Excel|Maybank|Shopee|GrabFood|Grab|Restoran Ali|'
+        r'Matcha Mood|\bQR\b|\bPIN\b|\bPDF\b|\bCSV\b|\bSST\b|\bID\b|\bRM(?![a-z])|'
         r'\d+(kg|L)\b',
       ),
       ' ',
