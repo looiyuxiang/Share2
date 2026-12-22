@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/saved_text.dart';
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../app/theme.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
@@ -311,7 +312,9 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
       decision: _decision,
     );
     if (newTotal > 0) await repo.setQrTotal(nightKey(night), newTotal);
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.qrAdded);
+    Navigator.of(context).pop();
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/reminders.dart';
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/lock_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/jadual.dart';
@@ -93,7 +94,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ),
           ],
         );
-    if (mounted) context.pop();
+    if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.stallSetUp);
+    context.pop();
   }
 
   Future<void> _pickClosing(_PlaceRow p) async {

@@ -1116,6 +1116,32 @@ class WordsMs implements WordsEn {
   String get yourData => 'Data anda';
   @override
   String get yourDataHint => 'Di mana rekod anda, dan cara padam semua';
+  // Usage counts: asked once on first open, then a switch in Me.
+  @override
+  String get usageAsk => 'Boleh kami kira cara aplikasi ini diguna?';
+  @override
+  String get usageWhat =>
+      'Ini bantu kami tahu skrin mana yang susah diguna. Kami hanya kira '
+      'bahawa sesuatu berlaku, seperti "mula berniaga" atau "bil disimpan". '
+      'Kiraan itu dihantar ke Google Firebase dengan ID rawak, model telefon '
+      'anda dan anggaran kawasan anda.';
+  @override
+  String get usageNever =>
+      'Tidak pernah dihantar: jumlah RM, untung atau rugi, nama, tempat anda '
+      'atau gambar.';
+  @override
+  String get usageYes => 'Boleh';
+  @override
+  String get usageNo => 'Tidak';
+  @override
+  String get usageLater =>
+      'Aplikasi berfungsi sama sahaja. Ubah pilihan ini bila-bila masa di '
+      'Saya.';
+  @override
+  String get usageSwitch => 'Kira cara aplikasi diguna';
+  @override
+  String get usageSwitchHint =>
+      'Kiraan sahaja. Tidak sekali-kali RM, nama atau gambar.';
   @override
   List<String> get dataFacts => const [
     // PLACEHOLDER: keep in step with strings_en.dart.
