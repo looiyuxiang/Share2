@@ -132,6 +132,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     );
     if (go != true) return;
     await restoreBackup(db, text);
+    // The records now are the file's, so it is their backup.
+    await ref.read(lockRepoProvider).markBackup(info.made);
     _say(S.restored);
   });
 

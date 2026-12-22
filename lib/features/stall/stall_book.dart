@@ -11,6 +11,10 @@ export '../../data/qr_rules.dart';
 
 import '../../data/qr_rules.dart';
 
+/// Stall reminds you to back up after this many nights without one: about
+/// a week of a busy seller's records.
+const backupReminderNights = 5;
+
 /// All stall nights worked out from the saved rows.
 class StallBook {
   StallBook._(this.snap, this.nights, this.rows, this.spread, this._qr);
@@ -104,6 +108,17 @@ class StallBook {
   /// past midnight until packed up.
   List<Stall> get openStalls =>
       snap.stalls.where((s) => s.floatEndSen == null).toList();
+
+  /// Packed up nights after the last backup (all of them when there is none).
+  /// The sample stall doesn't count.
+  int nightsSinceBackup(DateTime? last) {
+    final from = last == null ? '' : nightKey(nightDateFor(last));
+    return {
+      for (final s in snap.stalls)
+        if (!s.sample && s.floatEndSen != null && s.night.compareTo(from) > 0)
+          s.night,
+    }.length;
+  }
 
   NightResult? night(DateTime d) => nights[d];
 

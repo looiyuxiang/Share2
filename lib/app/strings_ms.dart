@@ -1037,6 +1037,9 @@ class WordsMs implements WordsEn {
   @override
   String get noBackupYet => 'Belum ada sandaran.';
   @override
+  String backupDue(int nights) =>
+      '$nights malam hanya ada di telefon ini. Tekan untuk buat sandaran.';
+  @override
   String get backupSaved => 'Sandaran disimpan.';
   @override
   String get exportCsv => 'Eksport untuk Excel (CSV)';
@@ -1122,7 +1125,7 @@ class WordsMs implements WordsEn {
     'Rekod anda kekal dalam telefon ini. Aplikasi ini tiada akaun dan tidak '
         'menghantar rekod anda ke mana-mana.',
     'Penyata dan gambar dibaca dalam telefon ini.',
-    'Sandaran hanya pergi ke tempat anda menyimpannya.',
+    'Sandaran hanya disimpan di tempat yang anda pilih.',
     'Jika aplikasi dibuang, semua rekod dalam telefon ini terpadam.',
   ];
   @override

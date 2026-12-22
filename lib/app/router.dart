@@ -95,6 +95,10 @@ GoRouter buildRouter() => GoRouter(
                   path: 'screenshots',
                   builder: (context, state) => const ScreenshotsScreen(),
                 ),
+                GoRoute(
+                  path: 'backup',
+                  builder: (context, state) => const BackupScreen(),
+                ),
                 _myQrRoute,
                 _nightRoute,
               ],

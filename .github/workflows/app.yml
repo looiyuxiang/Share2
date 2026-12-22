@@ -1,0 +1,78 @@
+# Runs by itself on every pull request and every change to main: checks the
+# code, runs all tests, then builds an Android APK to try on a phone.
+name: App
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The version the app is built with. Change it here when you update Flutter.
+  FLUTTER_VERSION: 3.50.3
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      - name: Get Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" | tar xJ -C ~
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      # Info notes (the material_ui move) are shown but don't fail.
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Get Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" | tar xJ -C ~
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      # The same build Play gets, but signed with a throwaway key: for trying
+      # on your own phone, never for Play.
+      - run: flutter build apk --release --target-platform android-arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: share2-money-test-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

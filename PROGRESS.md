@@ -34,6 +34,13 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Ready for new sellers (23 Dec)
+
+- **Language on the first screen:** English, Bahasa Melayu or 中文, above "Set up my stall". After setup it is in Me, as before.
+- **Backup reminder:** one line on Stall after 5 packed up nights with no backup, until one is made. Not while selling, and never for the sample stall. Restoring a backup counts as having one. The number is `backupReminderNights` in `stall_book.dart`.
+- **Nothing cut in two at large text:** "Betulkan" at 130%, and RM amounts and month names at 150% to 200%, were split over two lines in the middle of a word. `test/features/broken_words_test.dart` checks the main screens with the real fonts.
+- **GitHub checks every change:** `.github/workflows/app.yml` runs analyze and all tests, and builds a release APK to try (the pull request → Checks → App → Artifacts, kept 14 days). Trap: each of these APKs is signed with a new throwaway key, so a phone refuses to update from one to the next. Make a backup and uninstall first. Play builds don't have this problem.
+
 ### Easier stall night (22 Dec)
 
 - **One hand, few taps.** The one gold button is always at the bottom. Start is 1 tap: the place, its fee and the starting cash are remembered, with Change beside each. While selling, the page shows your QR.
