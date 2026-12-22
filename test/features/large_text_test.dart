@@ -72,6 +72,7 @@ void main() {
     await pressBack(tester);
     await tapTab(tester, S.tabMoney);
     await tapText(tester, S.splitTitle);
+    await scrollTo(tester, find.text(S.filterOwed));
     expect(find.text(S.filterOwed), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
