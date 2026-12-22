@@ -119,6 +119,31 @@ StockSpread spreadStock(List<StockBuy> buys, Iterable<DateTime> sellingNights) {
   return StockSpread(byNight, used);
 }
 
+/// A night's QR money in. It can come from two places: one total typed at
+/// pack up, and single payments added by hand, from screenshots or from a
+/// statement. The total already has the single payments inside it, so the two
+/// are never added together: the bigger one counts.
+class NightQr {
+  const NightQr({this.total, this.payments = 0, this.count = 0});
+
+  /// The total typed at pack up. Null when none was typed.
+  final int? total;
+
+  /// The single business payments in, added up, and how many there are.
+  final int payments;
+  final int count;
+
+  bool get usesTotal => total != null && total! >= payments;
+  int get sen => usesTotal ? total! : payments;
+
+  /// Says which one counts. Null when there is only one of them.
+  String? get working => total == null || count == 0
+      ? null
+      : usesTotal
+      ? S.qrUsesTotal(rm(total!), rm(payments), count)
+      : S.qrUsesPayments(rm(total!), rm(payments), count);
+}
+
 enum SplitBy { none, sold, cashSales }
 
 class StallResult {

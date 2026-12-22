@@ -65,11 +65,12 @@ void main() {
     await repo.packUp(
       stallId: id,
       floatEndSen: 32050,
-      sold: 40,
-      feeSen: 1500,
+      qrTotalSen: 0,
       cashForSuppliesSen: 1200,
-      cashTakenSen: 2000,
       now: DateTime(2026, 12, 15, 23),
+    );
+    await repo.updateStall(
+      (await repo.load()).stalls.single.copyWith(sold: 40, cashTakenSen: 2000),
     );
     await repo.addQr(
       at: DateTime(2026, 12, 15, 20),
@@ -116,10 +117,8 @@ void main() {
       await repo.packUp(
         stallId: id,
         floatEndSen: 15000,
-        sold: 0,
-        feeSen: 0,
+        qrTotalSen: 0,
         cashForSuppliesSen: 0,
-        cashTakenSen: 0,
         now: DateTime(2026, 12, 16, 0, 30),
       );
       final b = await book();
@@ -143,10 +142,8 @@ void main() {
       await repo.packUp(
         stallId: id,
         floatEndSen: 9000,
-        sold: 0,
-        feeSen: 1000,
+        qrTotalSen: 0,
         cashForSuppliesSen: 0,
-        cashTakenSen: 0,
         now: DateTime(2026, 12, 10, 23),
       );
       await repo.addQr(
@@ -185,10 +182,8 @@ void main() {
       await repo.packUp(
         stallId: id,
         floatEndSen: 10000,
-        sold: 0,
-        feeSen: 0,
+        qrTotalSen: 0,
         cashForSuppliesSen: 0,
-        cashTakenSen: 0,
         now: DateTime(2026, 12, d, 23),
       );
     }
@@ -231,6 +226,181 @@ void main() {
     b = await book();
     expect(b.toCheck(), hasLength(1));
     expect(b.night(day(2026, 12, 5))!.qrIn, 800);
+  });
+
+  group('QR total typed at pack up', () {
+    final night = day(2026, 12, 15);
+
+    /// A night of RM50.00 → RM186.50 in the box, RM6.20 paid out of it.
+    Future<int> packed({required int qrTotal, int hour = 18}) async {
+      final id = await repo.startStall(
+        night: night,
+        placeId: null,
+        floatStartSen: 5000,
+        feeSen: 1500,
+        now: DateTime(2026, 12, 15, hour),
+      );
+      await repo.packUp(
+        stallId: id,
+        floatEndSen: 18650,
+        qrTotalSen: qrTotal,
+        cashForSuppliesSen: 620,
+        now: DateTime(2026, 12, 15, 23),
+      );
+      return id;
+    }
+
+    Future<void> pay(int sen, {int minute = 0, String source = 'hand'}) =>
+        repo.addQr(
+          at: DateTime(2026, 12, 15, 20, minute),
+          sen: sen,
+          moneyIn: true,
+          source: source,
+          guess: 'business',
+        );
+
+    test('counts in the profit, and is not a payment to check', () async {
+      await packed(qrTotal: 840);
+      final b = await book();
+      final n = b.night(night)!;
+      expect(n.cashSales, 14270); // 186.50 − 50.00 + 6.20
+      expect(n.qrIn, 840);
+      expect(n.costs, 2120); // 15.00 + 6.20
+      expect(n.profit, 12990); // 142.70 + 8.40 − 21.20
+      expect(b.snap.qr, isEmpty);
+      expect(b.toCheck(), isEmpty);
+      expect(b.snap.hasSample, isFalse);
+    });
+
+    test('screenshots added later are not counted on top', () async {
+      await packed(qrTotal: 8400);
+      await pay(5000, source: 'screenshot');
+      await pay(3000, minute: 9, source: 'screenshot');
+      final b = await book();
+      expect(b.night(night)!.qrIn, 8400); // not 16400
+      expect(
+        b.qrIn(night).working,
+        'QR RM84.00 = the total you typed. The 2 payments below (RM80.00) '
+        'are already in it, so not added again.',
+      );
+      // More payments than the total: the payments are real, so they count.
+      await pay(1000, minute: 20, source: 'screenshot');
+      final more = await book();
+      expect(more.night(night)!.qrIn, 9000); // 50 + 30 + 10
+      expect(more.qrIn(night).working, startsWith('QR RM90.00 = the 3'));
+    });
+
+    test('payments added before pack up are inside the total', () async {
+      await pay(800);
+      await packed(qrTotal: 3000);
+      expect((await book()).night(night)!.qrIn, 3000); // not 3800
+    });
+
+    test('a total that says nothing new is not kept', () async {
+      await pay(800);
+      await packed(qrTotal: 800);
+      final b = await book();
+      expect(b.snap.qrTotals, isEmpty);
+      expect(b.night(night)!.qrIn, 800);
+    });
+
+    test('a new total replaces the old one, RM0.00 removes it', () async {
+      final id = await packed(qrTotal: 840);
+      final row = (await repo.load()).stalls.single;
+      await repo.updateStall(row, qrTotalSen: 1000);
+      expect((await book()).night(night)!.qrIn, 1000);
+      await repo.updateStall(row.copyWith(sold: 9)); // QR not touched
+      expect((await book()).night(night)!.qrIn, 1000);
+      await repo.packUp(
+        stallId: id,
+        floatEndSen: 18650,
+        qrTotalSen: 0,
+        cashForSuppliesSen: 620,
+        now: DateTime(2026, 12, 15, 23, 30),
+      );
+      expect((await book()).night(night)!.qrIn, 0);
+    });
+
+    test('two stalls share one total for the night', () async {
+      await packed(qrTotal: 1000);
+      await packed(qrTotal: 2500, hour: 19); // the whole night, both stalls
+      final n = (await book()).night(night)!;
+      expect(n.qrIn, 2500); // not 3500
+      expect(n.stalls.map((s) => s.qrIn).reduce((a, b) => a + b), 2500);
+    });
+
+    test(
+      'goes with the last stall of the night, hides on a rest day',
+      () async {
+        final a = await packed(qrTotal: 1000);
+        final b = await packed(qrTotal: 2500, hour: 19);
+        await repo.setResting(night, true);
+        expect((await book()).night(night)!.qrIn, 0);
+        await repo.setResting(night, false);
+        await repo.deleteStall(a);
+        expect((await book()).night(night)!.qrIn, 2500);
+        await repo.deleteStall(b);
+        expect((await book()).night(night), isNull);
+      },
+    );
+  });
+
+  group('what a new stall most likely needs', () {
+    late List<int> places;
+    setUp(() async {
+      await repo.saveSetup(
+        stallName: 'Matcha Kita',
+        product: 'Matcha',
+        places: const [
+          PlaceDraft(name: 'Taman Melati', feeSen: 1500),
+          PlaceDraft(name: 'Setia Jaya', feeSen: 2000),
+          PlaceDraft(name: 'Bukit Indah', feeSen: 2500),
+        ],
+      );
+      places = [for (final p in (await repo.load()).places) p.id];
+    });
+
+    Future<void> sold(int d, int place, {int float = 5000}) => repo.startStall(
+      night: day(2026, 12, d),
+      placeId: places[place],
+      floatStartSen: float,
+      feeSen: 0,
+      now: DateTime(2026, 12, d, 18),
+    );
+    Future<(String?, int?)> guess(int d) async {
+      final g = (await book()).startGuess(day(2026, 12, d));
+      return (g.place?.name, g.floatSen);
+    }
+
+    test('first time: the first place, and no starting cash yet', () async {
+      expect(await guess(16), ('Taman Melati', null));
+    });
+
+    test('the place of the same weekday, the cash of last time', () async {
+      await sold(9, 1); // Wednesday
+      await sold(12, 2, float: 8000); // Saturday
+      expect(await guess(16), ('Setia Jaya', 8000)); // Wednesday
+      expect(await guess(19), ('Bukit Indah', 8000)); // Saturday
+      expect(await guess(17), ('Bukit Indah', 8000)); // Thursday: last place
+    });
+
+    test('another stall the same night: a place not used yet', () async {
+      await sold(16, 0);
+      expect(await guess(16), ('Setia Jaya', 5000));
+      await sold(16, 1);
+      await sold(16, 2);
+      expect((await guess(16)).$1, isNotNull); // all used: still a place
+    });
+
+    test('a place taken off the list never comes up', () async {
+      await sold(9, 1);
+      await repo.saveSetup(
+        stallName: 'Matcha Kita',
+        product: 'Matcha',
+        places: [PlaceDraft(id: places[2], name: 'Bukit Indah', feeSen: 2500)],
+      );
+      expect(await guess(16), ('Bukit Indah', 5000));
+    });
   });
 
   group('sample stall', () {

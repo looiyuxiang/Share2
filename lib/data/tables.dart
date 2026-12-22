@@ -81,7 +81,8 @@ class QrPayments extends Table {
   IntColumn get sen => integer()();
   BoolColumn get moneyIn => boolean()();
 
-  /// screenshot, statement, hand, sample
+  /// screenshot, statement, hand, sample, or total: the one QR total typed
+  /// at pack up (see NightQr)
   TextColumn get source => text()();
 
   /// business, personal, unsure

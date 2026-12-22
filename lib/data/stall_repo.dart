@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../money/dates.dart';
 import 'database.dart';
+import 'qr_rules.dart';
 
 /// Everything the Stall side needs, read in one go.
 class StallSnapshot {
@@ -13,14 +14,20 @@ class StallSnapshot {
     required this.restingNights,
     required this.qr,
     required this.stock,
+    this.qrTotals = const {},
   });
 
   final Profile profile;
   final List<Place> places;
   final List<Stall> stalls;
   final Set<String> restingNights;
+
+  /// Single QR payments. The totals typed at pack up are in [qrTotals].
   final List<QrPayment> qr;
   final List<StockRow> stock;
+
+  /// Night key → the QR total typed at pack up.
+  final Map<String, int> qrTotals;
 
   bool get hasSample =>
       places.any((p) => p.sample) ||
@@ -87,7 +94,14 @@ class StallRepo {
       places: places,
       stalls: stalls,
       restingNights: {for (final r in resting) r.night},
-      qr: qr,
+      qr: [
+        for (final q in qr)
+          if (q.source != qrTotalSource) q,
+      ],
+      qrTotals: {
+        for (final q in qr)
+          if (q.source == qrTotalSource) q.night: q.sen,
+      },
       stock: stock,
     );
   }
@@ -181,32 +195,83 @@ class StallRepo {
         ),
       );
 
+  /// The three answers at pack up. The other numbers of the stall (sold, fee,
+  /// cash taken) stay as they are.
   Future<void> packUp({
     required int stallId,
     required int floatEndSen,
-    required int sold,
-    required int feeSen,
+    required int qrTotalSen,
     required int cashForSuppliesSen,
-    required int cashTakenSen,
     required DateTime now,
-  }) async {
+  }) => db.transaction(() async {
+    final row = db.select(db.stalls)..where((s) => s.id.equals(stallId));
+    final night = (await row.getSingle()).night;
     await (db.update(db.stalls)..where((s) => s.id.equals(stallId))).write(
       StallsCompanion(
         floatEndSen: Value(floatEndSen),
-        sold: Value(sold),
-        feeSen: Value(feeSen),
         cashForSuppliesSen: Value(cashForSuppliesSen),
-        cashTakenSen: Value(cashTakenSen),
         packedAt: Value(now),
       ),
     );
-  }
+    await setQrTotal(night, qrTotalSen);
+  });
 
-  /// Saves every field of a stall, for fixing a night later.
-  Future<void> updateStall(Stall s) => db.update(db.stalls).replace(s);
+  /// Saves every field of a stall, for fixing a night later. Without a
+  /// [qrTotalSen] the night's QR total stays as it is.
+  Future<void> updateStall(Stall s, {int? qrTotalSen}) =>
+      db.transaction(() async {
+        await db.update(db.stalls).replace(s);
+        if (qrTotalSen != null) await setQrTotal(s.night, qrTotalSen);
+      });
 
-  Future<void> deleteStall(int id) =>
-      (db.delete(db.stalls)..where((s) => s.id.equals(id))).go();
+  /// The one QR total of a night, in place of an earlier one. Nothing is kept
+  /// when it says no more than the single payments already do.
+  Future<void> setQrTotal(String night, int sen) => db.transaction(() async {
+    final rows = await (db.select(
+      db.qrPayments,
+    )..where((q) => q.night.equals(night) & q.moneyIn)).get();
+    var payments = 0;
+    for (final q in rows) {
+      if (q.source == qrTotalSource) {
+        await deleteQr(q.id);
+      } else if (isBusiness(q)) {
+        payments += q.sen;
+      }
+    }
+    if (sen <= payments) return;
+    final d = parseNightKey(night);
+    await db
+        .into(db.qrPayments)
+        .insert(
+          QrPaymentsCompanion.insert(
+            at: DateTime(d.year, d.month, d.day, 12),
+            night: night,
+            sen: sen,
+            moneyIn: true,
+            source: qrTotalSource,
+            decision: const Value('business'),
+            hasTime: const Value(false),
+          ),
+        );
+  });
+
+  /// The QR total typed for a night goes with the night's last stall.
+  Future<void> deleteStall(int id) => db.transaction(() async {
+    final row = await (db.select(
+      db.stalls,
+    )..where((s) => s.id.equals(id))).getSingleOrNull();
+    if (row == null) return;
+    await (db.delete(db.stalls)..where((s) => s.id.equals(id))).go();
+    final left = await (db.select(
+      db.stalls,
+    )..where((s) => s.night.equals(row.night))).get();
+    if (left.isEmpty) {
+      await (db.delete(db.qrPayments)..where(
+            (q) => q.night.equals(row.night) & q.source.equals(qrTotalSource),
+          ))
+          .go();
+    }
+  });
 
   /// Marking a night "Not selling" keeps its stall records (the HTML deleted
   /// them); unmarking brings them back.

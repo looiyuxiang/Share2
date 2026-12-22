@@ -33,10 +33,6 @@ class WordsZh implements WordsEn {
   @override
   String get edit => '修改';
   @override
-  String get more => '更多资料';
-  @override
-  String get less => '收起资料';
-  @override
   String get enterAmount => '请输入金额';
   @override
   String get amountHint => '请输入金额，例如 12.50';
@@ -112,51 +108,39 @@ class WordsZh implements WordsEn {
   @override
   String paymentsToCheck(int n) => '$n 笔付款待确认';
   @override
-  String get paymentsToCheckHint => '生意还是私人？确认后赚多少才算得准。';
-  @override
   String get clearSample => '清除示范摊位';
-  @override
-  String get sampleCleared => '示范摊位已清除';
-  @override
-  String get sampleLoaded => '已添加示范摊位，随时可以清除。';
   @override
   String get sampleNote => '你正在看示范摊位。';
 
-  // Start sheet
-  @override
-  String get startTitle => '开摊';
+  // Start selling
   @override
   String get wherePlace => '你在哪里摆摊？';
   @override
   String get noPlace => '其他地方';
   @override
-  String get floatStart => '现在钱箱里的现金（零钱）';
+  String get floatStart => '开摊现金';
   @override
   String get floatStartHelp => '第一单生意之前先数好现金。';
   @override
   String get runBy => '谁看摊？';
   @override
   String get runByHint => '如果是你自己，可以不填';
-  @override
-  String get selamatBerniaga => '祝你生意顺利！收摊时回来这里。';
 
-  // Pack up sheet
-  @override
-  String get packUpTitle => '收摊';
+  // Fix a stall
   @override
   String get editStallTitle => '修改这个摊位';
   @override
   String get floatEnd => '现在钱箱里的现金';
   @override
-  String get floatEndHelp => '全部都数，包括开摊时的零钱。';
+  String get floatEndHelp => '全部都数，包括开摊现金。';
   @override
   String get soldLabel => '卖出数量';
   @override
   String get soldHelp => '可不填。填了可以看每份的价钱和利润。';
   @override
-  String get cashForSupplies => '今晚用现金买的用品';
+  String get cashForSupplies => '今晚从钱箱付的';
   @override
-  String get cashForSuppliesHelp => '冰、煤气等等，从钱箱付的。';
+  String get cashForSuppliesHelp => '冰、煤气等等。';
   @override
   String get cashTaken => '你自己拿走的现金';
   @override
@@ -165,6 +149,86 @@ class WordsZh implements WordsEn {
   String get deleteStall => '删除这个摊位';
   @override
   String get deleteStallAsk => '删除这个摊位和它的数字吗？';
+
+  // Easy stall night: one question on each screen
+  @override
+  String get back => '返回';
+  @override
+  String get next => '下一步';
+  @override
+  String get done => '完成';
+  @override
+  String get fix => '修改';
+  @override
+  String get numberPoint => '小数点';
+  @override
+  String lastNightOut(String day, String result) => '上次摆摊：$day，$result';
+  @override
+  String feeLine(String fee) => '摊位费 $fee';
+  @override
+  String get newPlace => '新地点';
+  @override
+  String startWith(String amount) => '开摊现金 $amount';
+  @override
+  String get floatSame => '钱箱里的现金，和上次一样';
+  @override
+  String get floatSet => '钱箱里的现金';
+  @override
+  String get floatAsk => '开摊时有多少现金？';
+  @override
+  String get stallMore => '最近几晚、报告和进货';
+  @override
+  String get whichStall => '哪个摊位？';
+  @override
+  String packUpStep(int n) => '收摊，第 $n 步，共 3 步';
+  @override
+  String cashAskHelp(String start) => '全部都数，包括开摊时的 $start。';
+  @override
+  String cashLow(String start) => '比开摊时的 $start 还少。全部都数了吗？';
+  @override
+  String get qrAsk => '今晚 QR 收了多少？';
+  @override
+  String get qrAskHelp => '看电子钱包或银行应用里的总数。';
+  @override
+  String qrAskHave(int n, String sum) => '你已经加了 $n 笔付款，共 $sum。请填整晚的总数，包括这些付款。';
+  @override
+  String qrAskAgain(String sum) => '这一晚你之前填了 $sum。请填所有摊位的总数。';
+  @override
+  String qrTooLow(String sum) => '你已经加了 $sum 的 QR 付款，所以总数不能更少。';
+  @override
+  String get noQrTonight => '今晚没有 QR';
+  @override
+  String get paidAsk => '有从钱箱拿钱付东西吗？';
+  @override
+  String get paidAskHelp => '冰、煤气、塑料袋。这些会算进成本。';
+  @override
+  String get nothingPaid => '没有';
+  @override
+  String get seeResult => '看结果';
+  @override
+  String tonightIs(bool loss) => loss ? '今晚亏了' : '今晚赚了';
+  @override
+  String resultIs(String word) => '$word = 销售 − 成本';
+  @override
+  String get nightSaved => '已保存，日历里也有。';
+  @override
+  String get addDetails => '加上卖出数量或其他资料';
+  @override
+  String get qrTotalLabel => '整晚的 QR 收入';
+  @override
+  String get qrTotalHelp => '所有摊位加起来。';
+  @override
+  String qrUsesTotal(String total, String sum, int n) =>
+      'QR $total = 你填的总数。下面的 $n 笔付款（$sum）已经包括在内，不会再加一次。';
+  @override
+  String qrUsesPayments(String total, String sum, int n) =>
+      'QR $sum = 下面的 $n 笔付款。这比你填的总数（$total）多，所以不用你填的总数。';
+  @override
+  String inTotalAsk(String total) => '这一晚你填了 QR 总数 $total。这笔付款已经包括在内吗？';
+  @override
+  String get inTotalYes => '已经包括';
+  @override
+  String get inTotalNo => '另外加上';
 
   // Night detail
   @override
@@ -186,7 +250,7 @@ class WordsZh implements WordsEn {
   @override
   String get stallFees => '摊位费';
   @override
-  String get suppliesCash => '现金买的用品';
+  String get suppliesCash => '从钱箱付的';
   @override
   String get qrOut => '用 QR 付的';
   @override
@@ -988,7 +1052,7 @@ class WordsZh implements WordsEn {
     String taken,
   ) =>
       '现金销售 $sales = 收摊现金 $end − 开摊现金 $start '
-      '+ 现金买用品 $supplies + 自己拿走 $taken';
+      '+ 从钱箱付的 $supplies + 自己拿走 $taken';
   @override
   String get notPackedUp => '还没收摊';
   @override
@@ -1008,8 +1072,8 @@ class WordsZh implements WordsEn {
     String qrOut,
     String stock,
   ) =>
-      '成本 $costs = 摊位费 $fees + 现金买用品 $supplies '
-      '+ QR 付出 $qrOut + 存货 $stock';
+      '成本 $costs = 摊位费 $fees + 从钱箱付的 $supplies '
+      '+ 用 QR 付的 $qrOut + 存货 $stock';
   @override
   String eachNightWorking(int sold) => '每份 = 当晚总数 ÷ 卖出 $sold 份';
   @override
