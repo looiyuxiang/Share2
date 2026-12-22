@@ -556,6 +556,27 @@ class $PlacesTable extends Places with TableInfo<$PlacesTable, Place> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _daysMeta = const VerificationMeta('days');
+  @override
+  late final GeneratedColumn<int> days = GeneratedColumn<int>(
+    'days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _closesAtMeta = const VerificationMeta(
+    'closesAt',
+  );
+  @override
+  late final GeneratedColumn<int> closesAt = GeneratedColumn<int>(
+    'closes_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _archivedMeta = const VerificationMeta(
     'archived',
   );
@@ -585,7 +606,15 @@ class $PlacesTable extends Places with TableInfo<$PlacesTable, Place> {
     defaultValue: const Constant(false),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, feeSen, archived, sample];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    feeSen,
+    days,
+    closesAt,
+    archived,
+    sample,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -613,6 +642,18 @@ class $PlacesTable extends Places with TableInfo<$PlacesTable, Place> {
       context.handle(
         _feeSenMeta,
         feeSen.isAcceptableOrUnknown(data['fee_sen']!, _feeSenMeta),
+      );
+    }
+    if (data.containsKey('days')) {
+      context.handle(
+        _daysMeta,
+        days.isAcceptableOrUnknown(data['days']!, _daysMeta),
+      );
+    }
+    if (data.containsKey('closes_at')) {
+      context.handle(
+        _closesAtMeta,
+        closesAt.isAcceptableOrUnknown(data['closes_at']!, _closesAtMeta),
       );
     }
     if (data.containsKey('archived')) {
@@ -648,6 +689,14 @@ class $PlacesTable extends Places with TableInfo<$PlacesTable, Place> {
         DriftSqlType.int,
         data['${effectivePrefix}fee_sen'],
       )!,
+      days: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}days'],
+      )!,
+      closesAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closes_at'],
+      ),
       archived: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
@@ -670,6 +719,15 @@ class Place extends DataClass implements Insertable<Place> {
   final String name;
   final int feeSen;
 
+  /// The jadual: which weekdays you sell here, as bits. Monday is 1,
+  /// Tuesday 2, Wednesday 4 ... Sunday 64. 0 = not on a fixed day (v10).
+  final int days;
+
+  /// When the pasar closes, in minutes after midnight (23:00 = 1380).
+  /// Before 4am means after midnight, e.g. 30 = 12:30am. Null = not set
+  /// (v10).
+  final int? closesAt;
+
   /// Hidden from pickers but kept, so old nights keep their place name.
   final bool archived;
   final bool sample;
@@ -677,6 +735,8 @@ class Place extends DataClass implements Insertable<Place> {
     required this.id,
     required this.name,
     required this.feeSen,
+    required this.days,
+    this.closesAt,
     required this.archived,
     required this.sample,
   });
@@ -686,6 +746,10 @@ class Place extends DataClass implements Insertable<Place> {
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['fee_sen'] = Variable<int>(feeSen);
+    map['days'] = Variable<int>(days);
+    if (!nullToAbsent || closesAt != null) {
+      map['closes_at'] = Variable<int>(closesAt);
+    }
     map['archived'] = Variable<bool>(archived);
     map['sample'] = Variable<bool>(sample);
     return map;
@@ -696,6 +760,10 @@ class Place extends DataClass implements Insertable<Place> {
       id: Value(id),
       name: Value(name),
       feeSen: Value(feeSen),
+      days: Value(days),
+      closesAt: closesAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closesAt),
       archived: Value(archived),
       sample: Value(sample),
     );
@@ -710,6 +778,8 @@ class Place extends DataClass implements Insertable<Place> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       feeSen: serializer.fromJson<int>(json['feeSen']),
+      days: serializer.fromJson<int>(json['days']),
+      closesAt: serializer.fromJson<int?>(json['closesAt']),
       archived: serializer.fromJson<bool>(json['archived']),
       sample: serializer.fromJson<bool>(json['sample']),
     );
@@ -721,6 +791,8 @@ class Place extends DataClass implements Insertable<Place> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'feeSen': serializer.toJson<int>(feeSen),
+      'days': serializer.toJson<int>(days),
+      'closesAt': serializer.toJson<int?>(closesAt),
       'archived': serializer.toJson<bool>(archived),
       'sample': serializer.toJson<bool>(sample),
     };
@@ -730,12 +802,16 @@ class Place extends DataClass implements Insertable<Place> {
     int? id,
     String? name,
     int? feeSen,
+    int? days,
+    Value<int?> closesAt = const Value.absent(),
     bool? archived,
     bool? sample,
   }) => Place(
     id: id ?? this.id,
     name: name ?? this.name,
     feeSen: feeSen ?? this.feeSen,
+    days: days ?? this.days,
+    closesAt: closesAt.present ? closesAt.value : this.closesAt,
     archived: archived ?? this.archived,
     sample: sample ?? this.sample,
   );
@@ -744,6 +820,8 @@ class Place extends DataClass implements Insertable<Place> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       feeSen: data.feeSen.present ? data.feeSen.value : this.feeSen,
+      days: data.days.present ? data.days.value : this.days,
+      closesAt: data.closesAt.present ? data.closesAt.value : this.closesAt,
       archived: data.archived.present ? data.archived.value : this.archived,
       sample: data.sample.present ? data.sample.value : this.sample,
     );
@@ -755,6 +833,8 @@ class Place extends DataClass implements Insertable<Place> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('feeSen: $feeSen, ')
+          ..write('days: $days, ')
+          ..write('closesAt: $closesAt, ')
           ..write('archived: $archived, ')
           ..write('sample: $sample')
           ..write(')'))
@@ -762,7 +842,8 @@ class Place extends DataClass implements Insertable<Place> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, feeSen, archived, sample);
+  int get hashCode =>
+      Object.hash(id, name, feeSen, days, closesAt, archived, sample);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -770,6 +851,8 @@ class Place extends DataClass implements Insertable<Place> {
           other.id == this.id &&
           other.name == this.name &&
           other.feeSen == this.feeSen &&
+          other.days == this.days &&
+          other.closesAt == this.closesAt &&
           other.archived == this.archived &&
           other.sample == this.sample);
 }
@@ -778,12 +861,16 @@ class PlacesCompanion extends UpdateCompanion<Place> {
   final Value<int> id;
   final Value<String> name;
   final Value<int> feeSen;
+  final Value<int> days;
+  final Value<int?> closesAt;
   final Value<bool> archived;
   final Value<bool> sample;
   const PlacesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.feeSen = const Value.absent(),
+    this.days = const Value.absent(),
+    this.closesAt = const Value.absent(),
     this.archived = const Value.absent(),
     this.sample = const Value.absent(),
   });
@@ -791,6 +878,8 @@ class PlacesCompanion extends UpdateCompanion<Place> {
     this.id = const Value.absent(),
     required String name,
     this.feeSen = const Value.absent(),
+    this.days = const Value.absent(),
+    this.closesAt = const Value.absent(),
     this.archived = const Value.absent(),
     this.sample = const Value.absent(),
   }) : name = Value(name);
@@ -798,6 +887,8 @@ class PlacesCompanion extends UpdateCompanion<Place> {
     Expression<int>? id,
     Expression<String>? name,
     Expression<int>? feeSen,
+    Expression<int>? days,
+    Expression<int>? closesAt,
     Expression<bool>? archived,
     Expression<bool>? sample,
   }) {
@@ -805,6 +896,8 @@ class PlacesCompanion extends UpdateCompanion<Place> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (feeSen != null) 'fee_sen': feeSen,
+      if (days != null) 'days': days,
+      if (closesAt != null) 'closes_at': closesAt,
       if (archived != null) 'archived': archived,
       if (sample != null) 'sample': sample,
     });
@@ -814,6 +907,8 @@ class PlacesCompanion extends UpdateCompanion<Place> {
     Value<int>? id,
     Value<String>? name,
     Value<int>? feeSen,
+    Value<int>? days,
+    Value<int?>? closesAt,
     Value<bool>? archived,
     Value<bool>? sample,
   }) {
@@ -821,6 +916,8 @@ class PlacesCompanion extends UpdateCompanion<Place> {
       id: id ?? this.id,
       name: name ?? this.name,
       feeSen: feeSen ?? this.feeSen,
+      days: days ?? this.days,
+      closesAt: closesAt ?? this.closesAt,
       archived: archived ?? this.archived,
       sample: sample ?? this.sample,
     );
@@ -838,6 +935,12 @@ class PlacesCompanion extends UpdateCompanion<Place> {
     if (feeSen.present) {
       map['fee_sen'] = Variable<int>(feeSen.value);
     }
+    if (days.present) {
+      map['days'] = Variable<int>(days.value);
+    }
+    if (closesAt.present) {
+      map['closes_at'] = Variable<int>(closesAt.value);
+    }
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
@@ -853,6 +956,8 @@ class PlacesCompanion extends UpdateCompanion<Place> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('feeSen: $feeSen, ')
+          ..write('days: $days, ')
+          ..write('closesAt: $closesAt, ')
           ..write('archived: $archived, ')
           ..write('sample: $sample')
           ..write(')'))
@@ -903,8 +1008,20 @@ class $StallNightsTable extends StallNights
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _restReasonMeta = const VerificationMeta(
+    'restReason',
+  );
   @override
-  List<GeneratedColumn> get $columns => [night, resting, sample];
+  late final GeneratedColumn<String> restReason = GeneratedColumn<String>(
+    'rest_reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [night, resting, sample, restReason];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -937,6 +1054,12 @@ class $StallNightsTable extends StallNights
         sample.isAcceptableOrUnknown(data['sample']!, _sampleMeta),
       );
     }
+    if (data.containsKey('rest_reason')) {
+      context.handle(
+        _restReasonMeta,
+        restReason.isAcceptableOrUnknown(data['rest_reason']!, _restReasonMeta),
+      );
+    }
     return context;
   }
 
@@ -958,6 +1081,10 @@ class $StallNightsTable extends StallNights
         DriftSqlType.bool,
         data['${effectivePrefix}sample'],
       )!,
+      restReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rest_reason'],
+      )!,
     );
   }
 
@@ -974,10 +1101,14 @@ class StallNight extends DataClass implements Insertable<StallNight> {
   /// A rest night made by "Try a sample stall", so clearing it can remove
   /// it (v5). Marking the night yourself makes it yours.
   final bool sample;
+
+  /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v10).
+  final String restReason;
   const StallNight({
     required this.night,
     required this.resting,
     required this.sample,
+    required this.restReason,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -985,6 +1116,7 @@ class StallNight extends DataClass implements Insertable<StallNight> {
     map['night'] = Variable<String>(night);
     map['resting'] = Variable<bool>(resting);
     map['sample'] = Variable<bool>(sample);
+    map['rest_reason'] = Variable<String>(restReason);
     return map;
   }
 
@@ -993,6 +1125,7 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       night: Value(night),
       resting: Value(resting),
       sample: Value(sample),
+      restReason: Value(restReason),
     );
   }
 
@@ -1005,6 +1138,7 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       night: serializer.fromJson<String>(json['night']),
       resting: serializer.fromJson<bool>(json['resting']),
       sample: serializer.fromJson<bool>(json['sample']),
+      restReason: serializer.fromJson<String>(json['restReason']),
     );
   }
   @override
@@ -1014,20 +1148,29 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       'night': serializer.toJson<String>(night),
       'resting': serializer.toJson<bool>(resting),
       'sample': serializer.toJson<bool>(sample),
+      'restReason': serializer.toJson<String>(restReason),
     };
   }
 
-  StallNight copyWith({String? night, bool? resting, bool? sample}) =>
-      StallNight(
-        night: night ?? this.night,
-        resting: resting ?? this.resting,
-        sample: sample ?? this.sample,
-      );
+  StallNight copyWith({
+    String? night,
+    bool? resting,
+    bool? sample,
+    String? restReason,
+  }) => StallNight(
+    night: night ?? this.night,
+    resting: resting ?? this.resting,
+    sample: sample ?? this.sample,
+    restReason: restReason ?? this.restReason,
+  );
   StallNight copyWithCompanion(StallNightsCompanion data) {
     return StallNight(
       night: data.night.present ? data.night.value : this.night,
       resting: data.resting.present ? data.resting.value : this.resting,
       sample: data.sample.present ? data.sample.value : this.sample,
+      restReason: data.restReason.present
+          ? data.restReason.value
+          : this.restReason,
     );
   }
 
@@ -1036,49 +1179,56 @@ class StallNight extends DataClass implements Insertable<StallNight> {
     return (StringBuffer('StallNight(')
           ..write('night: $night, ')
           ..write('resting: $resting, ')
-          ..write('sample: $sample')
+          ..write('sample: $sample, ')
+          ..write('restReason: $restReason')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(night, resting, sample);
+  int get hashCode => Object.hash(night, resting, sample, restReason);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is StallNight &&
           other.night == this.night &&
           other.resting == this.resting &&
-          other.sample == this.sample);
+          other.sample == this.sample &&
+          other.restReason == this.restReason);
 }
 
 class StallNightsCompanion extends UpdateCompanion<StallNight> {
   final Value<String> night;
   final Value<bool> resting;
   final Value<bool> sample;
+  final Value<String> restReason;
   final Value<int> rowid;
   const StallNightsCompanion({
     this.night = const Value.absent(),
     this.resting = const Value.absent(),
     this.sample = const Value.absent(),
+    this.restReason = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StallNightsCompanion.insert({
     required String night,
     this.resting = const Value.absent(),
     this.sample = const Value.absent(),
+    this.restReason = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : night = Value(night);
   static Insertable<StallNight> custom({
     Expression<String>? night,
     Expression<bool>? resting,
     Expression<bool>? sample,
+    Expression<String>? restReason,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (night != null) 'night': night,
       if (resting != null) 'resting': resting,
       if (sample != null) 'sample': sample,
+      if (restReason != null) 'rest_reason': restReason,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1087,12 +1237,14 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
     Value<String>? night,
     Value<bool>? resting,
     Value<bool>? sample,
+    Value<String>? restReason,
     Value<int>? rowid,
   }) {
     return StallNightsCompanion(
       night: night ?? this.night,
       resting: resting ?? this.resting,
       sample: sample ?? this.sample,
+      restReason: restReason ?? this.restReason,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1109,6 +1261,9 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
     if (sample.present) {
       map['sample'] = Variable<bool>(sample.value);
     }
+    if (restReason.present) {
+      map['rest_reason'] = Variable<String>(restReason.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1121,6 +1276,7 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
           ..write('night: $night, ')
           ..write('resting: $resting, ')
           ..write('sample: $sample, ')
+          ..write('restReason: $restReason, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2225,7 +2381,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
   final int sen;
   final bool moneyIn;
 
-  /// screenshot, statement, hand, sample
+  /// screenshot, statement, hand, sample, or total: the one QR total typed
+  /// at pack up (see NightQr)
   final String source;
 
   /// business, personal, unsure
@@ -5328,6 +5485,21 @@ class $DeviceSettingsTable extends DeviceSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('en'),
   );
+  static const VerificationMeta _closingReminderMeta = const VerificationMeta(
+    'closingReminder',
+  );
+  @override
+  late final GeneratedColumn<bool> closingReminder = GeneratedColumn<bool>(
+    'closing_reminder',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("closing_reminder" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5339,6 +5511,7 @@ class $DeviceSettingsTable extends DeviceSettings
     lastBackupAt,
     theme,
     language,
+    closingReminder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5409,6 +5582,15 @@ class $DeviceSettingsTable extends DeviceSettings
         language.isAcceptableOrUnknown(data['language']!, _languageMeta),
       );
     }
+    if (data.containsKey('closing_reminder')) {
+      context.handle(
+        _closingReminderMeta,
+        closingReminder.isAcceptableOrUnknown(
+          data['closing_reminder']!,
+          _closingReminderMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5454,6 +5636,10 @@ class $DeviceSettingsTable extends DeviceSettings
         DriftSqlType.string,
         data['${effectivePrefix}language'],
       )!,
+      closingReminder: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}closing_reminder'],
+      )!,
     );
   }
 
@@ -5484,6 +5670,9 @@ class DeviceSettingsRow extends DataClass
 
   /// en, ms or zh (v9).
   final String language;
+
+  /// Remind me to pack up and count before each jadual closing time (v10).
+  final bool closingReminder;
   const DeviceSettingsRow({
     required this.id,
     required this.pinHash,
@@ -5494,6 +5683,7 @@ class DeviceSettingsRow extends DataClass
     this.lastBackupAt,
     required this.theme,
     required this.language,
+    required this.closingReminder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5511,6 +5701,7 @@ class DeviceSettingsRow extends DataClass
     }
     map['theme'] = Variable<String>(theme);
     map['language'] = Variable<String>(language);
+    map['closing_reminder'] = Variable<bool>(closingReminder);
     return map;
   }
 
@@ -5529,6 +5720,7 @@ class DeviceSettingsRow extends DataClass
           : Value(lastBackupAt),
       theme: Value(theme),
       language: Value(language),
+      closingReminder: Value(closingReminder),
     );
   }
 
@@ -5547,6 +5739,7 @@ class DeviceSettingsRow extends DataClass
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       theme: serializer.fromJson<String>(json['theme']),
       language: serializer.fromJson<String>(json['language']),
+      closingReminder: serializer.fromJson<bool>(json['closingReminder']),
     );
   }
   @override
@@ -5562,6 +5755,7 @@ class DeviceSettingsRow extends DataClass
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'theme': serializer.toJson<String>(theme),
       'language': serializer.toJson<String>(language),
+      'closingReminder': serializer.toJson<bool>(closingReminder),
     };
   }
 
@@ -5575,6 +5769,7 @@ class DeviceSettingsRow extends DataClass
     Value<DateTime?> lastBackupAt = const Value.absent(),
     String? theme,
     String? language,
+    bool? closingReminder,
   }) => DeviceSettingsRow(
     id: id ?? this.id,
     pinHash: pinHash ?? this.pinHash,
@@ -5585,6 +5780,7 @@ class DeviceSettingsRow extends DataClass
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
     theme: theme ?? this.theme,
     language: language ?? this.language,
+    closingReminder: closingReminder ?? this.closingReminder,
   );
   DeviceSettingsRow copyWithCompanion(DeviceSettingsCompanion data) {
     return DeviceSettingsRow(
@@ -5603,6 +5799,9 @@ class DeviceSettingsRow extends DataClass
           : this.lastBackupAt,
       theme: data.theme.present ? data.theme.value : this.theme,
       language: data.language.present ? data.language.value : this.language,
+      closingReminder: data.closingReminder.present
+          ? data.closingReminder.value
+          : this.closingReminder,
     );
   }
 
@@ -5617,7 +5816,8 @@ class DeviceSettingsRow extends DataClass
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('theme: $theme, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('closingReminder: $closingReminder')
           ..write(')'))
         .toString();
   }
@@ -5633,6 +5833,7 @@ class DeviceSettingsRow extends DataClass
     lastBackupAt,
     theme,
     language,
+    closingReminder,
   );
   @override
   bool operator ==(Object other) =>
@@ -5646,7 +5847,8 @@ class DeviceSettingsRow extends DataClass
           other.waitUntil == this.waitUntil &&
           other.lastBackupAt == this.lastBackupAt &&
           other.theme == this.theme &&
-          other.language == this.language);
+          other.language == this.language &&
+          other.closingReminder == this.closingReminder);
 }
 
 class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
@@ -5659,6 +5861,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
   final Value<DateTime?> lastBackupAt;
   final Value<String> theme;
   final Value<String> language;
+  final Value<bool> closingReminder;
   const DeviceSettingsCompanion({
     this.id = const Value.absent(),
     this.pinHash = const Value.absent(),
@@ -5669,6 +5872,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
     this.language = const Value.absent(),
+    this.closingReminder = const Value.absent(),
   });
   DeviceSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -5680,6 +5884,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
     this.language = const Value.absent(),
+    this.closingReminder = const Value.absent(),
   });
   static Insertable<DeviceSettingsRow> custom({
     Expression<int>? id,
@@ -5691,6 +5896,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Expression<DateTime>? lastBackupAt,
     Expression<String>? theme,
     Expression<String>? language,
+    Expression<bool>? closingReminder,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5702,6 +5908,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (theme != null) 'theme': theme,
       if (language != null) 'language': language,
+      if (closingReminder != null) 'closing_reminder': closingReminder,
     });
   }
 
@@ -5715,6 +5922,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Value<DateTime?>? lastBackupAt,
     Value<String>? theme,
     Value<String>? language,
+    Value<bool>? closingReminder,
   }) {
     return DeviceSettingsCompanion(
       id: id ?? this.id,
@@ -5726,6 +5934,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       theme: theme ?? this.theme,
       language: language ?? this.language,
+      closingReminder: closingReminder ?? this.closingReminder,
     );
   }
 
@@ -5759,6 +5968,9 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     if (language.present) {
       map['language'] = Variable<String>(language.value);
     }
+    if (closingReminder.present) {
+      map['closing_reminder'] = Variable<bool>(closingReminder.value);
+    }
     return map;
   }
 
@@ -5773,7 +5985,8 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('theme: $theme, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('closingReminder: $closingReminder')
           ..write(')'))
         .toString();
   }
@@ -6281,6 +6494,8 @@ typedef $$PlacesTableCreateCompanionBuilder =
       Value<int> id,
       required String name,
       Value<int> feeSen,
+      Value<int> days,
+      Value<int?> closesAt,
       Value<bool> archived,
       Value<bool> sample,
     });
@@ -6289,6 +6504,8 @@ typedef $$PlacesTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> name,
       Value<int> feeSen,
+      Value<int> days,
+      Value<int?> closesAt,
       Value<bool> archived,
       Value<bool> sample,
     });
@@ -6338,6 +6555,16 @@ class $$PlacesTableFilterComposer
 
   ColumnFilters<int> get feeSen => $composableBuilder(
     column: $table.feeSen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get days => $composableBuilder(
+    column: $table.days,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get closesAt => $composableBuilder(
+    column: $table.closesAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6401,6 +6628,16 @@ class $$PlacesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get days => $composableBuilder(
+    column: $table.days,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get closesAt => $composableBuilder(
+    column: $table.closesAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get archived => $composableBuilder(
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
@@ -6429,6 +6666,12 @@ class $$PlacesTableAnnotationComposer
 
   GeneratedColumn<int> get feeSen =>
       $composableBuilder(column: $table.feeSen, builder: (column) => column);
+
+  GeneratedColumn<int> get days =>
+      $composableBuilder(column: $table.days, builder: (column) => column);
+
+  GeneratedColumn<int> get closesAt =>
+      $composableBuilder(column: $table.closesAt, builder: (column) => column);
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
@@ -6493,12 +6736,16 @@ class $$PlacesTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> feeSen = const Value.absent(),
+                Value<int> days = const Value.absent(),
+                Value<int?> closesAt = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
               }) => PlacesCompanion(
                 id: id,
                 name: name,
                 feeSen: feeSen,
+                days: days,
+                closesAt: closesAt,
                 archived: archived,
                 sample: sample,
               ),
@@ -6507,12 +6754,16 @@ class $$PlacesTableTableManager
                 Value<int> id = const Value.absent(),
                 required String name,
                 Value<int> feeSen = const Value.absent(),
+                Value<int> days = const Value.absent(),
+                Value<int?> closesAt = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
               }) => PlacesCompanion.insert(
                 id: id,
                 name: name,
                 feeSen: feeSen,
+                days: days,
+                closesAt: closesAt,
                 archived: archived,
                 sample: sample,
               ),
@@ -6568,6 +6819,7 @@ typedef $$StallNightsTableCreateCompanionBuilder =
       required String night,
       Value<bool> resting,
       Value<bool> sample,
+      Value<String> restReason,
       Value<int> rowid,
     });
 typedef $$StallNightsTableUpdateCompanionBuilder =
@@ -6575,6 +6827,7 @@ typedef $$StallNightsTableUpdateCompanionBuilder =
       Value<String> night,
       Value<bool> resting,
       Value<bool> sample,
+      Value<String> restReason,
       Value<int> rowid,
     });
 
@@ -6599,6 +6852,11 @@ class $$StallNightsTableFilterComposer
 
   ColumnFilters<bool> get sample => $composableBuilder(
     column: $table.sample,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get restReason => $composableBuilder(
+    column: $table.restReason,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6626,6 +6884,11 @@ class $$StallNightsTableOrderingComposer
     column: $table.sample,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get restReason => $composableBuilder(
+    column: $table.restReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$StallNightsTableAnnotationComposer
@@ -6645,6 +6908,11 @@ class $$StallNightsTableAnnotationComposer
 
   GeneratedColumn<bool> get sample =>
       $composableBuilder(column: $table.sample, builder: (column) => column);
+
+  GeneratedColumn<String> get restReason => $composableBuilder(
+    column: $table.restReason,
+    builder: (column) => column,
+  );
 }
 
 class $$StallNightsTableTableManager
@@ -6681,11 +6949,13 @@ class $$StallNightsTableTableManager
                 Value<String> night = const Value.absent(),
                 Value<bool> resting = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
+                Value<String> restReason = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StallNightsCompanion(
                 night: night,
                 resting: resting,
                 sample: sample,
+                restReason: restReason,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6693,11 +6963,13 @@ class $$StallNightsTableTableManager
                 required String night,
                 Value<bool> resting = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
+                Value<String> restReason = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StallNightsCompanion.insert(
                 night: night,
                 resting: resting,
                 sample: sample,
+                restReason: restReason,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9266,6 +9538,7 @@ typedef $$DeviceSettingsTableCreateCompanionBuilder =
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
       Value<String> language,
+      Value<bool> closingReminder,
     });
 typedef $$DeviceSettingsTableUpdateCompanionBuilder =
     DeviceSettingsCompanion Function({
@@ -9278,6 +9551,7 @@ typedef $$DeviceSettingsTableUpdateCompanionBuilder =
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
       Value<String> language,
+      Value<bool> closingReminder,
     });
 
 class $$DeviceSettingsTableFilterComposer
@@ -9331,6 +9605,11 @@ class $$DeviceSettingsTableFilterComposer
 
   ColumnFilters<String> get language => $composableBuilder(
     column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get closingReminder => $composableBuilder(
+    column: $table.closingReminder,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9388,6 +9667,11 @@ class $$DeviceSettingsTableOrderingComposer
     column: $table.language,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get closingReminder => $composableBuilder(
+    column: $table.closingReminder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DeviceSettingsTableAnnotationComposer
@@ -9431,6 +9715,11 @@ class $$DeviceSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get language =>
       $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<bool> get closingReminder => $composableBuilder(
+    column: $table.closingReminder,
+    builder: (column) => column,
+  );
 }
 
 class $$DeviceSettingsTableTableManager
@@ -9479,6 +9768,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
                 Value<String> language = const Value.absent(),
+                Value<bool> closingReminder = const Value.absent(),
               }) => DeviceSettingsCompanion(
                 id: id,
                 pinHash: pinHash,
@@ -9489,6 +9779,7 @@ class $$DeviceSettingsTableTableManager
                 lastBackupAt: lastBackupAt,
                 theme: theme,
                 language: language,
+                closingReminder: closingReminder,
               ),
           createCompanionCallback:
               ({
@@ -9501,6 +9792,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
                 Value<String> language = const Value.absent(),
+                Value<bool> closingReminder = const Value.absent(),
               }) => DeviceSettingsCompanion.insert(
                 id: id,
                 pinHash: pinHash,
@@ -9511,6 +9803,7 @@ class $$DeviceSettingsTableTableManager
                 lastBackupAt: lastBackupAt,
                 theme: theme,
                 language: language,
+                closingReminder: closingReminder,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

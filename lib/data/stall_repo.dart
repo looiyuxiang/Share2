@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../money/dates.dart';
+import '../money/jadual.dart';
 import 'database.dart';
 import 'qr_rules.dart';
 
@@ -12,6 +13,7 @@ class StallSnapshot {
     required this.places,
     required this.stalls,
     required this.restingNights,
+    this.restReasons = const {},
     required this.qr,
     required this.stock,
     this.qrTotals = const {},
@@ -21,6 +23,9 @@ class StallSnapshot {
   final List<Place> places;
   final List<Stall> stalls;
   final Set<String> restingNights;
+
+  /// Why each resting night was rested, by night key. Missing = no reason.
+  final Map<String, String> restReasons;
 
   /// Single QR payments. The totals typed at pack up are in [qrTotals].
   final List<QrPayment> qr;
@@ -43,6 +48,20 @@ class StallSnapshot {
   }
 
   List<Place> get activePlaces => places.where((p) => !p.archived).toList();
+
+  /// Active places as the jadual logic needs them.
+  List<JadualPlace> get jadual => [
+    for (final p in activePlaces)
+      JadualPlace(id: p.id, name: p.name, days: p.days, closesAt: p.closesAt),
+  ];
+
+  /// Active places on the jadual for [night].
+  List<Place> placesOn(DateTime night) => [
+    for (final j in placesOnJadual(jadual, night)) place(j.id)!,
+  ];
+
+  RestReason restReason(DateTime night) =>
+      RestReason.of(restReasons[nightKey(night)] ?? '');
 }
 
 const emptyProfile = Profile(
@@ -56,10 +75,22 @@ const emptyProfile = Profile(
 );
 
 class PlaceDraft {
-  const PlaceDraft({this.id, required this.name, required this.feeSen});
+  const PlaceDraft({
+    this.id,
+    required this.name,
+    required this.feeSen,
+    this.days = 0,
+    this.closesAt,
+  });
   final int? id;
   final String name;
   final int feeSen;
+
+  /// Jadual weekday bits; see money/jadual.dart.
+  final int days;
+
+  /// Closing time in minutes after midnight, or null.
+  final int? closesAt;
 }
 
 class StallRepo {
@@ -94,6 +125,10 @@ class StallRepo {
       places: places,
       stalls: stalls,
       restingNights: {for (final r in resting) r.night},
+      restReasons: {
+        for (final r in resting)
+          if (r.restReason.isNotEmpty) r.night: r.restReason,
+      },
       qr: [
         for (final q in qr)
           if (q.source != qrTotalSource) q,
@@ -152,6 +187,8 @@ class StallRepo {
                 PlacesCompanion.insert(
                   name: p.name.trim(),
                   feeSen: Value(p.feeSen),
+                  days: Value(p.days),
+                  closesAt: Value(p.closesAt),
                 ),
               ),
         );
@@ -161,6 +198,8 @@ class StallRepo {
           PlacesCompanion(
             name: Value(p.name.trim()),
             feeSen: Value(p.feeSen),
+            days: Value(p.days),
+            closesAt: Value(p.closesAt),
             archived: const Value(false),
           ),
         );
@@ -276,13 +315,19 @@ class StallRepo {
   /// Marking a night "Not selling" keeps its stall records (the HTML deleted
   /// them); unmarking brings them back.
   /// Your own choice, so the night is yours even if the sample marked it.
-  Future<void> setResting(DateTime night, bool resting) => db
+  /// Unmarking clears the reason.
+  Future<void> setResting(
+    DateTime night,
+    bool resting, {
+    RestReason reason = RestReason.none,
+  }) => db
       .into(db.stallNights)
       .insertOnConflictUpdate(
         StallNightsCompanion.insert(
           night: nightKey(night),
           resting: Value(resting),
           sample: const Value(false),
+          restReason: Value(resting ? reason.key : ''),
         ),
       );
 
@@ -294,6 +339,7 @@ class StallRepo {
           night: nightKey(night),
           resting: const Value(true),
           sample: const Value(true),
+          restReason: Value(RestReason.hujan.key),
         ),
         mode: InsertMode.insertOrIgnore,
       );

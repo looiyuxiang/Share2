@@ -72,6 +72,7 @@ class MeScreen extends ConsumerWidget {
               child: ListTile(
                 leading: const Icon(Icons.storefront_outlined),
                 title: Text(S.editStall),
+                subtitle: Text(S.editStallHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/stall'),
               ),
