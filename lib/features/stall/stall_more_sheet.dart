@@ -94,7 +94,7 @@ class _StallMore extends ConsumerWidget {
   }
 
   static String _where(StallBook b, NightResult n) {
-    if (n.resting) return S.restDay;
+    if (n.resting) return b.restLabel(n.date);
     return n.stalls
         .map((s) => b.placeName(s.entry.placeId))
         .where((p) => p.isNotEmpty)

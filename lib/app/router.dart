@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../money/dates.dart';
+
 import '../features/add/add_sheet.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/backup/backup_screen.dart';
@@ -75,7 +77,13 @@ GoRouter buildRouter() => GoRouter(
                 ),
                 GoRoute(
                   path: 'start',
-                  builder: (context, state) => const StartScreen(),
+                  // ?night=YYYY-MM-DD adds a night you forgot to start.
+                  builder: (context, state) => StartScreen(
+                    night: switch (state.uri.queryParameters['night']) {
+                      final k? => parseNightKey(k),
+                      null => null,
+                    },
+                  ),
                 ),
                 GoRoute(
                   path: 'report',

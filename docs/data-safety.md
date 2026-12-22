@@ -47,6 +47,7 @@ If crash reports are later made optional (a switch in Me), change "Optional?" to
 ## Permissions to explain in the listing
 
 - `USE_BIOMETRIC`: only used when the seller turns on fingerprint unlock.
+- `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`: only for the closing-time reminder, which is off until the seller turns it on in Stall details. Made on the phone; nothing is sent anywhere. The app uses inexact alarms, so it does not ask for "Alarms and reminders" (`SCHEDULE_EXACT_ALARM`).
 - No internet permission. Release builds remove `INTERNET` and `ACCESS_NETWORK_STATE` (ML Kit's datatransport library adds them, to send Google usage reports), so nothing can leave the phone. Debug builds keep them for hot reload.
 - When Crashlytics is turned on, internet comes back (step 5 in `lib/app/crash_report.dart`), and ML Kit's usage reports go to Google too. Then also declare for ML Kit: "App info and performance → Diagnostics" and "Device or other IDs", collected, not shared, for analytics. Check Google's current ML Kit data disclosure page first.
 - Camera: receipts are taken with the phone's own camera app (image_picker), so no camera permission is asked for.

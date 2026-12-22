@@ -67,6 +67,7 @@ class LockRepo {
     wrongTries: 0,
     theme: 'system',
     language: 'en',
+    closingReminder: false,
     usageChoice: 'notAsked',
   );
 
@@ -150,6 +151,9 @@ class LockRepo {
 
   Future<void> setLanguage(Language l) =>
       _save(DeviceSettingsCompanion(language: Value(l.code)));
+
+  Future<void> setClosingReminder(bool on) =>
+      _save(DeviceSettingsCompanion(closingReminder: Value(on)));
 
   Future<void> setUsageChoice(UsageChoice choice) =>
       _save(DeviceSettingsCompanion(usageChoice: Value(choice.name)));

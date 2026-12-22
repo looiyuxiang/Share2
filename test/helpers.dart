@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/app/reminders.dart';
 import 'package:share2_money/data/database.dart';
+import 'package:share2_money/money/jadual.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/main.dart';
 
@@ -21,6 +23,7 @@ Future<AppDatabase> pumpApp(
   Future<void> Function(StallRepo repo)? seed,
   List<Override> overrides = const [],
   bool narrow = false,
+  FakeReminders? reminders,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -37,6 +40,9 @@ Future<AppDatabase> pumpApp(
       overrides: [
         databaseProvider.overrideWithValue(db),
         clockProvider.overrideWithValue(clock ?? () => fixed),
+        reminderSchedulerProvider.overrideWithValue(
+          reminders ?? FakeReminders(),
+        ),
         ...overrides,
       ],
       child: const Share2App(),
@@ -154,4 +160,25 @@ Future<void> tapTab(WidgetTester tester, String label) async {
 Future<void> pressBack(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
   await settle(tester);
+}
+
+/// Records reminders instead of setting them on a phone.
+class FakeReminders implements ReminderScheduler {
+  FakeReminders({this.allowed = true});
+  bool allowed;
+  int asked = 0;
+  List<ReminderSlot> slots = const [];
+  int scheduled = 0;
+
+  @override
+  Future<bool> askPermission() async {
+    asked++;
+    return allowed;
+  }
+
+  @override
+  Future<void> schedule(List<ReminderSlot> slots) async {
+    scheduled++;
+    this.slots = slots;
+  }
 }

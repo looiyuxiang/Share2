@@ -79,6 +79,66 @@ class WordsMs implements WordsEn {
   @override
   String get needStallName => 'Beri nama untuk gerai anda';
 
+  // Jadual
+  @override
+  String get editStallHint => 'Tempat, sewa tapak, hari dan peringatan tutup';
+  @override
+  String get jadualDays => 'Hari apa anda berniaga di sini? (jadual)';
+  @override
+  String get closesAt => 'Tutup pukul';
+  @override
+  String get setClosing => 'Tetapkan masa tutup';
+  @override
+  String get clearClosing => 'Tiada masa tutup';
+  @override
+  String get closingReminder => 'Ingatkan saya kira sebelum tutup';
+  @override
+  String get closingReminderHelp =>
+      '30 minit sebelum setiap masa tutup pada hari jadual anda. Hanya di '
+      'telefon ini.';
+  @override
+  String get closingReminderNeedsJadual =>
+      'Pilih hari dan masa tutup untuk satu tempat dahulu.';
+  @override
+  String get reminderOff =>
+      'Pemberitahuan Share2 Money dimatikan. Hidupkan dalam tetapan telefon '
+      'untuk dapat peringatan.';
+  @override
+  String get reminderTitle => 'Dah nak tutup?';
+  @override
+  String reminderBody(List<String> places) =>
+      '${places.join(' dan ')} tutup dalam 30 minit. Kira duit dalam kotak '
+      'dan kemas dalam Share2 Money untuk lihat untung atau rugi.';
+  @override
+  String get reminderChannel => 'Masa tutup';
+  @override
+  String get reminderChannelHelp =>
+      'Peringatan sebelum pasar tutup, pada hari jadual anda';
+  @override
+  String tonightOnJadual(String places) => 'Malam ni: $places';
+  @override
+  String closesAtText(String time) => 'tutup $time';
+  @override
+  List<String> get weekdayShort => const [
+    'Isn',
+    'Sel',
+    'Rab',
+    'Kha',
+    'Jum',
+    'Sab',
+    'Ahd',
+  ];
+  @override
+  List<String> get weekdayLong => const [
+    'Isnin',
+    'Selasa',
+    'Rabu',
+    'Khamis',
+    'Jumaat',
+    'Sabtu',
+    'Ahad',
+  ];
+
   // Stall: tonight
   @override
   String get readyTonight => 'Sedia berniaga malam ini?';
@@ -255,6 +315,21 @@ class WordsMs implements WordsEn {
       'Kos yang dibayar melalui QR masih dikira.';
   @override
   String get restDay => 'Hari rehat';
+  @override
+  String get whyRest => 'Kenapa? (pilihan)';
+  @override
+  String get hujan => 'Hujan';
+  @override
+  String get takBuka => 'Tak buka';
+  @override
+  String get restHujan => 'Hari rehat: hujan';
+  @override
+  String get restTakBuka => 'Hari rehat: tak buka';
+  @override
+  String get addMissedNight => 'Tambah gerai untuk malam ini';
+  @override
+  String get addMissedNightHelp =>
+      'Terlupa mula? Tambah sekarang dengan duit yang anda kira.';
   @override
   String get cashSalesLabel => 'Jualan tunai';
   @override
@@ -616,7 +691,7 @@ class WordsMs implements WordsEn {
       'berniaga.';
   @override
   String get calendarLegend =>
-      '+ untung · − rugi · – hari rehat · tekan satu hari';
+      '+ untung · − rugi · – hari rehat · • hari jadual · tekan satu hari';
   @override
   String get prevMonth => 'Bulan sebelum';
   @override

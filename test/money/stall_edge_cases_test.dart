@@ -71,18 +71,15 @@ void main() {
 
   test('stock split three ways always adds up to the cost', () {
     final nights = [day(2026, 12, 1), day(2026, 12, 2), day(2026, 12, 4)];
-    final spread = spreadStock(
-      [
-        StockBuy(
-          id: 'c',
-          name: 'Cups',
-          date: day(2026, 12, 1),
-          cost: 1000,
-          nights: 3,
-        ),
-      ],
-      nights,
-    );
+    final spread = spreadStock([
+      StockBuy(
+        id: 'c',
+        name: 'Cups',
+        date: day(2026, 12, 1),
+        cost: 1000,
+        nights: 3,
+      ),
+    ], nights);
     final parts = [for (final d in nights) spread.on(d).single.sen];
     expect(parts.reduce((a, b) => a + b), 1000);
     expect(parts.every((p) => p == 333 || p == 334), isTrue);

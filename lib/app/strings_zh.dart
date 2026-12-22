@@ -77,6 +77,59 @@ class WordsZh implements WordsEn {
   @override
   String get needStallName => '请给摊位取个名字';
 
+  // 营业日
+  @override
+  String get editStallHint => '地点、摊位费、营业日和收市提醒';
+  @override
+  String get jadualDays => '哪几天在这里摆摊？';
+  @override
+  String get closesAt => '收市时间';
+  @override
+  String get setClosing => '设定收市时间';
+  @override
+  String get clearClosing => '不设收市时间';
+  @override
+  String get closingReminder => '收市前提醒我算账';
+  @override
+  String get closingReminderHelp => '营业日每次收市前30分钟提醒。只在这部手机上。';
+  @override
+  String get closingReminderNeedsJadual => '请先为一个地点选好营业日和收市时间。';
+  @override
+  String get reminderOff => 'Share2 Money 的通知已关闭。请在手机设置里打开，才能收到提醒。';
+  @override
+  String get reminderTitle => '快收市了？';
+  @override
+  String reminderBody(List<String> places) =>
+      '${places.join('、')} 30分钟后收市。数一数钱箱，在 Share2 Money 收摊，看看赚还是亏。';
+  @override
+  String get reminderChannel => '收市时间';
+  @override
+  String get reminderChannelHelp => '营业日夜市收市前的提醒';
+  @override
+  String tonightOnJadual(String places) => '今晚：$places';
+  @override
+  String closesAtText(String time) => '$time 收市';
+  @override
+  List<String> get weekdayShort => const [
+    '周一',
+    '周二',
+    '周三',
+    '周四',
+    '周五',
+    '周六',
+    '周日',
+  ];
+  @override
+  List<String> get weekdayLong => const [
+    '星期一',
+    '星期二',
+    '星期三',
+    '星期四',
+    '星期五',
+    '星期六',
+    '星期日',
+  ];
+
   // Stall: tonight
   @override
   String get readyTonight => '今晚准备开摊了吗？';
@@ -239,6 +292,20 @@ class WordsZh implements WordsEn {
   String get notSellingHelp => '摊位的数字不算进赚和亏，但会保留。用 QR 付的成本仍然会算。';
   @override
   String get restDay => '休息日';
+  @override
+  String get whyRest => '原因？（可选）';
+  @override
+  String get hujan => '下雨';
+  @override
+  String get takBuka => '夜市没开';
+  @override
+  String get restHujan => '休息日：下雨';
+  @override
+  String get restTakBuka => '休息日：夜市没开';
+  @override
+  String get addMissedNight => '为这一晚补上摊位';
+  @override
+  String get addMissedNightHelp => '忘了开始？现在用你数过的钱补上。';
   @override
   String get cashSalesLabel => '现金销售';
   @override
@@ -560,7 +627,7 @@ class WordsZh implements WordsEn {
   @override
   String get calendarStallEmpty => '开始摆摊后，每晚赚或亏会显示在这里。';
   @override
-  String get calendarLegend => '+ 赚 · − 亏 · – 休息日 · 点一天查看';
+  String get calendarLegend => '+ 赚 · − 亏 · – 休息日 · • 营业日 · 点一天查看';
   @override
   String get prevMonth => '上个月';
   @override

@@ -58,7 +58,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 - **Me → Language:** English (the default), Bahasa Melayu or 中文 (Simplified). Each is full, with no mixing: Profit / Loss, Untung / Rugi, 赚 / 亏. It changes at once, keeps what is half typed, and is remembered on this phone (not in the backup, like the theme).
 - It covers every screen, the money working, dates, date pickers, WhatsApp messages and the CSV export. Old records change too: reasons and split-bill working are saved in English and translated when shown (`lib/app/saved_text.dart`). What you typed and bank text stay as they are.
 - **Adding words:** put them in `strings_en.dart`, `strings_ms.dart` and `strings_zh.dart`. A missing one doesn't compile, and `test/app/strings_test.dart` fails when a language has another one mixed in.
-- Database version 9 (language), with a migration test. The open v1-plan branch (PR 2) also uses version 9: whichever merges second must become version 10.
+- Database version 9 (language), with a migration test.
 - To check: a BM and a Chinese speaker should read the words once on a real phone.
 
 ### Top 3 bugs from the 22 Dec test (23 Dec)
