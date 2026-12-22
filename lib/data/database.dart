@@ -23,6 +23,8 @@ part 'database.g.dart';
 /// 7: device settings: app lock and when the last backup was made (step 6)
 /// 8: the QR picture to show customers; this phone's theme
 /// 9: this phone's language
+/// 10: the weekly jadual (place weekdays and closing time), why you rested,
+///     and the closing-time reminder switch
 /// 12: stalls keep what tonight's goods cost, and if the fee came from the box
 @DriftDatabase(
   tables: [
@@ -95,6 +97,16 @@ class AppDatabase extends _$AppDatabase {
       // Versions 7 and 8 made device_settings without the language.
       if (from >= 7 && from < 9) {
         await m.addColumn(deviceSettings, deviceSettings.language);
+      }
+      // Versions 2 to 9 made places and stall_nights without these.
+      if (from >= 2 && from < 10) {
+        await m.addColumn(places, places.days);
+        await m.addColumn(places, places.closesAt);
+        await m.addColumn(stallNights, stallNights.restReason);
+      }
+      // Versions 7 to 9 made device_settings without the reminder switch.
+      if (from >= 7 && from < 10) {
+        await m.addColumn(deviceSettings, deviceSettings.closingReminder);
       }
       // Versions 2 to 11 made stalls without these.
       if (from >= 2 && from < 12) {

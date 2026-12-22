@@ -6,6 +6,7 @@ import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../money/jadual.dart';
 import '../../money/sen.dart';
 import '../../money/stall.dart';
 import '../common/fields.dart';
@@ -168,6 +169,20 @@ class _Body extends ConsumerWidget {
                 ],
               ),
             ),
+          // A night you forgot to start: add it here, up to tonight.
+          if (!resting &&
+              !date.isAfter(nightDateFor(ref.watch(clockProvider)()))) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.add_circle_outline),
+                title: Text(S.addMissedNight),
+                subtitle: Text(S.addMissedNightHelp),
+                onTap: () =>
+                    context.push('/stall/start?night=${nightKey(date)}'),
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           SwitchListTile(
             title: Text(S.notSelling),
@@ -175,6 +190,38 @@ class _Body extends ConsumerWidget {
             value: resting,
             onChanged: (v) => ref.read(stallRepoProvider).setResting(date, v),
           ),
+          if (resting)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(S.whyRest, style: text.labelLarge),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (r, label) in [
+                        (RestReason.hujan, S.hujan),
+                        (RestReason.takBuka, S.takBuka),
+                      ])
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: book.snap.restReason(date) == r,
+                          onSelected: (on) => ref
+                              .read(stallRepoProvider)
+                              .setResting(
+                                date,
+                                true,
+                                reason: on ? r : RestReason.none,
+                              ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

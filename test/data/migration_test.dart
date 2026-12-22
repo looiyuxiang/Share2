@@ -69,6 +69,45 @@ String _withoutV12Columns(String sql) {
   return old;
 }
 
+/// places as versions 2 to 9 made it, before the weekly schedule.
+String _withoutJadual(String sql) {
+  final old = sql.replaceFirst(
+    ', "days" INTEGER NOT NULL DEFAULT 0, "closes_at" INTEGER NULL',
+    '',
+  );
+  expect(old.contains('days') || old.contains('closes_at'), isFalse);
+  return old;
+}
+
+/// stall_nights as versions 5 to 9 made it, before the rest reason.
+String _withoutRestReason(String sql) {
+  final old = sql.replaceFirst(
+    ', "rest_reason" TEXT NOT NULL DEFAULT \'\'',
+    '',
+  );
+  expect(old.contains('rest_reason'), isFalse);
+  return old;
+}
+
+/// device_settings as versions 7 to 9 made it, before the reminder switch.
+String _withoutReminder(String sql) {
+  final old = sql.replaceFirst(
+    ', "closing_reminder" INTEGER NOT NULL DEFAULT 0 '
+        'CHECK ("closing_reminder" IN (0, 1))',
+    '',
+  );
+  expect(old.contains('closing_reminder'), isFalse);
+  return old;
+}
+
+/// device_settings as [version] made it.
+String _deviceSettingsAt(String sql, int version) {
+  var old = _withoutReminder(sql);
+  if (version < 9) old = _withoutLanguage(old);
+  if (version < 8) old = _withoutTheme(old);
+  return old;
+}
+
 /// SQL for [tables] as [version] made them. Tables that have not changed
 /// since are taken from the current schema.
 Future<List<String>> oldSchema(
@@ -92,11 +131,13 @@ Future<List<String>> oldSchema(
           'qr_payments' when version < 6 => _withoutV6Columns(
             r.read<String>('sql'),
           ),
-          'device_settings' when version < 8 => _withoutTheme(
-            _withoutLanguage(r.read<String>('sql')),
-          ),
-          'device_settings' when version < 9 => _withoutLanguage(
+          'stall_nights' when version < 10 => _withoutRestReason(
             r.read<String>('sql'),
+          ),
+          'places' when version < 10 => _withoutJadual(r.read<String>('sql')),
+          'device_settings' when version < 10 => _deviceSettingsAt(
+            r.read<String>('sql'),
+            version,
           ),
           _ => r.read<String>('sql'),
         },
@@ -121,6 +162,8 @@ const _v5Tables = _v4Tables;
 const _v6Tables = _v5Tables;
 const _v7Tables = [..._v6Tables, 'device_settings'];
 const _v8Tables = [..._v7Tables, 'qr_pictures'];
+const _v9Tables = _v8Tables;
+const _v10Tables = _v9Tables;
 
 /// A phone on [version] with [tables] and the rows in [inserts].
 AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
@@ -317,8 +360,8 @@ void main() {
     expect(await userVersion(db), 12);
   });
 
-  test('9 → 12: old nights keep the profit they showed', () async {
-    final db = phoneAt(9, await oldSchema(_v8Tables, version: 9), const [
+  test('10 → 12: old nights keep the profit they showed', () async {
+    final db = phoneAt(10, await oldSchema(_v10Tables, version: 10), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Kuih', 1)",
       'INSERT INTO stalls (night, float_start_sen, float_end_sen, fee_sen, '
           'cash_for_supplies_sen, started_at) '
@@ -333,4 +376,31 @@ void main() {
     expect(StallBook.from(snap).nights.values.single.profit, 18600);
     expect(await userVersion(db), 12);
   });
+
+  test(
+    '9 → 12: adds the weekly schedule and rest reasons, keeping data',
+    () async {
+      final db = phoneAt(9, await oldSchema(_v9Tables, version: 9), const [
+        "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
+        "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
+        'INSERT INTO device_settings (id, pin_hash, theme, language) '
+            "VALUES (1, 'h', 'dark', 'ms')",
+      ]);
+      addTearDown(db.close);
+
+      final place = await db.select(db.places).getSingle();
+      expect(
+        (place.name, place.feeSen, place.days, place.closesAt),
+        ('Taman Melati', 1500, 0, null),
+      );
+      final night = await db.select(db.stallNights).getSingle();
+      expect((night.resting, night.restReason), (true, ''));
+      final d = await db.select(db.deviceSettings).getSingle();
+      expect(
+        (d.pinHash, d.theme, d.language, d.closingReminder),
+        ('h', 'dark', 'ms', false),
+      );
+      expect(await userVersion(db), 12);
+    },
+  );
 }

@@ -51,6 +51,49 @@ class WordsEn {
   String get removePlace => 'Remove place';
   String get needStallName => 'Give your stall a name';
 
+  // Weekly schedule
+  String get editStallHint => 'Places, fees, days and closing reminder';
+  String get jadualDays => 'Which days do you sell here?';
+  String get closesAt => 'Closes at';
+  String get setClosing => 'Set closing time';
+  String get clearClosing => 'No closing time';
+  String get closingReminder => 'Remind me to count up before closing';
+  String get closingReminderHelp =>
+      '30 minutes before each closing time on your selling days. Only on '
+      'this phone.';
+  String get closingReminderNeedsJadual =>
+      'Pick the days and closing time of a place first.';
+  String get reminderOff =>
+      'Notifications are off for Share2 Money. Turn them on in your phone '
+      'settings to get reminders.';
+  String get reminderTitle => 'Closing soon';
+  String reminderBody(List<String> places) =>
+      '${places.join(' and ')} closes in 30 minutes. Count the cash box and '
+      'pack up in Share2 Money to see your profit or loss.';
+  String get reminderChannel => 'Closing time';
+  String get reminderChannelHelp =>
+      'A reminder before your market closes, on your selling days';
+  String tonightOnJadual(String places) => 'Tonight: $places';
+  String closesAtText(String time) => 'closes $time';
+  List<String> get weekdayShort => const [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+  List<String> get weekdayLong => const [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
   // Stall: tonight
   String get readyTonight => 'Ready to sell tonight?';
   String get startSelling => 'Start selling';
@@ -156,6 +199,14 @@ class WordsEn {
       'Hides the stall numbers from profit and loss but keeps them. '
       'Costs paid by QR still count.';
   String get restDay => 'Rest day';
+  String get whyRest => 'Why? (optional)';
+  String get hujan => 'Rain';
+  String get takBuka => 'Market closed';
+  String get restHujan => 'Rest day: rain';
+  String get restTakBuka => 'Rest day: market closed';
+  String get addMissedNight => 'Add a stall for this night';
+  String get addMissedNightHelp =>
+      'Forgot to start? Add it now with the cash you counted.';
   String get cashSalesLabel => 'Cash sales';
   String get qrSalesLabel => 'QR sales';
   String get salesLabel => 'Sales';
@@ -359,7 +410,8 @@ class WordsEn {
   String get calendarEmptyHint => 'Your nights and spending show here by day.';
   String get calendarStallEmpty =>
       'Your profit and loss nights show here once you start selling.';
-  String get calendarLegend => '+ profit · − loss · – rest day · tap a day';
+  String get calendarLegend =>
+      '+ profit · − loss · – rest day · • selling day · tap a day';
   String get prevMonth => 'Previous month';
   String get nextMonth => 'Next month';
   String get monthConclusion => 'Month conclusion';

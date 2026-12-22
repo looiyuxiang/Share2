@@ -74,6 +74,8 @@ void main() {
     await tapText(tester, S.setUpStall);
     expect(find.text(S.needStallName), findsNothing);
     await tapText(tester, S.save);
+    // The name field is at the top, above the places and schedule.
+    await scrollTo(tester, field(S.stallNameLabel));
     expect(find.text(S.needStallName), findsOneWidget);
     await tester.enterText(field(S.stallNameLabel), 'Kuih Ani');
     await settle(tester);
