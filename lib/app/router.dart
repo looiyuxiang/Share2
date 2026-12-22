@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../money/dates.dart';
@@ -28,6 +29,7 @@ import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
 import '../features/stall/start_screen.dart';
 import 'strings.dart';
+import 'usage.dart';
 
 /// Tabs: Stall, Money, +, Calendar, Me. The + is not a screen: it opens the
 /// add sheet. The four real tabs keep their own state and history.
@@ -180,34 +182,38 @@ final _nightRoute = GoRoute(
 );
 
 /// Bottom bar slot 2 is +; branches 0-1 sit before it and 2-3 after it.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   static const _addSlot = 2;
+  static const _calendarBranch = 2;
 
   int get _selectedSlot => shell.currentIndex < _addSlot
       ? shell.currentIndex
       : shell.currentIndex + 1;
 
-  void _onTap(BuildContext context, int slot) {
+  void _onTap(BuildContext context, WidgetRef ref, int slot) {
     if (slot == _addSlot) {
       showAddSheet(context);
       return;
     }
     final branch = slot < _addSlot ? slot : slot - 1;
+    if (branch == _calendarBranch && branch != shell.currentIndex) {
+      ref.read(usageProvider).count(UsageEvent.calendarOpened);
+    }
     shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedSlot,
-        onDestinationSelected: (slot) => _onTap(context, slot),
+        onDestinationSelected: (slot) => _onTap(context, ref, slot),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: [
           NavigationDestination(

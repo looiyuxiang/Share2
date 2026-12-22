@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/backup.dart';
 import '../../data/database.dart';
 import '../../data/exports.dart';
@@ -92,6 +93,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       return;
     }
     await ref.read(lockRepoProvider).markBackup(now);
+    if (mounted) ref.read(usageProvider).count(UsageEvent.backupSaved);
     _say(S.backupSaved);
   });
 

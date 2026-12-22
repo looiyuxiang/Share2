@@ -69,6 +69,16 @@ String _withoutV12Columns(String sql) {
   return old;
 }
 
+/// device_settings as versions 7 to 10 made it, before the usage choice.
+String _withoutUsage(String sql) {
+  final old = sql.replaceFirst(
+    ', "usage_choice" TEXT NOT NULL DEFAULT \'notAsked\'',
+    '',
+  );
+  expect(old.contains('usage_choice'), isFalse);
+  return old;
+}
+
 /// places as versions 2 to 9 made it, before the weekly schedule.
 String _withoutJadual(String sql) {
   final old = sql.replaceFirst(
@@ -102,7 +112,8 @@ String _withoutReminder(String sql) {
 
 /// device_settings as [version] made it.
 String _deviceSettingsAt(String sql, int version) {
-  var old = _withoutReminder(sql);
+  var old = _withoutUsage(sql);
+  if (version < 10) old = _withoutReminder(old);
   if (version < 9) old = _withoutLanguage(old);
   if (version < 8) old = _withoutTheme(old);
   return old;
@@ -135,7 +146,7 @@ Future<List<String>> oldSchema(
             r.read<String>('sql'),
           ),
           'places' when version < 10 => _withoutJadual(r.read<String>('sql')),
-          'device_settings' when version < 10 => _deviceSettingsAt(
+          'device_settings' when version < 11 => _deviceSettingsAt(
             r.read<String>('sql'),
             version,
           ),
@@ -164,6 +175,7 @@ const _v7Tables = [..._v6Tables, 'device_settings'];
 const _v8Tables = [..._v7Tables, 'qr_pictures'];
 const _v9Tables = _v8Tables;
 const _v10Tables = _v9Tables;
+const _v11Tables = _v10Tables;
 
 /// A phone on [version] with [tables] and the rows in [inserts].
 AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
@@ -331,7 +343,7 @@ void main() {
 
     final d = await db.select(db.deviceSettings).getSingle();
     expect((d.pinHash, d.pinSalt, d.theme), ('h', 's', 'system'));
-    expect(d.language, 'en');
+    expect((d.language, d.usageChoice), ('en', 'notAsked'));
     expect(
       (await db.select(db.profiles).getSingle()).stallName,
       'Kuih Mak Long',
@@ -356,12 +368,13 @@ void main() {
 
     final d = await db.select(db.deviceSettings).getSingle();
     expect((d.pinHash, d.theme, d.language), ('h', 'dark', 'en'));
+    expect(d.usageChoice, 'notAsked');
     expect((await db.select(db.qrPictures).getSingle()).picture, 'AA==');
     expect(await userVersion(db), 12);
   });
 
-  test('10 → 12: old nights keep the profit they showed', () async {
-    final db = phoneAt(10, await oldSchema(_v10Tables, version: 10), const [
+  test('11 → 12: old nights keep the profit they showed', () async {
+    final db = phoneAt(11, await oldSchema(_v11Tables, version: 11), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Kuih', 1)",
       'INSERT INTO stalls (night, float_start_sen, float_end_sen, fee_sen, '
           'cash_for_supplies_sen, started_at) '
@@ -400,6 +413,38 @@ void main() {
         (d.pinHash, d.theme, d.language, d.closingReminder),
         ('h', 'dark', 'ms', false),
       );
+      expect(d.usageChoice, 'notAsked');
+      expect(await userVersion(db), 12);
+    },
+  );
+
+  test(
+    '10 → 12: usage counts start as not asked, keeping the schedule',
+    () async {
+      final db = phoneAt(10, await oldSchema(_v10Tables, version: 10), const [
+        'INSERT INTO places (name, fee_sen, days, closes_at) '
+            "VALUES ('Taman Melati', 1500, 5, 1380)",
+        'INSERT INTO stall_nights (night, resting, rest_reason) '
+            "VALUES ('2026-12-01', 1, 'hujan')",
+        'INSERT INTO device_settings '
+            '(id, pin_hash, theme, language, closing_reminder) '
+            "VALUES (1, 'h', 'dark', 'zh', 1)",
+      ]);
+      addTearDown(db.close);
+
+      final place = await db.select(db.places).getSingle();
+      expect(
+        (place.name, place.feeSen, place.days, place.closesAt),
+        ('Taman Melati', 1500, 5, 1380),
+      );
+      final night = await db.select(db.stallNights).getSingle();
+      expect((night.resting, night.restReason), (true, 'hujan'));
+      final d = await db.select(db.deviceSettings).getSingle();
+      expect(
+        (d.pinHash, d.theme, d.language, d.closingReminder),
+        ('h', 'dark', 'zh', true),
+      );
+      expect(d.usageChoice, 'notAsked');
       expect(await userVersion(db), 12);
     },
   );

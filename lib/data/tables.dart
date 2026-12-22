@@ -244,6 +244,10 @@ class DeviceSettings extends Table {
   BoolColumn get closingReminder =>
       boolean().withDefault(const Constant(false))();
 
+  /// May the app count how it is used: notAsked, yes or no (v11).
+  TextColumn get usageChoice =>
+      text().withDefault(const Constant('notAsked'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
