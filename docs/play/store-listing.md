@@ -44,6 +44,7 @@ FOR YOUR STALL
 - Share the cost of bulk stock across the nights it lasts
 - See past nights on a calendar
 - Show your own payment QR picture to customers
+- Turn on a reminder before closing time
 
 FOR YOUR OWN MONEY
 - Add spending by hand
@@ -100,6 +101,7 @@ UNTUK GERAI ANDA
 - Bahagikan kos stok pukal mengikut bilangan malam ia digunakan
 - Lihat malam-malam lepas dalam kalendar
 - Tunjuk gambar QR bayaran anda kepada pelanggan
+- Hidupkan peringatan sebelum masa tutup
 
 UNTUK DUIT ANDA SENDIRI
 - Tambah perbelanjaan dengan menaip
@@ -156,6 +158,7 @@ Share2 Money 是给马来西亚夜市摊主用的简单记账本。
 - 大批进货的成本，按能用几晚来分摊
 - 在日历上查看过去每一晚
 - 向顾客显示你自己的收款 QR 图片
+- 可开启收摊前提醒
 
 自己的钱
 - 手动添加支出
@@ -184,14 +187,6 @@ Share2 Money 是给马来西亚夜市摊主用的简单记账本。
 请注意
 Share2 Money 只是记账工具，不转账、不提供贷款，也不提供理财建议。结果取决于你输入的数字。读取照片可能会出错，保存前请逐行检查。Share2 Money 与任何银行、电子钱包或通讯应用都没有关联。
 ```
-
-## Add this line only after PR 2 (closing reminder) is in the app
-
-Put it at the end of the stall list.
-
-- English: `- Turn on a reminder before closing time`
-- Bahasa Melayu: `- Hidupkan peringatan sebelum masa tutup`
-- 中文: `- 可开启收摊前提醒`
 
 ## Pictures to make later
 

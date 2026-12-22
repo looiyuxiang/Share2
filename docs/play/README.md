@@ -35,7 +35,7 @@ This puts every file in `docs/` on the web. The repo is already public, so nothi
 
 1. Pay the one-time US$25 and verify your identity.
 2. Create app: "Share2 Money", default language English, app, free.
-3. Follow `docs/release.md` to make the upload key and the `.aab` file (it comes with PR 2).
+3. Follow `docs/release.md` to make the upload key and the `.aab` file.
 4. The app id must be `my.share2.money`. **It can never change after the first upload.** Check `applicationId` in `android/app/build.gradle.kts` before you build.
 5. Google needs target API level 36 for new apps. Flutter 3.50.3 already uses 36, so nothing to change.
 
