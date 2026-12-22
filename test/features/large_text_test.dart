@@ -37,7 +37,7 @@ void main() {
     await tester.enterText(field(S.soldLabel), '140');
     await settle(tester);
     await tapText(tester, S.packUp);
-    expect(find.text('Untung RM1,255.50'), findsWidgets);
+    expect(find.text('Profit RM1,255.50'), findsWidgets);
 
     await tapText(tester, S.tapForWorking);
     await scrollTo(tester, find.text(S.notSelling));

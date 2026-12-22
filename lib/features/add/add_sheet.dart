@@ -69,7 +69,7 @@ class _AddSheet extends ConsumerWidget {
               for (final st in open)
                 ListTile(
                   leading: const Icon(Icons.nightlight_round),
-                  title: const Text(S.addDoneTonight),
+                  title: Text(S.addDoneTonight),
                   subtitle: Text(
                     [
                       book!.placeName(st.placeId?.toString()),

@@ -20,7 +20,7 @@ class NumbersScreen extends ConsumerWidget {
     final month = ref.watch(moneyMonthProvider);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.theNumbers)),
+      appBar: AppBar(title: Text(S.theNumbers)),
       body: SafeArea(
         child: book == null
             ? const Center(child: CircularProgressIndicator())
@@ -28,9 +28,9 @@ class NumbersScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 children: [
                   if (book.isEmpty)
-                    const Card(
+                    Card(
                       child: Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(20),
                         child: Text(S.noMoneyData),
                       ),
                     )

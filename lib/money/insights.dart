@@ -3,6 +3,7 @@
 /// ("Aim for at least 20%", "Cooking 2 more meals could save…").
 library;
 
+import '../app/strings.dart';
 import 'categories.dart';
 import 'dates.dart';
 import 'sen.dart';
@@ -88,10 +89,10 @@ List<Insight> theNumbers(
     final rate = percent(t.net, t.moneyIn);
     out.add(
       Insight(
-        'Savings rate',
+        S.savingsRate,
         t.net >= 0
-            ? 'You kept $rate% of your income: net ${rm(t.net)} ÷ income ${rm(t.moneyIn)}.'
-            : 'You spent more than came in: net ${rm(t.net)} ÷ income ${rm(t.moneyIn)} = −${rate.abs()}%.',
+            ? S.keptWorking(rate, rm(t.net), rm(t.moneyIn))
+            : S.overspentWorking(rate.abs(), rm(t.net), rm(t.moneyIn)),
       ),
     );
   }
@@ -102,9 +103,13 @@ List<Insight> theNumbers(
     final top = cats.first;
     out.add(
       Insight(
-        'Biggest category',
-        '${top.category.label} took ${rm(top.sen)}, which is '
-            '${percent(top.sen, spent)}% of ${rm(spent)} spent.',
+        S.biggestCategory,
+        S.biggestWorking(
+          top.category.label,
+          rm(top.sen),
+          percent(top.sen, spent),
+          rm(spent),
+        ),
       ),
     );
   }
@@ -134,10 +139,16 @@ List<Insight> theNumbers(
     final times = roundDiv(weAvg * 10, wkAvg);
     out.add(
       Insight(
-        'Weekend vs weekday',
-        'On weekends you spend ${rm(weAvg)} a day (${rm(weekend)} ÷ $weekendDays days), '
-            'against ${rm(wkAvg)} on weekdays (${rm(weekday)} ÷ $weekdayDays days): '
-            '${times ~/ 10}.${times % 10}×.',
+        S.weekendVsWeekday,
+        S.weekendWorking(
+          weekendAverage: rm(weAvg),
+          weekend: rm(weekend),
+          weekendDays: weekendDays,
+          weekdayAverage: rm(wkAvg),
+          weekday: rm(weekday),
+          weekdayDays: weekdayDays,
+          times: '${times ~/ 10}.${times % 10}',
+        ),
       ),
     );
   }
@@ -148,8 +159,8 @@ List<Insight> theNumbers(
   if (food > 0) {
     out.add(
       Insight(
-        'Eating out',
-        'Food and drinks cost ${rm(food)}, ${percent(food, spent)}% of ${rm(spent)} spent.',
+        S.eatingOut,
+        S.eatingWorking(rm(food), percent(food, spent), rm(spent)),
       ),
     );
   }
@@ -157,9 +168,13 @@ List<Insight> theNumbers(
   if (fixed > 0) {
     out.add(
       Insight(
-        'Fixed commitments',
-        'Rent and bills took ${rm(fixed)}, ${percent(fixed, spent)}% of spending. '
-            'Day-to-day spending was ${rm(spent - fixed)} = ${rm(spent)} − ${rm(fixed)}.',
+        S.fixedCommitments,
+        S.fixedWorking(
+          rm(fixed),
+          percent(fixed, spent),
+          rm(spent - fixed),
+          rm(spent),
+        ),
       ),
     );
   }
@@ -168,13 +183,7 @@ List<Insight> theNumbers(
   final red = dm.values
       .where((d) => dayColour(d, limit.sen) == DayColour.over)
       .length;
-  out.add(
-    Insight(
-      'Over-limit days',
-      '$red red day${red == 1 ? '' : 's'} this month, each above your daily '
-          'limit of ${rm(limit.sen)}.',
-    ),
-  );
+  out.add(Insight(S.overLimitDays, S.overLimitWorking(red, rm(limit.sen))));
 
   // Payments that came out in two or more months. Grouped by the start of
   // the merchant name, so "(POS) NETFLIX" still matches itself and
@@ -200,10 +209,7 @@ List<Insight> theNumbers(
   if (regular.isNotEmpty) {
     regular.sort();
     out.add(
-      Insight(
-        'Regular payments',
-        'These came out in two or more months: ${regular.take(5).join(', ')}.',
-      ),
+      Insight(S.regularPayments, S.regularWorking(regular.take(5).join(', '))),
     );
   }
   return out;

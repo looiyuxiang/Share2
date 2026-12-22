@@ -107,15 +107,15 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: const Text(S.removeQrAsk),
+        content: Text(S.removeQrAsk),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(S.removeQrPicture),
+            child: Text(S.removeQrPicture),
           ),
         ],
       ),
@@ -133,7 +133,7 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
     final problem = loadProblem(pictureAsync);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.myQrTitle)),
+      appBar: AppBar(title: Text(S.myQrTitle)),
       body: SafeArea(
         child:
             problem ??
@@ -220,12 +220,12 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
                           TextButton.icon(
                             onPressed: _busy ? null : _pick,
                             icon: const Icon(Icons.photo_library_outlined),
-                            label: const Text(S.changeQrPicture),
+                            label: Text(S.changeQrPicture),
                           ),
                           TextButton.icon(
                             onPressed: _busy ? null : _remove,
                             icon: const Icon(Icons.delete_outline),
-                            label: const Text(S.removeQrPicture),
+                            label: Text(S.removeQrPicture),
                           ),
                         ],
                       ),

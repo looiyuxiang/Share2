@@ -10,7 +10,7 @@ reference/ holds the old HTML version. Copy its features, flows and money logic,
 
 ## Rules
 - Calm UI: one main thing per screen, bottom tabs (Stall, Money, +, Calendar, Me), one + button, extra details hidden until tapped. Purple and gold.
-- Text is a BM-English mix (untung/rugi). Money is RM with 2 decimals.
+- Text comes in full English, full Bahasa Melayu and full Simplified Chinese, never mixed; the seller picks in Me. Every new line goes in strings_en.dart, strings_ms.dart and strings_zh.dart (lib/app/). Money is RM with 2 decimals.
 - Always show the working when money is split or profit is calculated.
 - Store money as integer sen, never as double.
 - No paid APIs or AI keys in the app. Paid AI is Pro only, capped, and goes through a server.

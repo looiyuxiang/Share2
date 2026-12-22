@@ -86,7 +86,7 @@ void main() {
     expect(n.profit, 32750 - 2700);
     expect(
       n.working,
-      'Untung RM300.50 = cash RM302.50 + QR RM25.00 − costs RM27.00',
+      'Profit RM300.50 = cash RM302.50 + QR RM25.00 − costs RM27.00',
     );
     expect(b.placeName(n.stalls.single.entry.placeId), 'Taman Melati');
   });

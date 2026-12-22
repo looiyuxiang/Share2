@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app/strings.dart';
 import 'database.dart';
 
 /// PINs are 4 to 6 digits.
@@ -65,6 +66,7 @@ class LockRepo {
     fingerprint: false,
     wrongTries: 0,
     theme: 'system',
+    language: 'en',
   );
 
   Future<DeviceSettingsRow> load() async =>
@@ -144,6 +146,9 @@ class LockRepo {
 
   Future<void> setTheme(AppTheme theme) =>
       _save(DeviceSettingsCompanion(theme: Value(theme.name)));
+
+  Future<void> setLanguage(Language l) =>
+      _save(DeviceSettingsCompanion(language: Value(l.code)));
 }
 
 /// This phone's look. Stored by name.
@@ -161,3 +166,13 @@ final lockRepoProvider = Provider<LockRepo>(
 final deviceSettingsProvider = StreamProvider<DeviceSettingsRow>(
   (ref) => ref.watch(lockRepoProvider).watch(),
 );
+
+/// The language chosen in Me. Anything that keeps words it worked out earlier
+/// watches this, so [S] is already in the new language when it works them out
+/// again. The app redraws every screen on a change (see main.dart).
+final languageProvider = Provider<Language>((ref) {
+  final code = ref.watch(
+    deviceSettingsProvider.select((s) => s.value?.language),
+  );
+  return language = Language.of(code);
+});

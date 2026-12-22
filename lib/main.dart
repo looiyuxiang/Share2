@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,12 +32,33 @@ class _Share2AppState extends ConsumerState<Share2App> {
     super.dispose();
   }
 
+  /// Screens read their words from [S], which doesn't tell them when it
+  /// changes. So on a new language every widget is drawn again, each keeping
+  /// its place: the open tab, scrolling and anything half typed.
+  void _redrawAll() {
+    void redraw(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(redraw);
+    }
+
+    if (mounted) (context as Element).visitChildren(redraw);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Watched first, so S is in the chosen language before anything is built.
+    final lang = ref.watch(languageProvider);
+    ref.listen(languageProvider, (_, _) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _redrawAll());
+    });
     final settings = ref.watch(deviceSettingsProvider).value;
     return MaterialApp.router(
       title: S.appName,
       debugShowCheckedModeBanner: false,
+      locale: Locale(lang.code),
+      supportedLocales: [for (final l in Language.values) Locale(l.code)],
+      // The words Flutter itself shows: date and time pickers, copy and paste.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: switch (settings == null

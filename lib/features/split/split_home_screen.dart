@@ -73,7 +73,7 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
       if (_filter == _Filter.owed && b.settled) return false;
       if (_filter == _Filter.paid && !b.settled) return false;
       if (q.isEmpty) return true;
-      return '${b.bill.title} ${b.people.map((p) => p.name).join(' ')}'
+      return '${b.bill.title} ${b.people.map((p) => p.shownName).join(' ')}'
           .toLowerCase()
           .contains(q);
     }).toList();
@@ -97,7 +97,7 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
           child: ListTile(
             title: LabelValue(b.bill.title, rm(b.total)),
             subtitle: Text(
-              '${S.billLine(dayLabel(b.date), b.payer?.name ?? '', b.people.length)}\n'
+              '${S.billLine(dayLabel(b.date), b.payerName, b.people.length)}\n'
               '${b.settled ? S.allPaidPill : S.paidPill(b.paidBack, n)}',
             ),
             isThreeLine: true,
@@ -108,7 +108,7 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.splitTitle)),
+      appBar: AppBar(title: Text(S.splitTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -125,7 +125,7 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
                   n.set(withSample(ref.read(billDraftProvider)));
                   context.push('/split/new');
                 },
-                child: const Text(S.trySampleReceipt),
+                child: Text(S.trySampleReceipt),
               ),
             ),
             const SizedBox(height: 8),
@@ -134,19 +134,19 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
             Text(S.yourBills, style: text.headlineSmall),
             const SizedBox(height: 8),
             if (bills.isEmpty)
-              const Text(S.noBills)
+              Text(S.noBills)
             else ...[
               TextField(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
                   hintText: S.searchBills,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (v) => setState(() => _q = v),
               ),
               const SizedBox(height: 8),
               ChoiceWrap<_Filter>(
-                options: const [
+                options: [
                   (_Filter.all, S.filterAll),
                   (_Filter.owed, S.filterOwed),
                   (_Filter.paid, S.filterPaid),
@@ -155,8 +155,8 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
                 onSelected: (f) => setState(() => _filter = f),
               ),
               if (shown.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(16),
+                Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Text(S.noBillsMatch),
                 ),
               ...rows,

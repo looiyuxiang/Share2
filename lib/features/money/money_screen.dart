@@ -21,7 +21,7 @@ Future<void> loadSampleMoney(BuildContext context, WidgetRef ref) async {
   if (context.mounted) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text(S.sampleMoneyLoaded)));
+    ).showSnackBar(SnackBar(content: Text(S.sampleMoneyLoaded)));
   }
 }
 
@@ -35,7 +35,7 @@ class MoneyScreen extends ConsumerWidget {
     if (problem != null) return Scaffold(appBar: AppBar(), body: problem);
     final book = bookAsync.value;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.tabMoney)),
+      appBar: AppBar(title: Text(S.tabMoney)),
       body: SafeArea(
         child: book == null
             ? const Center(child: CircularProgressIndicator())
@@ -53,8 +53,8 @@ class MoneyScreen extends ConsumerWidget {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.insights_outlined),
-                        title: const Text(S.theNumbers),
-                        subtitle: const Text(S.theNumbersHint),
+                        title: Text(S.theNumbers),
+                        subtitle: Text(S.theNumbersHint),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push('/money/numbers'),
                       ),
@@ -62,7 +62,7 @@ class MoneyScreen extends ConsumerWidget {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.description_outlined),
-                        title: const Text(S.uploadTitle),
+                        title: Text(S.uploadTitle),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push('/money/upload'),
                       ),
@@ -73,8 +73,8 @@ class MoneyScreen extends ConsumerWidget {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.call_split),
-                      title: const Text(S.splitTitle),
-                      subtitle: const Text(S.yourBills),
+                      title: Text(S.splitTitle),
+                      subtitle: Text(S.yourBills),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push('/split'),
                     ),
@@ -114,12 +114,12 @@ class _EmptyMoney extends ConsumerWidget {
               ),
               onPressed: () => context.push('/money/upload'),
               icon: const Icon(Icons.description_outlined),
-              label: const Text(S.uploadTitle),
+              label: Text(S.uploadTitle),
             ),
             const SizedBox(height: 4),
             TextButton(
               onPressed: () => loadSampleMoney(context, ref),
-              child: const Text(S.trySampleMoney),
+              child: Text(S.trySampleMoney),
             ),
           ],
         ),
@@ -139,12 +139,12 @@ class _SampleBanner extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(S.sampleMoneyBanner),
+          Text(S.sampleMoneyBanner),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => ref.read(moneyRepoProvider).clearSample(),
-              child: const Text(S.clearSampleMoney),
+              child: Text(S.clearSampleMoney),
             ),
           ),
         ],
@@ -196,7 +196,7 @@ class _MonthCard extends ConsumerWidget {
                     Working(change),
                   ],
                   const SizedBox(height: 4),
-                  const Working(S.topUpsNote),
+                  Working(S.topUpsNote),
                 ],
               ),
             ),
@@ -253,9 +253,9 @@ class _WhereItWent extends ConsumerWidget {
     return Card(
       child: ExpansionTile(
         leading: const Icon(Icons.pie_chart_outline),
-        title: const Text(S.whereItWent),
+        title: Text(S.whereItWent),
         subtitle: top.isEmpty
-            ? const Text(S.noSpendingMonth)
+            ? Text(S.noSpendingMonth)
             : Text('${top.first.category.label} ${rm(top.first.sen)}'),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
@@ -300,23 +300,21 @@ class _Recent extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            // At large text the button drops under the title.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    S.recent,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
+                Text(S.recent, style: Theme.of(context).textTheme.titleMedium),
                 TextButton(
                   onPressed: () => context.push('/money/all'),
-                  child: const Text(S.seeAll),
+                  child: Text(S.seeAll),
                 ),
               ],
             ),
             if (list.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Text(S.nothingYet),
               ),
             for (final s in list)

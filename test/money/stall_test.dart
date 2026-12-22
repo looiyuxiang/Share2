@@ -38,7 +38,7 @@ void main() {
       );
       expect(
         n.working,
-        'Untung RM270.50 = cash RM302.50 + QR RM25.00 − costs RM57.00',
+        'Profit RM270.50 = cash RM302.50 + QR RM25.00 − costs RM57.00',
       );
       expect(
         n.costsWorking,
@@ -55,7 +55,7 @@ void main() {
       expect(r.profit, -1500);
       expect(
         r.working,
-        'Rugi RM15.00 = cash RM10.00 + QR RM0.00 − costs RM25.00',
+        'Loss RM15.00 = cash RM10.00 + QR RM0.00 − costs RM25.00',
       );
     });
 
@@ -301,7 +301,7 @@ void main() {
       expect(m.profit, 20501);
       expect(m.profitWorking, '= sales RM260.01 − costs RM55.00');
       expect(m.perNight, 6834); // 6833.67
-      expect(m.perNightWorking, '= RM205.01 ÷ 3 nights (2 untung, 1 rugi)');
+      expect(m.perNightWorking, '= RM205.01 ÷ 3 nights (2 profit, 1 loss)');
       expect(m.best!.date, day(2026, 11, 3));
       expect(m.worst!.date, day(2026, 11, 5));
     });

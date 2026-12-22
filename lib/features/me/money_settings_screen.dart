@@ -64,7 +64,7 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
             salaryThreshold: book.settings.salaryThresholdSen,
           );
     return Scaffold(
-      appBar: AppBar(title: const Text(S.moneySettings)),
+      appBar: AppBar(title: Text(S.moneySettings)),
       body: SafeArea(
         child: Form(
           key: _form,
@@ -80,7 +80,7 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
               ),
               if (auto != null) ...[
                 const SizedBox(height: 4),
-                Working('Auto: ${rm(auto.sen)} = ${auto.working}.'),
+                Working(S.autoLimit(rm(auto.sen), auto.working)),
               ],
               const SizedBox(height: 16),
               MoneyField(

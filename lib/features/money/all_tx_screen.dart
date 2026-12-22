@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../data/money_repo.dart';
 import '../../money/categories.dart';
@@ -21,7 +22,7 @@ List<SavedTx> filterTxs(List<SavedTx> all, String query, TxFilter filter) {
               (filter == TxFilter.moneyIn) ==
                   (s.tx.dir == Direction.moneyIn)) &&
           (q.isEmpty ||
-              '${s.tx.description} ${s.tx.category.label} ${s.bank}'
+              '${savedText(s.tx.description)} ${s.tx.category.label} ${bankName(s.bank)}'
                   .toLowerCase()
                   .contains(q)))
         s,
@@ -72,15 +73,15 @@ class _AllTxScreenState extends ConsumerState<AllTxScreen> {
       TextField(
         controller: _search,
         onChanged: (_) => setState(() {}),
-        decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.search),
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search),
           hintText: S.searchTx,
-          border: OutlineInputBorder(),
+          border: const OutlineInputBorder(),
         ),
       ),
       const SizedBox(height: 8),
       ChoiceWrap<TxFilter>(
-        options: const [
+        options: [
           (TxFilter.all, S.filterAll),
           (TxFilter.moneyOut, S.moneyOut),
           (TxFilter.moneyIn, S.moneyIn),
@@ -94,14 +95,14 @@ class _AllTxScreenState extends ConsumerState<AllTxScreen> {
         '${S.tapTxHint}',
       ),
       if (items.isEmpty)
-        const Padding(
-          padding: EdgeInsets.only(top: 16),
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
           child: Text(S.noMatches),
         ),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.allTransactions)),
+      appBar: AppBar(title: Text(S.allTransactions)),
       body: SafeArea(
         child: ListView.builder(
           padding: const EdgeInsets.all(20),

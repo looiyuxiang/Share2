@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/lock_repo.dart';
 import '../../data/money_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -65,6 +66,7 @@ class MoneyBook {
 }
 
 final moneyBookProvider = Provider<AsyncValue<MoneyBook>>((ref) {
+  ref.watch(languageProvider); // the limit keeps its working in words
   final txs = ref.watch(txsProvider);
   final settings = ref.watch(moneySettingsProvider);
   final now = ref.watch(clockProvider)();

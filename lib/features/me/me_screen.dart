@@ -21,8 +21,9 @@ class MeScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final settings = ref.watch(deviceSettingsProvider).value;
     final theme = settings == null ? AppTheme.system : themeOf(settings);
+    final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text(S.meTitle)),
+      appBar: AppBar(title: Text(S.meTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -54,10 +55,23 @@ class MeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
+            // High up and with every language's own name for itself, so
+            // someone who can't read the current one still finds it.
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.translate),
+                title: Text(S.languageTitle),
+                subtitle: Text(
+                  [for (final l in Language.values) l.ownName].join(' · '),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _pickLanguage(context, ref, lang),
+              ),
+            ),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.storefront_outlined),
-                title: const Text(S.editStall),
+                title: Text(S.editStall),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/stall'),
               ),
@@ -65,8 +79,8 @@ class MeScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.qr_code),
-                title: const Text(S.myQrTitle),
-                subtitle: const Text(S.myQrHint),
+                title: Text(S.myQrTitle),
+                subtitle: Text(S.myQrHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/myqr'),
               ),
@@ -74,8 +88,8 @@ class MeScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.calendar_month_outlined),
-                title: const Text(S.moneySettings),
-                subtitle: const Text(S.moneySettingsHint),
+                title: Text(S.moneySettings),
+                subtitle: Text(S.moneySettingsHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/money'),
               ),
@@ -83,8 +97,8 @@ class MeScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.save_alt),
-                title: const Text(S.backupTitle),
-                subtitle: const Text(S.backupHint),
+                title: Text(S.backupTitle),
+                subtitle: Text(S.backupHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/backup'),
               ),
@@ -92,8 +106,8 @@ class MeScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.lock_outline),
-                title: const Text(S.appLock),
-                subtitle: const Text(S.appLockHint),
+                title: Text(S.appLock),
+                subtitle: Text(S.appLockHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/lock'),
               ),
@@ -101,7 +115,7 @@ class MeScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.contrast),
-                title: const Text(S.themeTitle),
+                title: Text(S.themeTitle),
                 subtitle: Text(themeLabel(theme)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _pickTheme(context, ref, theme),
@@ -110,8 +124,8 @@ class MeScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
-                title: const Text(S.yourData),
-                subtitle: const Text(S.yourDataHint),
+                title: Text(S.yourData),
+                subtitle: Text(S.yourDataHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/me/data'),
               ),
@@ -122,38 +136,61 @@ class MeScreen extends ConsumerWidget {
     );
   }
 
+  static Future<void> _pickLanguage(
+    BuildContext context,
+    WidgetRef ref,
+    Language current,
+  ) async {
+    final picked = await _pick(context, S.languageTitle, current, [
+      for (final l in Language.values) (l, l.ownName),
+    ]);
+    if (picked != null && picked != current) {
+      await ref.read(lockRepoProvider).setLanguage(picked);
+    }
+  }
+
   static Future<void> _pickTheme(
     BuildContext context,
     WidgetRef ref,
     AppTheme current,
   ) async {
-    final picked = await showDialog<AppTheme>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text(S.themeTitle),
-        children: [
-          for (final t in AppTheme.values)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, t),
-              child: Row(
-                children: [
-                  Icon(
-                    t == current
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(child: Text(themeLabel(t))),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
+    final picked = await _pick(context, S.themeTitle, current, [
+      for (final t in AppTheme.values) (t, themeLabel(t)),
+    ]);
     if (picked != null && picked != current) {
       await ref.read(lockRepoProvider).setTheme(picked);
     }
   }
+
+  /// One choice from a short list, in a dialog. Null when closed.
+  static Future<T?> _pick<T>(
+    BuildContext context,
+    String title,
+    T current,
+    List<(T, String)> options,
+  ) => showDialog<T>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(title),
+      children: [
+        for (final (value, label) in options)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, value),
+            child: Row(
+              children: [
+                Icon(
+                  value == current
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                ),
+                const SizedBox(width: 16),
+                Expanded(child: Text(label)),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 String themeLabel(AppTheme t) => switch (t) {

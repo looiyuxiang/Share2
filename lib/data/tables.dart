@@ -216,6 +216,9 @@ class DeviceSettings extends Table {
   /// system, light or dark (v8).
   TextColumn get theme => text().withDefault(const Constant('system'))();
 
+  /// en, ms or zh (v9).
+  TextColumn get language => text().withDefault(const Constant('en'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

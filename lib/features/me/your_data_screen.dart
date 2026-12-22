@@ -26,18 +26,18 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: const Text(S.deleteAllAsk),
+        content: Text(S.deleteAllAsk),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(S.deleteEverything),
+            child: Text(S.deleteEverything),
           ),
         ],
       ),
@@ -47,9 +47,9 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     setState(() => _busy = true);
     try {
       await deleteAllRecords(ref.read(databaseProvider));
-      messenger.showSnackBar(const SnackBar(content: Text(S.allDeleted)));
+      messenger.showSnackBar(SnackBar(content: Text(S.allDeleted)));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text(S.somethingWrong)));
+      messenger.showSnackBar(SnackBar(content: Text(S.somethingWrong)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -60,7 +60,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     final text = Theme.of(context).textTheme;
     final error = Theme.of(context).colorScheme.error;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.yourData)),
+      appBar: AppBar(title: Text(S.yourData)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -93,7 +93,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.policy_outlined),
-                  title: const Text(S.privacyPolicy),
+                  title: Text(S.privacyPolicy),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => launchUrl(
                     Uri.parse(privacyPolicyUrl),
@@ -106,7 +106,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
               clipBehavior: Clip.antiAlias,
               child: ExpansionTile(
                 leading: Icon(Icons.delete_forever_outlined, color: error),
-                title: const Text(S.deleteAll),
+                title: Text(S.deleteAll),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -120,7 +120,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
                     ),
                     onPressed: _busy ? null : _deleteAll,
                     icon: const Icon(Icons.delete_forever_outlined),
-                    label: const Text(S.deleteAll),
+                    label: Text(S.deleteAll),
                   ),
                 ],
               ),

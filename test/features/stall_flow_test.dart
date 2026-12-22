@@ -42,9 +42,9 @@ void main() {
     );
     await tapText(tester, S.packUp);
 
-    expect(find.text('Untung RM255.50'), findsWidgets);
+    expect(find.text('Profit RM255.50'), findsWidgets);
     expect(
-      find.text('Untung RM255.50 = cash RM270.50 + QR RM0.00 − costs RM15.00'),
+      find.text('Profit RM255.50 = cash RM270.50 + QR RM0.00 − costs RM15.00'),
       findsOneWidget,
     );
 
@@ -139,7 +139,7 @@ void main() {
     await settle(tester);
     // 15 Dec 2026 is a Tuesday: a sample night at Taman Melati.
     final cell = find.bySemanticsLabel(
-      RegExp(r'^Tue 15 Dec, (Untung|Rugi) RM'),
+      RegExp(r'^Tue 15 Dec, (Profit|Loss) RM'),
     );
     expect(cell, findsOneWidget);
     await tester.tap(cell);
