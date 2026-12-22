@@ -216,6 +216,10 @@ class DeviceSettings extends Table {
   /// system, light or dark (v8).
   TextColumn get theme => text().withDefault(const Constant('system'))();
 
+  /// May the app count how it is used: notAsked, yes or no (v9).
+  TextColumn get usageChoice =>
+      text().withDefault(const Constant('notAsked'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

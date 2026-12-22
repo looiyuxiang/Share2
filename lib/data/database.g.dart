@@ -5316,6 +5316,18 @@ class $DeviceSettingsTable extends DeviceSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('system'),
   );
+  static const VerificationMeta _usageChoiceMeta = const VerificationMeta(
+    'usageChoice',
+  );
+  @override
+  late final GeneratedColumn<String> usageChoice = GeneratedColumn<String>(
+    'usage_choice',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('notAsked'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5326,6 +5338,7 @@ class $DeviceSettingsTable extends DeviceSettings
     waitUntil,
     lastBackupAt,
     theme,
+    usageChoice,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5390,6 +5403,15 @@ class $DeviceSettingsTable extends DeviceSettings
         theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
       );
     }
+    if (data.containsKey('usage_choice')) {
+      context.handle(
+        _usageChoiceMeta,
+        usageChoice.isAcceptableOrUnknown(
+          data['usage_choice']!,
+          _usageChoiceMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5431,6 +5453,10 @@ class $DeviceSettingsTable extends DeviceSettings
         DriftSqlType.string,
         data['${effectivePrefix}theme'],
       )!,
+      usageChoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}usage_choice'],
+      )!,
     );
   }
 
@@ -5458,6 +5484,9 @@ class DeviceSettingsRow extends DataClass
 
   /// system, light or dark (v8).
   final String theme;
+
+  /// May the app count how it is used: notAsked, yes or no (v9).
+  final String usageChoice;
   const DeviceSettingsRow({
     required this.id,
     required this.pinHash,
@@ -5467,6 +5496,7 @@ class DeviceSettingsRow extends DataClass
     this.waitUntil,
     this.lastBackupAt,
     required this.theme,
+    required this.usageChoice,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5483,6 +5513,7 @@ class DeviceSettingsRow extends DataClass
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
     }
     map['theme'] = Variable<String>(theme);
+    map['usage_choice'] = Variable<String>(usageChoice);
     return map;
   }
 
@@ -5500,6 +5531,7 @@ class DeviceSettingsRow extends DataClass
           ? const Value.absent()
           : Value(lastBackupAt),
       theme: Value(theme),
+      usageChoice: Value(usageChoice),
     );
   }
 
@@ -5517,6 +5549,7 @@ class DeviceSettingsRow extends DataClass
       waitUntil: serializer.fromJson<DateTime?>(json['waitUntil']),
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       theme: serializer.fromJson<String>(json['theme']),
+      usageChoice: serializer.fromJson<String>(json['usageChoice']),
     );
   }
   @override
@@ -5531,6 +5564,7 @@ class DeviceSettingsRow extends DataClass
       'waitUntil': serializer.toJson<DateTime?>(waitUntil),
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'theme': serializer.toJson<String>(theme),
+      'usageChoice': serializer.toJson<String>(usageChoice),
     };
   }
 
@@ -5543,6 +5577,7 @@ class DeviceSettingsRow extends DataClass
     Value<DateTime?> waitUntil = const Value.absent(),
     Value<DateTime?> lastBackupAt = const Value.absent(),
     String? theme,
+    String? usageChoice,
   }) => DeviceSettingsRow(
     id: id ?? this.id,
     pinHash: pinHash ?? this.pinHash,
@@ -5552,6 +5587,7 @@ class DeviceSettingsRow extends DataClass
     waitUntil: waitUntil.present ? waitUntil.value : this.waitUntil,
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
     theme: theme ?? this.theme,
+    usageChoice: usageChoice ?? this.usageChoice,
   );
   DeviceSettingsRow copyWithCompanion(DeviceSettingsCompanion data) {
     return DeviceSettingsRow(
@@ -5569,6 +5605,9 @@ class DeviceSettingsRow extends DataClass
           ? data.lastBackupAt.value
           : this.lastBackupAt,
       theme: data.theme.present ? data.theme.value : this.theme,
+      usageChoice: data.usageChoice.present
+          ? data.usageChoice.value
+          : this.usageChoice,
     );
   }
 
@@ -5582,7 +5621,8 @@ class DeviceSettingsRow extends DataClass
           ..write('wrongTries: $wrongTries, ')
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
-          ..write('theme: $theme')
+          ..write('theme: $theme, ')
+          ..write('usageChoice: $usageChoice')
           ..write(')'))
         .toString();
   }
@@ -5597,6 +5637,7 @@ class DeviceSettingsRow extends DataClass
     waitUntil,
     lastBackupAt,
     theme,
+    usageChoice,
   );
   @override
   bool operator ==(Object other) =>
@@ -5609,7 +5650,8 @@ class DeviceSettingsRow extends DataClass
           other.wrongTries == this.wrongTries &&
           other.waitUntil == this.waitUntil &&
           other.lastBackupAt == this.lastBackupAt &&
-          other.theme == this.theme);
+          other.theme == this.theme &&
+          other.usageChoice == this.usageChoice);
 }
 
 class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
@@ -5621,6 +5663,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
   final Value<DateTime?> waitUntil;
   final Value<DateTime?> lastBackupAt;
   final Value<String> theme;
+  final Value<String> usageChoice;
   const DeviceSettingsCompanion({
     this.id = const Value.absent(),
     this.pinHash = const Value.absent(),
@@ -5630,6 +5673,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.waitUntil = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
+    this.usageChoice = const Value.absent(),
   });
   DeviceSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -5640,6 +5684,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.waitUntil = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
+    this.usageChoice = const Value.absent(),
   });
   static Insertable<DeviceSettingsRow> custom({
     Expression<int>? id,
@@ -5650,6 +5695,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Expression<DateTime>? waitUntil,
     Expression<DateTime>? lastBackupAt,
     Expression<String>? theme,
+    Expression<String>? usageChoice,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5660,6 +5706,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       if (waitUntil != null) 'wait_until': waitUntil,
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (theme != null) 'theme': theme,
+      if (usageChoice != null) 'usage_choice': usageChoice,
     });
   }
 
@@ -5672,6 +5719,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Value<DateTime?>? waitUntil,
     Value<DateTime?>? lastBackupAt,
     Value<String>? theme,
+    Value<String>? usageChoice,
   }) {
     return DeviceSettingsCompanion(
       id: id ?? this.id,
@@ -5682,6 +5730,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       waitUntil: waitUntil ?? this.waitUntil,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       theme: theme ?? this.theme,
+      usageChoice: usageChoice ?? this.usageChoice,
     );
   }
 
@@ -5712,6 +5761,9 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     if (theme.present) {
       map['theme'] = Variable<String>(theme.value);
     }
+    if (usageChoice.present) {
+      map['usage_choice'] = Variable<String>(usageChoice.value);
+    }
     return map;
   }
 
@@ -5725,7 +5777,8 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
           ..write('wrongTries: $wrongTries, ')
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
-          ..write('theme: $theme')
+          ..write('theme: $theme, ')
+          ..write('usageChoice: $usageChoice')
           ..write(')'))
         .toString();
   }
@@ -9217,6 +9270,7 @@ typedef $$DeviceSettingsTableCreateCompanionBuilder =
       Value<DateTime?> waitUntil,
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
+      Value<String> usageChoice,
     });
 typedef $$DeviceSettingsTableUpdateCompanionBuilder =
     DeviceSettingsCompanion Function({
@@ -9228,6 +9282,7 @@ typedef $$DeviceSettingsTableUpdateCompanionBuilder =
       Value<DateTime?> waitUntil,
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
+      Value<String> usageChoice,
     });
 
 class $$DeviceSettingsTableFilterComposer
@@ -9276,6 +9331,11 @@ class $$DeviceSettingsTableFilterComposer
 
   ColumnFilters<String> get theme => $composableBuilder(
     column: $table.theme,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usageChoice => $composableBuilder(
+    column: $table.usageChoice,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9328,6 +9388,11 @@ class $$DeviceSettingsTableOrderingComposer
     column: $table.theme,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get usageChoice => $composableBuilder(
+    column: $table.usageChoice,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DeviceSettingsTableAnnotationComposer
@@ -9368,6 +9433,11 @@ class $$DeviceSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get theme =>
       $composableBuilder(column: $table.theme, builder: (column) => column);
+
+  GeneratedColumn<String> get usageChoice => $composableBuilder(
+    column: $table.usageChoice,
+    builder: (column) => column,
+  );
 }
 
 class $$DeviceSettingsTableTableManager
@@ -9415,6 +9485,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> waitUntil = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
+                Value<String> usageChoice = const Value.absent(),
               }) => DeviceSettingsCompanion(
                 id: id,
                 pinHash: pinHash,
@@ -9424,6 +9495,7 @@ class $$DeviceSettingsTableTableManager
                 waitUntil: waitUntil,
                 lastBackupAt: lastBackupAt,
                 theme: theme,
+                usageChoice: usageChoice,
               ),
           createCompanionCallback:
               ({
@@ -9435,6 +9507,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> waitUntil = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
+                Value<String> usageChoice = const Value.absent(),
               }) => DeviceSettingsCompanion.insert(
                 id: id,
                 pinHash: pinHash,
@@ -9444,6 +9517,7 @@ class $$DeviceSettingsTableTableManager
                 waitUntil: waitUntil,
                 lastBackupAt: lastBackupAt,
                 theme: theme,
+                usageChoice: usageChoice,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

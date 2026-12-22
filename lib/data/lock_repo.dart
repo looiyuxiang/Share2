@@ -65,6 +65,7 @@ class LockRepo {
     fingerprint: false,
     wrongTries: 0,
     theme: 'system',
+    usageChoice: 'notAsked',
   );
 
   Future<DeviceSettingsRow> load() async =>
@@ -144,6 +145,9 @@ class LockRepo {
 
   Future<void> setTheme(AppTheme theme) =>
       _save(DeviceSettingsCompanion(theme: Value(theme.name)));
+
+  Future<void> setUsageChoice(UsageChoice choice) =>
+      _save(DeviceSettingsCompanion(usageChoice: Value(choice.name)));
 }
 
 /// This phone's look. Stored by name.
@@ -152,6 +156,15 @@ enum AppTheme { system, light, dark }
 AppTheme themeOf(DeviceSettingsRow s) => AppTheme.values.firstWhere(
   (t) => t.name == s.theme,
   orElse: () => AppTheme.system,
+);
+
+/// May the app count how it is used. Stored by name.
+enum UsageChoice { notAsked, yes, no }
+
+/// Anything unreadable counts as not asked, so nothing is sent.
+UsageChoice usageChoiceOf(DeviceSettingsRow s) => UsageChoice.values.firstWhere(
+  (c) => c.name == s.usageChoice,
+  orElse: () => UsageChoice.notAsked,
 );
 
 final lockRepoProvider = Provider<LockRepo>(

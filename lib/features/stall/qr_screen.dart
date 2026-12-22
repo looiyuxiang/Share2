@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../app/theme.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
@@ -283,7 +284,9 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
           guessReason: g.reason,
           decision: _decision,
         );
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.qrAdded);
+    Navigator.of(context).pop();
   }
 
   @override

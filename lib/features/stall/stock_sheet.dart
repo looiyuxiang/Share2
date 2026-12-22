@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
@@ -54,6 +55,7 @@ class _StockFormState extends ConsumerState<_StockForm> {
           nights: countOf(_nights),
         );
     if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.stockAdded);
     Navigator.of(context).pop();
     messenger.showSnackBar(const SnackBar(content: Text(S.stockSaved)));
   }

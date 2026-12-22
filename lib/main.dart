@@ -8,6 +8,7 @@ import 'app/strings.dart';
 import 'app/theme.dart';
 import 'data/lock_repo.dart';
 import 'features/lock/lock_gate.dart';
+import 'features/usage/usage_gate.dart';
 
 void main() {
   // PLACEHOLDER until the Firebase project exists: see crash_report.dart.
@@ -47,7 +48,7 @@ class _Share2AppState extends ConsumerState<Share2App> {
         AppTheme.dark => ThemeMode.dark,
       },
       routerConfig: _router,
-      builder: (context, child) => LockGate(child: child!),
+      builder: (context, child) => LockGate(child: UsageGate(child: child!)),
     );
   }
 }

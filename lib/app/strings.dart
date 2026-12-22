@@ -535,6 +535,20 @@ abstract final class S {
     'A backup goes only where you save it.',
     'Uninstalling the app deletes every record on this phone.',
   ];
+  // Usage counts: asked once on first open, then a switch in Me.
+  static const usageAsk = 'Boleh kami kira cara app ini diguna?';
+  static const usageWhat =
+      'This helps us see which screens are hard to use. We count only that a '
+      'thing happened, like "night started" or "bill saved". The counts go to '
+      'Google Firebase with a random ID, your phone model and rough area.';
+  static const usageNever =
+      'Never sent: RM amounts, untung/rugi, names, your places or photos.';
+  static const usageYes = 'Boleh';
+  static const usageNo = 'Tak nak';
+  static const usageLater =
+      'The app works the same either way. Change this anytime in Me.';
+  static const usageSwitch = 'Kira cara app diguna';
+  static const usageSwitchHint = 'Counts only. Never RM, names or photos.';
   static const privacyPolicy = 'Privacy policy';
   static const deleteAll = 'Delete all records';
   static const deleteAllWhy =

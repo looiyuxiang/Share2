@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -62,6 +63,7 @@ class _StartFormState extends ConsumerState<_StartForm> {
           now: now,
         );
     if (!mounted) return;
+    ref.read(usageProvider).count(UsageEvent.nightStarted);
     Navigator.of(context).pop();
     messenger.showSnackBar(const SnackBar(content: Text(S.selamatBerniaga)));
   }
@@ -219,6 +221,10 @@ class _PackUpFormState extends ConsumerState<_PackUpForm> {
         cashTakenSen: senOf(_taken),
         now: now,
       );
+      // The sample stall is only for looking around.
+      if (mounted && !widget.stall.sample) {
+        ref.read(usageProvider).count(UsageEvent.nightPackedUp);
+      }
     }
     if (mounted) Navigator.of(context).pop();
   }

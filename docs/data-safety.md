@@ -25,6 +25,23 @@ Play counts data as "collected" only when it leaves the phone (to us or a third 
 - Deletion: users can't ask us to delete crash reports by ID; Crashlytics deletes them after 90 days. Say so in the policy.
 - Financial info, messages, contacts, photos and files, location, personal info: **not collected**. They are read or kept on the phone only.
 
+## Once usage counts (Firebase Analytics) are switched on
+
+The app asks first ("Boleh kami kira cara app ini diguna?"). Nothing is counted before "Boleh", and a switch in Me turns it off. The code is in `lib/app/usage.dart`; until a Firebase project exists, nobody is asked and nothing is sent.
+
+| Data type | Collected | Shared | Optional? | Why |
+|---|---|---|---|---|
+| App activity → App interactions | Yes | No | Yes | Analytics (which screens are hard to use) |
+| App activity → Other actions (the event names below) | Yes | No | Yes | Analytics |
+| Location → Approximate location (worked out by Google from a masked IP address) | Yes | No | Yes | Analytics |
+| Device or other IDs (Firebase app instance ID) | Yes | No | Yes | Analytics |
+
+- Event names, with no values attached: app_open, stall_setup_done, night_started, night_packed_up, stock_added, qr_added, calendar_opened, bill_started, bill_saved, scan_started, scan_finished, upload_started, upload_finished, backup_saved.
+- Never sent: RM amounts, untung/rugi, names, places, descriptions, photos, statements. The code has no way to attach a value.
+- The advertising ID stays off (`google_analytics_adid_collection_enabled` = false).
+- Firebase also records sessions, screens and first open by itself once the seller agrees. Check Google's list before filling in the form: https://support.google.com/analytics/answer/11582702
+- "Tak nak" stops these counts only. It does not stop ML Kit's own usage reports, which start when the app gets internet: see "Permissions" below.
+
 If crash reports are later made optional (a switch in Me), change "Optional?" to Yes.
 
 ## Permissions to explain in the listing

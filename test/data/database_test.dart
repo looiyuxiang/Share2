@@ -8,7 +8,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final row = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(row.read<int>('user_version'), 8);
-    expect(db.schemaVersion, 8);
+    expect(row.read<int>('user_version'), 9);
+    expect(db.schemaVersion, 9);
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../common/fields.dart';
 import '../../data/lock_repo.dart';
 import '../../data/stall_repo.dart';
@@ -20,6 +21,7 @@ class MeScreen extends ConsumerWidget {
     final places = snap?.activePlaces ?? const [];
     final text = Theme.of(context).textTheme;
     final settings = ref.watch(deviceSettingsProvider).value;
+    final canCount = ref.watch(usageSenderProvider).ready;
     final theme = settings == null ? AppTheme.system : themeOf(settings);
     return Scaffold(
       appBar: AppBar(title: const Text(S.meTitle)),
@@ -107,6 +109,16 @@ class MeScreen extends ConsumerWidget {
                 onTap: () => _pickTheme(context, ref, theme),
               ),
             ),
+            if (canCount && settings != null)
+              Card(
+                child: SwitchListTile(
+                  secondary: const Icon(Icons.insights_outlined),
+                  title: const Text(S.usageSwitch),
+                  subtitle: const Text(S.usageSwitchHint),
+                  value: usageChoiceOf(settings) == UsageChoice.yes,
+                  onChanged: ref.read(usageProvider).choose,
+                ),
+              ),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
