@@ -57,6 +57,34 @@ void main() {
       ),
       findsOneWidget,
     );
+    // RM270.50, RM15.00 and RM255.50 ÷ 40.
+    await scrollTo(tester, find.text('Each = night total ÷ 40 sold'));
+    expect(find.text('RM6.76'), findsOneWidget);
+    expect(find.text('RM0.38'), findsOneWidget);
+    expect(find.text('RM6.39'), findsOneWidget);
+  });
+
+  testWidgets('a red error goes away once the value is right', (tester) async {
+    await pumpApp(tester);
+    await tapText(tester, S.setUpStall);
+    expect(find.text(S.needStallName), findsNothing);
+    await tapText(tester, S.save);
+    expect(find.text(S.needStallName), findsOneWidget);
+    await tester.enterText(field(S.stallNameLabel), 'Kuih Ani');
+    await settle(tester);
+    expect(find.text(S.needStallName), findsNothing);
+    await tapText(tester, S.save);
+
+    await tapText(tester, S.startSelling);
+    await tester.enterText(field(S.floatStart), '50');
+    await tapText(tester, S.startSelling);
+    await letSnackBarGo(tester);
+    await tapText(tester, S.packUp);
+    await tapText(tester, S.packUp);
+    expect(find.text(S.enterAmount), findsOneWidget);
+    await tester.enterText(field(S.floatEnd), '186.50');
+    await settle(tester);
+    expect(find.text(S.enterAmount), findsNothing);
   });
 
   testWidgets('a wrong amount is refused, not guessed', (tester) async {

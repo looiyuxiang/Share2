@@ -306,6 +306,52 @@ void main() {
       expect(m.worst!.date, day(2026, 11, 5));
     });
 
+    test('per item on one night (the 22 Dec test night)', () {
+      final n = calcNight(
+        date: day(2026, 12, 22),
+        qrIn: 840,
+        qrOut: 500,
+        stalls: const [
+          StallEntry(
+            floatStart: 5000,
+            floatEnd: 18650,
+            sold: 30,
+            fee: 1500,
+            cashForSupplies: 620,
+            cashTaken: 500,
+          ),
+        ],
+      );
+      expect(n.perItem!.price, 520); // 15610 ÷ 30 = 520.33
+      expect(n.perItem!.cost, 87); // 2620 ÷ 30 = 87.33
+      expect(n.perItem!.profit, 433); // 12990 ÷ 30
+      expect(n.perItemWorking, 'Each = night total ÷ 30 sold');
+    });
+
+    test('per item on a rugi night is below zero', () {
+      final n = calcNight(
+        date: day(2026, 12, 22),
+        stalls: const [
+          StallEntry(floatStart: 0, floatEnd: 1000, sold: 10, fee: 1500),
+        ],
+      );
+      expect(n.perItem!.profit, -50);
+    });
+
+    test('no per item for the night unless every stall entered it', () {
+      final n = calcNight(
+        date: day(2026, 12, 22),
+        stalls: const [
+          StallEntry(floatStart: 0, floatEnd: 10000, sold: 20),
+          StallEntry(floatStart: 0, floatEnd: 5000),
+        ],
+      );
+      expect(n.perItem, isNull);
+      expect(n.stalls[0].perItem!.price, 500);
+      expect(n.stalls[1].perItem, isNull);
+      expect(calcNight(date: day(2026, 12, 22)).perItem, isNull);
+    });
+
     test('per item sold', () {
       expect(m.sold, 55);
       expect(m.perItem!.price, 473); // 26001 ÷ 55 = 472.75

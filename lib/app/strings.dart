@@ -321,6 +321,8 @@ abstract final class S {
   static const avgPrice = 'Avg price';
   static const costEach = 'Cost each';
   static const profitEach = 'Profit each';
+  static String eachItem(int sold, String price, String cost, String profit) =>
+      '$sold sold. Each: price $price, cost $cost, profit $profit';
   static const bestNight = 'Best night';
   static const worstNight = 'Worst night';
   static const beforeYourTime =

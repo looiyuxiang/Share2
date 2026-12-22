@@ -16,7 +16,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | Me screen finish | Done: show my QR, theme, your data and delete all |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 317 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 321 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
@@ -33,6 +33,13 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 11. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
+
+### Top 3 bugs from the 22 Dec test (23 Dec)
+
+- **Builds on Flutter 3.50.3 again.** Android Gradle Plugin 9.3.1 and Kotlin 2.4.20 (Flutter's own defaults). The PDF reader (`pdfrx`) is now 2.13.1, because the old one doesn't compile on this Flutter. Use Flutter 3.50 or newer from now on.
+- **Red errors go away** as soon as the value is right, on every form. Nothing turns red before the first Save.
+- **Price, cost and profit per item** show on the night's working when Number sold is filled in. With two or more stalls, each stall shows its own, and the night's average shows only when every stall entered a number.
+- Still to do: Flutter 3.50 marks `package:flutter/material.dart` as deprecated in favour of `package:material_ui`. It still works; `flutter analyze` lists it as info only.
 
 ### Accessibility check and release signing (17 Dec)
 

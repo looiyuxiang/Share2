@@ -272,6 +272,7 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
               border: OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
+            autovalidateMode: recheckAfterError,
             validator: (v) =>
                 v == null || v.trim().isEmpty ? S.enterWhatFor : null,
           ),
