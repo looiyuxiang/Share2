@@ -66,6 +66,91 @@ void main() {
     });
   });
 
+  group('stall fee from the box and cost of goods', () {
+    // A food seller: box 100.00, sold 268.00 cash and 145.00 QR. From the box:
+    // fee 15.00, ice and helper 52.00, so 301.00 is left. Chicken and rice
+    // 182.00, paid that morning from her purse.
+    StallEntry kakYah({int supplies = 5200}) => StallEntry(
+      floatStart: 10000,
+      floatEnd: 30100,
+      fee: 1500,
+      feeFromBox: true,
+      cashForSupplies: supplies,
+      goodsCost: 18200,
+    );
+
+    test('the fee is taken off once, and the goods are a cost', () {
+      final n = calcNight(
+        date: day(2026, 12, 15),
+        stalls: [kakYah()],
+        qrIn: 14500,
+      );
+      expect(n.cashSales, 26800);
+      expect(n.sales, 41300);
+      expect(n.costs, 1500 + 5200 + 18200);
+      expect(n.profit, 16400);
+      expect(n.stalls.single.profit, 16400);
+      expect(
+        n.stalls.single.entry.cashWorking,
+        'Cash sales RM268.00 = box at the end RM301.00 − starting cash '
+        'RM100.00 + paid from the box RM52.00 + taken for yourself RM0.00 '
+        '+ stall fee from the box RM15.00',
+      );
+      expect(
+        n.costsWorking,
+        'Costs RM249.00 = stall fee RM15.00 + paid from the box RM52.00 '
+        '+ paid by QR RM0.00 + stock RM0.00 + cost of goods RM182.00',
+      );
+    });
+
+    test('a fee paid another way does not change the cash sales', () {
+      const e = StallEntry(floatStart: 6000, floatEnd: 13400, fee: 1200);
+      expect(e.cashSales, 7400);
+      expect(e.cashWorking, isNot(contains('fee')));
+      final n = calcNight(date: day(2026, 12, 16), stalls: const [e]);
+      expect(n.profit, 6200);
+    });
+
+    test('not packed up yet: a ticked fee is not a sale', () {
+      const e = StallEntry(floatStart: 10000, fee: 1500, feeFromBox: true);
+      expect(e.cashSales, 0);
+    });
+
+    test('two stalls: each has its own fee, goods and profit', () {
+      final n = calcNight(
+        date: day(2026, 12, 20),
+        stalls: [
+          kakYah(),
+          const StallEntry(
+            floatStart: 5000,
+            floatEnd: 15000,
+            fee: 1000,
+            goodsCost: 4000,
+          ),
+        ],
+      );
+      // 268.00 − 249.00, and 100.00 − 50.00
+      expect(n.stalls.map((s) => s.profit), [1900, 5000]);
+      expect(n.goodsCost, 22200);
+      expect(n.profit, 6900);
+    });
+
+    test('the month: goods have their own line, the parts add up', () {
+      final m = stallMonth([
+        calcNight(date: day(2026, 12, 15), stalls: [kakYah()], qrIn: 14500),
+        calcNight(
+          date: day(2026, 12, 17),
+          stalls: [kakYah(supplies: 1000)],
+          qrOut: 700,
+        ),
+      ]);
+      expect(m.goodsCost, 36400);
+      expect(m.fees, 3000);
+      expect(m.otherCosts, 5200 + 1000 + 700);
+      expect(m.goodsCost + m.fees + m.stock + m.otherCosts, m.costs);
+    });
+  });
+
   group('two stalls in one night (matches HTML dayCalc)', () {
     List<StallEntry> stalls({required int soldB}) => [
       const StallEntry(

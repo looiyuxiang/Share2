@@ -23,9 +23,10 @@ class MoneyPad extends StatefulWidget {
     this.warning,
     this.mustFix = false,
     this.optional = false,
+    this.extra,
   });
 
-  /// "Pack up, 1 of 3"
+  /// "Pack up, 1 of 4"
   final String? step;
   final String title;
   final String help;
@@ -46,6 +47,9 @@ class MoneyPad extends StatefulWidget {
 
   /// The main button works with nothing typed: RM0.00.
   final bool optional;
+
+  /// One small question that belongs to this one, just above the amount.
+  final Widget? extra;
 
   @override
   State<MoneyPad> createState() => _MoneyPadState();
@@ -174,11 +178,14 @@ class _MoneyPadState extends State<MoneyPad> {
             );
             final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
             // Too short to pin the keys (a phone on its side): it all scrolls.
-            if (box.maxHeight < 400 + 100 * scale) {
+            // An extra question needs its own room.
+            final extra = widget.extra == null ? 0 : 160 * scale;
+            if (box.maxHeight < 400 + 100 * scale + extra) {
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
                   question,
+                  ?widget.extra,
                   amount,
                   keys,
                   const SizedBox(height: 12),
@@ -196,6 +203,7 @@ class _MoneyPadState extends State<MoneyPad> {
                       child: SingleChildScrollView(child: question),
                     ),
                   ),
+                  ?widget.extra,
                   amount,
                   keys,
                   const SizedBox(height: 12),

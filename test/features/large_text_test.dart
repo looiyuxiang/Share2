@@ -21,7 +21,9 @@ void main() {
     await pumpApp(tester, textScale: 2, narrow: true);
     await tapText(tester, S.setUpStall);
     await tester.enterText(field(S.stallNameLabel), 'Matcha Kita');
+    await scrollTo(tester, field(S.placeName));
     await tester.enterText(field(S.placeName), 'Pasar Malam Taman Melati');
+    await scrollTo(tester, field(S.stallFee));
     await tester.enterText(field(S.stallFee), '15');
     await settle(tester);
     await tapText(tester, S.save);

@@ -206,6 +206,7 @@ void main() {
     await typeKeys(tester, '30');
     await tapText(tester, S.next);
     await tapText(tester, S.nothingPaid);
+    await tapText(tester, S.noGoods);
     await tapText(tester, S.done);
 
     // The other stall: the QR total is for the night, not on top.
@@ -217,6 +218,7 @@ void main() {
     await typeKeys(tester, '45'); // the first key replaces the old total
     await tapText(tester, S.next);
     await tapText(tester, S.nothingPaid);
+    await tapText(tester, S.noGoods);
     // (100 − 50) + (80 − 50) + 45
     expect(find.text('RM125.00'), findsWidgets);
   });

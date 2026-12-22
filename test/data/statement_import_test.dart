@@ -157,6 +157,8 @@ void main() {
       floatEndSen: 5000,
       qrTotalSen: 1600,
       cashForSuppliesSen: 0,
+      feeFromBox: false,
+      goodsCostSen: 0,
       now: DateTime(2026, 12, 15, 23),
     );
     expect(

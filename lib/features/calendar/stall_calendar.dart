@@ -274,6 +274,7 @@ class _ConclusionState extends State<_Conclusion> {
             if (_open) ...[
               row(S.cashSalesLabel, rm(m.cash)),
               row(S.qrSalesLabel, rm(m.qr)),
+              if (m.goodsCost != 0) row(S.goodsCost, rm(m.goodsCost)),
               row(S.stockUsed, rm(m.stock)),
               row(S.stallFees, rm(m.fees)),
               row(S.otherCosts, rm(m.otherCosts)),

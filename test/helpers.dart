@@ -105,12 +105,13 @@ Future<void> startFirstNight(WidgetTester tester, {String cash = '50'}) async {
   await tapText(tester, S.startSelling);
 }
 
-/// Answers the three pack up questions, up to the result.
+/// Answers the four pack up questions, up to the result.
 Future<void> packUpWith(
   WidgetTester tester, {
   required String cash,
   String qr = '',
   String paid = '',
+  String goods = '',
 }) async {
   await tapText(tester, S.packUp);
   await typeKeys(tester, cash);
@@ -118,7 +119,9 @@ Future<void> packUpWith(
   await typeKeys(tester, qr);
   await tapText(tester, qr.isEmpty ? S.noQrTonight : S.next);
   await typeKeys(tester, paid);
-  await tapText(tester, paid.isEmpty ? S.nothingPaid : S.seeResult);
+  await tapText(tester, paid.isEmpty ? S.nothingPaid : S.next);
+  await typeKeys(tester, goods);
+  await tapText(tester, goods.isEmpty ? S.noGoods : S.seeResult);
 }
 
 /// Stall → Nights, report and stock → [item].

@@ -64,6 +64,14 @@ class Stalls extends Table {
   IntColumn get cashForSuppliesSen =>
       integer().withDefault(const Constant(0))();
   IntColumn get cashTakenSen => integer().withDefault(const Constant(0))();
+
+  /// What tonight's goods cost, paid from outside the box: chicken, rice,
+  /// the goods sold (v12).
+  IntColumn get goodsCostSen => integer().withDefault(const Constant(0))();
+
+  /// The stall fee was paid out of the cash box, so that cash is missing from
+  /// the box at the end (v12). Older nights stay as they were: false.
+  BoolColumn get feeFromBox => boolean().withDefault(const Constant(false))();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get packedAt => dateTime().nullable()();
   BoolColumn get sample => boolean().withDefault(const Constant(false))();

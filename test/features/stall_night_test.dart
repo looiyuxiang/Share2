@@ -8,6 +8,7 @@ import 'package:share2_money/data/lock_repo.dart';
 import 'package:share2_money/data/qr_picture_repo.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/features/stall/my_qr_screen.dart';
+import 'package:share2_money/features/stall/stall_book.dart';
 import 'package:share2_money/money/dates.dart';
 
 import '../helpers.dart';
@@ -43,6 +44,8 @@ Future<void> soldBefore(StallRepo repo) async {
     floatEndSen: 15000,
     qrTotalSen: 0,
     cashForSuppliesSen: 0,
+    feeFromBox: false,
+    goodsCostSen: 0,
     now: DateTime(2026, 12, 9, 23),
   );
 }
@@ -50,7 +53,7 @@ Future<void> soldBefore(StallRepo repo) async {
 void main() {
   tearDown(() => language = Language.english);
 
-  testWidgets('a normal night is 1 tap to start and 5 to pack up', (
+  testWidgets('a normal night is 1 tap to start and 6 to pack up', (
     tester,
   ) async {
     await pumpApp(
@@ -80,12 +83,13 @@ void main() {
     await typeKeys(tester, '8.40');
     await tap(S.next);
     await typeKeys(tester, '6.20');
-    await tap(S.seeResult);
+    await tap(S.next);
+    await tap(S.noGoods);
     // 186.50 − 50.00 + 6.20 = 142.70; + 8.40; − (20.00 + 6.20)
     expect(find.text('Profit tonight'), findsOneWidget);
     expect(find.text('RM124.90'), findsNWidgets(2));
     await tap(S.done);
-    expect(taps, 6);
+    expect(taps, 7);
     expect(find.text(S.addDoneTonight), findsOneWidget);
   });
 
@@ -111,7 +115,8 @@ void main() {
     expect(find.text(S.cashLow('RM50.00')), findsOneWidget);
     await tapText(tester, S.next);
     await tapText(tester, S.next); // QR as before
-    await tapText(tester, S.seeResult);
+    await tapText(tester, S.next); // paid from the box as before
+    await tapText(tester, S.noGoods);
     // 40.00 − 50.00 + 6.20 + 8.40 − 26.20
     expect(find.text('Loss tonight'), findsOneWidget);
     expect(find.text('RM21.60'), findsOneWidget);
@@ -175,6 +180,7 @@ void main() {
     await typeKeys(tester, '30');
     await tapText(tester, S.next);
     await tapText(tester, S.nothingPaid);
+    await tapText(tester, S.noGoods);
     // (150 − 50) + 30 − 20, not + 38
     expect(find.text('RM110.00'), findsNWidgets(2));
     await tapText(tester, S.done);
@@ -193,6 +199,79 @@ void main() {
       tester,
       find.text(S.qrUsesTotal('RM37.00', 'RM24.00', 3)), // 8 + 9 + 7
     );
+  });
+
+  testWidgets('the cost of goods, and a fee paid from the box', (tester) async {
+    final db = await pumpApp(tester, seed: soldBefore);
+    Future<int> profit(DateTime night) async => StallBook.from(
+      (await tester.runAsync(() => StallRepo(db).load()))!,
+    ).night(night)!.profit;
+    final tick = find.byType(CheckboxListTile);
+
+    await tapText(tester, S.startSelling);
+    await tapText(tester, S.packUp);
+    // 50.00 start + 268.00 sold − 20.00 fee − 52.00 ice and helper
+    await typeKeys(tester, '246');
+    await tapText(tester, S.next);
+    await typeKeys(tester, '145');
+    await tapText(tester, S.next);
+    expect(find.text(S.paidAskHelpFee), findsOneWidget);
+    expect(find.text(S.feeFromBox('RM20.00')), findsOneWidget);
+    expect(tester.widget<CheckboxListTile>(tick).value, isFalse);
+    await tester.tap(tick);
+    await settle(tester);
+    await typeKeys(tester, '52');
+    await tapText(tester, S.next);
+    expect(find.text(S.goodsAskHelp), findsOneWidget); // no last time yet
+    await typeKeys(tester, '182');
+    await tapText(tester, S.seeResult);
+    // 268.00 + 145.00 − 20.00 − 52.00 − 182.00
+    expect(find.text('RM159.00'), findsNWidgets(2));
+    expect(await profit(day(2026, 12, 16)), 15900);
+    expect(
+      find.text(
+        'Cash sales RM268.00 = box at the end RM246.00 − starting cash '
+        'RM50.00 + paid from the box RM52.00 + taken for yourself RM0.00 '
+        '+ stall fee from the box RM20.00',
+      ),
+      findsOneWidget,
+    );
+
+    // Fix keeps the answers.
+    await tapText(tester, S.fix);
+    await tapText(tester, S.next);
+    await tapText(tester, S.next);
+    expect(tester.widget<CheckboxListTile>(tick).value, isTrue);
+    await tapText(tester, S.next);
+    expect(find.text('RM 182'), findsOneWidget);
+    await tapText(tester, S.seeResult);
+    expect(await profit(day(2026, 12, 16)), 15900);
+  });
+
+  testWidgets('the next night: the fee tick and last cost are remembered', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (repo) async {
+        await soldBefore(repo);
+        final last = (await repo.load()).stalls.single;
+        await repo.updateStall(
+          last.copyWith(feeFromBox: true, goodsCostSen: 18200),
+        );
+      },
+    );
+    await tapText(tester, S.startSelling);
+    await tapText(tester, S.packUp);
+    await typeKeys(tester, '100');
+    await tapText(tester, S.next);
+    await tapText(tester, S.noQrTonight);
+    expect(
+      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+      isTrue,
+    );
+    await tapText(tester, S.nothingPaid);
+    expect(find.textContaining(S.goodsLast('RM182.00')), findsOneWidget);
   });
 
   testWidgets('no QR picture yet: selling offers to add one', (tester) async {
@@ -246,6 +325,8 @@ void main() {
     await tapText(tester, S.next);
     await check('paid');
     await tapText(tester, S.nothingPaid);
+    await check('goods');
+    await tapText(tester, S.noGoods);
     await check('result');
     await tapText(tester, S.addDetails);
     await check('details');

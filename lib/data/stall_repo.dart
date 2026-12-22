@@ -195,13 +195,15 @@ class StallRepo {
         ),
       );
 
-  /// The three answers at pack up. The other numbers of the stall (sold, fee,
-  /// cash taken) stay as they are.
+  /// The answers at pack up. The other numbers of the stall (sold, fee, cash
+  /// taken) stay as they are.
   Future<void> packUp({
     required int stallId,
     required int floatEndSen,
     required int qrTotalSen,
     required int cashForSuppliesSen,
+    required bool feeFromBox,
+    required int goodsCostSen,
     required DateTime now,
   }) => db.transaction(() async {
     final row = db.select(db.stalls)..where((s) => s.id.equals(stallId));
@@ -210,6 +212,8 @@ class StallRepo {
       StallsCompanion(
         floatEndSen: Value(floatEndSen),
         cashForSuppliesSen: Value(cashForSuppliesSen),
+        feeFromBox: Value(feeFromBox),
+        goodsCostSen: Value(goodsCostSen),
         packedAt: Value(now),
       ),
     );

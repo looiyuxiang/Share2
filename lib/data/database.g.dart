@@ -1243,6 +1243,33 @@ class $StallsTable extends Stalls with TableInfo<$StallsTable, Stall> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _goodsCostSenMeta = const VerificationMeta(
+    'goodsCostSen',
+  );
+  @override
+  late final GeneratedColumn<int> goodsCostSen = GeneratedColumn<int>(
+    'goods_cost_sen',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _feeFromBoxMeta = const VerificationMeta(
+    'feeFromBox',
+  );
+  @override
+  late final GeneratedColumn<bool> feeFromBox = GeneratedColumn<bool>(
+    'fee_from_box',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fee_from_box" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _startedAtMeta = const VerificationMeta(
     'startedAt',
   );
@@ -1290,6 +1317,8 @@ class $StallsTable extends Stalls with TableInfo<$StallsTable, Stall> {
     feeSen,
     cashForSuppliesSen,
     cashTakenSen,
+    goodsCostSen,
+    feeFromBox,
     startedAt,
     packedAt,
     sample,
@@ -1379,6 +1408,24 @@ class $StallsTable extends Stalls with TableInfo<$StallsTable, Stall> {
         ),
       );
     }
+    if (data.containsKey('goods_cost_sen')) {
+      context.handle(
+        _goodsCostSenMeta,
+        goodsCostSen.isAcceptableOrUnknown(
+          data['goods_cost_sen']!,
+          _goodsCostSenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fee_from_box')) {
+      context.handle(
+        _feeFromBoxMeta,
+        feeFromBox.isAcceptableOrUnknown(
+          data['fee_from_box']!,
+          _feeFromBoxMeta,
+        ),
+      );
+    }
     if (data.containsKey('started_at')) {
       context.handle(
         _startedAtMeta,
@@ -1448,6 +1495,14 @@ class $StallsTable extends Stalls with TableInfo<$StallsTable, Stall> {
         DriftSqlType.int,
         data['${effectivePrefix}cash_taken_sen'],
       )!,
+      goodsCostSen: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goods_cost_sen'],
+      )!,
+      feeFromBox: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}fee_from_box'],
+      )!,
       startedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}started_at'],
@@ -1483,6 +1538,14 @@ class Stall extends DataClass implements Insertable<Stall> {
   final int feeSen;
   final int cashForSuppliesSen;
   final int cashTakenSen;
+
+  /// What tonight's goods cost, paid from outside the box: chicken, rice,
+  /// the goods sold (v12).
+  final int goodsCostSen;
+
+  /// The stall fee was paid out of the cash box, so that cash is missing from
+  /// the box at the end (v12). Older nights stay as they were: false.
+  final bool feeFromBox;
   final DateTime startedAt;
   final DateTime? packedAt;
   final bool sample;
@@ -1497,6 +1560,8 @@ class Stall extends DataClass implements Insertable<Stall> {
     required this.feeSen,
     required this.cashForSuppliesSen,
     required this.cashTakenSen,
+    required this.goodsCostSen,
+    required this.feeFromBox,
     required this.startedAt,
     this.packedAt,
     required this.sample,
@@ -1518,6 +1583,8 @@ class Stall extends DataClass implements Insertable<Stall> {
     map['fee_sen'] = Variable<int>(feeSen);
     map['cash_for_supplies_sen'] = Variable<int>(cashForSuppliesSen);
     map['cash_taken_sen'] = Variable<int>(cashTakenSen);
+    map['goods_cost_sen'] = Variable<int>(goodsCostSen);
+    map['fee_from_box'] = Variable<bool>(feeFromBox);
     map['started_at'] = Variable<DateTime>(startedAt);
     if (!nullToAbsent || packedAt != null) {
       map['packed_at'] = Variable<DateTime>(packedAt);
@@ -1542,6 +1609,8 @@ class Stall extends DataClass implements Insertable<Stall> {
       feeSen: Value(feeSen),
       cashForSuppliesSen: Value(cashForSuppliesSen),
       cashTakenSen: Value(cashTakenSen),
+      goodsCostSen: Value(goodsCostSen),
+      feeFromBox: Value(feeFromBox),
       startedAt: Value(startedAt),
       packedAt: packedAt == null && nullToAbsent
           ? const Value.absent()
@@ -1566,6 +1635,8 @@ class Stall extends DataClass implements Insertable<Stall> {
       feeSen: serializer.fromJson<int>(json['feeSen']),
       cashForSuppliesSen: serializer.fromJson<int>(json['cashForSuppliesSen']),
       cashTakenSen: serializer.fromJson<int>(json['cashTakenSen']),
+      goodsCostSen: serializer.fromJson<int>(json['goodsCostSen']),
+      feeFromBox: serializer.fromJson<bool>(json['feeFromBox']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       packedAt: serializer.fromJson<DateTime?>(json['packedAt']),
       sample: serializer.fromJson<bool>(json['sample']),
@@ -1585,6 +1656,8 @@ class Stall extends DataClass implements Insertable<Stall> {
       'feeSen': serializer.toJson<int>(feeSen),
       'cashForSuppliesSen': serializer.toJson<int>(cashForSuppliesSen),
       'cashTakenSen': serializer.toJson<int>(cashTakenSen),
+      'goodsCostSen': serializer.toJson<int>(goodsCostSen),
+      'feeFromBox': serializer.toJson<bool>(feeFromBox),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'packedAt': serializer.toJson<DateTime?>(packedAt),
       'sample': serializer.toJson<bool>(sample),
@@ -1602,6 +1675,8 @@ class Stall extends DataClass implements Insertable<Stall> {
     int? feeSen,
     int? cashForSuppliesSen,
     int? cashTakenSen,
+    int? goodsCostSen,
+    bool? feeFromBox,
     DateTime? startedAt,
     Value<DateTime?> packedAt = const Value.absent(),
     bool? sample,
@@ -1616,6 +1691,8 @@ class Stall extends DataClass implements Insertable<Stall> {
     feeSen: feeSen ?? this.feeSen,
     cashForSuppliesSen: cashForSuppliesSen ?? this.cashForSuppliesSen,
     cashTakenSen: cashTakenSen ?? this.cashTakenSen,
+    goodsCostSen: goodsCostSen ?? this.goodsCostSen,
+    feeFromBox: feeFromBox ?? this.feeFromBox,
     startedAt: startedAt ?? this.startedAt,
     packedAt: packedAt.present ? packedAt.value : this.packedAt,
     sample: sample ?? this.sample,
@@ -1640,6 +1717,12 @@ class Stall extends DataClass implements Insertable<Stall> {
       cashTakenSen: data.cashTakenSen.present
           ? data.cashTakenSen.value
           : this.cashTakenSen,
+      goodsCostSen: data.goodsCostSen.present
+          ? data.goodsCostSen.value
+          : this.goodsCostSen,
+      feeFromBox: data.feeFromBox.present
+          ? data.feeFromBox.value
+          : this.feeFromBox,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       packedAt: data.packedAt.present ? data.packedAt.value : this.packedAt,
       sample: data.sample.present ? data.sample.value : this.sample,
@@ -1659,6 +1742,8 @@ class Stall extends DataClass implements Insertable<Stall> {
           ..write('feeSen: $feeSen, ')
           ..write('cashForSuppliesSen: $cashForSuppliesSen, ')
           ..write('cashTakenSen: $cashTakenSen, ')
+          ..write('goodsCostSen: $goodsCostSen, ')
+          ..write('feeFromBox: $feeFromBox, ')
           ..write('startedAt: $startedAt, ')
           ..write('packedAt: $packedAt, ')
           ..write('sample: $sample')
@@ -1678,6 +1763,8 @@ class Stall extends DataClass implements Insertable<Stall> {
     feeSen,
     cashForSuppliesSen,
     cashTakenSen,
+    goodsCostSen,
+    feeFromBox,
     startedAt,
     packedAt,
     sample,
@@ -1696,6 +1783,8 @@ class Stall extends DataClass implements Insertable<Stall> {
           other.feeSen == this.feeSen &&
           other.cashForSuppliesSen == this.cashForSuppliesSen &&
           other.cashTakenSen == this.cashTakenSen &&
+          other.goodsCostSen == this.goodsCostSen &&
+          other.feeFromBox == this.feeFromBox &&
           other.startedAt == this.startedAt &&
           other.packedAt == this.packedAt &&
           other.sample == this.sample);
@@ -1712,6 +1801,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
   final Value<int> feeSen;
   final Value<int> cashForSuppliesSen;
   final Value<int> cashTakenSen;
+  final Value<int> goodsCostSen;
+  final Value<bool> feeFromBox;
   final Value<DateTime> startedAt;
   final Value<DateTime?> packedAt;
   final Value<bool> sample;
@@ -1726,6 +1817,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
     this.feeSen = const Value.absent(),
     this.cashForSuppliesSen = const Value.absent(),
     this.cashTakenSen = const Value.absent(),
+    this.goodsCostSen = const Value.absent(),
+    this.feeFromBox = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.packedAt = const Value.absent(),
     this.sample = const Value.absent(),
@@ -1741,6 +1834,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
     this.feeSen = const Value.absent(),
     this.cashForSuppliesSen = const Value.absent(),
     this.cashTakenSen = const Value.absent(),
+    this.goodsCostSen = const Value.absent(),
+    this.feeFromBox = const Value.absent(),
     required DateTime startedAt,
     this.packedAt = const Value.absent(),
     this.sample = const Value.absent(),
@@ -1758,6 +1853,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
     Expression<int>? feeSen,
     Expression<int>? cashForSuppliesSen,
     Expression<int>? cashTakenSen,
+    Expression<int>? goodsCostSen,
+    Expression<bool>? feeFromBox,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? packedAt,
     Expression<bool>? sample,
@@ -1774,6 +1871,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
       if (cashForSuppliesSen != null)
         'cash_for_supplies_sen': cashForSuppliesSen,
       if (cashTakenSen != null) 'cash_taken_sen': cashTakenSen,
+      if (goodsCostSen != null) 'goods_cost_sen': goodsCostSen,
+      if (feeFromBox != null) 'fee_from_box': feeFromBox,
       if (startedAt != null) 'started_at': startedAt,
       if (packedAt != null) 'packed_at': packedAt,
       if (sample != null) 'sample': sample,
@@ -1791,6 +1890,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
     Value<int>? feeSen,
     Value<int>? cashForSuppliesSen,
     Value<int>? cashTakenSen,
+    Value<int>? goodsCostSen,
+    Value<bool>? feeFromBox,
     Value<DateTime>? startedAt,
     Value<DateTime?>? packedAt,
     Value<bool>? sample,
@@ -1806,6 +1907,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
       feeSen: feeSen ?? this.feeSen,
       cashForSuppliesSen: cashForSuppliesSen ?? this.cashForSuppliesSen,
       cashTakenSen: cashTakenSen ?? this.cashTakenSen,
+      goodsCostSen: goodsCostSen ?? this.goodsCostSen,
+      feeFromBox: feeFromBox ?? this.feeFromBox,
       startedAt: startedAt ?? this.startedAt,
       packedAt: packedAt ?? this.packedAt,
       sample: sample ?? this.sample,
@@ -1845,6 +1948,12 @@ class StallsCompanion extends UpdateCompanion<Stall> {
     if (cashTakenSen.present) {
       map['cash_taken_sen'] = Variable<int>(cashTakenSen.value);
     }
+    if (goodsCostSen.present) {
+      map['goods_cost_sen'] = Variable<int>(goodsCostSen.value);
+    }
+    if (feeFromBox.present) {
+      map['fee_from_box'] = Variable<bool>(feeFromBox.value);
+    }
     if (startedAt.present) {
       map['started_at'] = Variable<DateTime>(startedAt.value);
     }
@@ -1870,6 +1979,8 @@ class StallsCompanion extends UpdateCompanion<Stall> {
           ..write('feeSen: $feeSen, ')
           ..write('cashForSuppliesSen: $cashForSuppliesSen, ')
           ..write('cashTakenSen: $cashTakenSen, ')
+          ..write('goodsCostSen: $goodsCostSen, ')
+          ..write('feeFromBox: $feeFromBox, ')
           ..write('startedAt: $startedAt, ')
           ..write('packedAt: $packedAt, ')
           ..write('sample: $sample')
@@ -2225,7 +2336,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
   final int sen;
   final bool moneyIn;
 
-  /// screenshot, statement, hand, sample
+  /// screenshot, statement, hand, sample, or total: the one QR total typed
+  /// at pack up (see NightQr)
   final String source;
 
   /// business, personal, unsure
@@ -6737,6 +6849,8 @@ typedef $$StallsTableCreateCompanionBuilder =
       Value<int> feeSen,
       Value<int> cashForSuppliesSen,
       Value<int> cashTakenSen,
+      Value<int> goodsCostSen,
+      Value<bool> feeFromBox,
       required DateTime startedAt,
       Value<DateTime?> packedAt,
       Value<bool> sample,
@@ -6753,6 +6867,8 @@ typedef $$StallsTableUpdateCompanionBuilder =
       Value<int> feeSen,
       Value<int> cashForSuppliesSen,
       Value<int> cashTakenSen,
+      Value<int> goodsCostSen,
+      Value<bool> feeFromBox,
       Value<DateTime> startedAt,
       Value<DateTime?> packedAt,
       Value<bool> sample,
@@ -6831,6 +6947,16 @@ class $$StallsTableFilterComposer
 
   ColumnFilters<int> get cashTakenSen => $composableBuilder(
     column: $table.cashTakenSen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goodsCostSen => $composableBuilder(
+    column: $table.goodsCostSen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get feeFromBox => $composableBuilder(
+    column: $table.feeFromBox,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6927,6 +7053,16 @@ class $$StallsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get goodsCostSen => $composableBuilder(
+    column: $table.goodsCostSen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get feeFromBox => $composableBuilder(
+    column: $table.feeFromBox,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get startedAt => $composableBuilder(
     column: $table.startedAt,
     builder: (column) => ColumnOrderings(column),
@@ -7010,6 +7146,16 @@ class $$StallsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get goodsCostSen => $composableBuilder(
+    column: $table.goodsCostSen,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get feeFromBox => $composableBuilder(
+    column: $table.feeFromBox,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => column);
 
@@ -7081,6 +7227,8 @@ class $$StallsTableTableManager
                 Value<int> feeSen = const Value.absent(),
                 Value<int> cashForSuppliesSen = const Value.absent(),
                 Value<int> cashTakenSen = const Value.absent(),
+                Value<int> goodsCostSen = const Value.absent(),
+                Value<bool> feeFromBox = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> packedAt = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
@@ -7095,6 +7243,8 @@ class $$StallsTableTableManager
                 feeSen: feeSen,
                 cashForSuppliesSen: cashForSuppliesSen,
                 cashTakenSen: cashTakenSen,
+                goodsCostSen: goodsCostSen,
+                feeFromBox: feeFromBox,
                 startedAt: startedAt,
                 packedAt: packedAt,
                 sample: sample,
@@ -7111,6 +7261,8 @@ class $$StallsTableTableManager
                 Value<int> feeSen = const Value.absent(),
                 Value<int> cashForSuppliesSen = const Value.absent(),
                 Value<int> cashTakenSen = const Value.absent(),
+                Value<int> goodsCostSen = const Value.absent(),
+                Value<bool> feeFromBox = const Value.absent(),
                 required DateTime startedAt,
                 Value<DateTime?> packedAt = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
@@ -7125,6 +7277,8 @@ class $$StallsTableTableManager
                 feeSen: feeSen,
                 cashForSuppliesSen: cashForSuppliesSen,
                 cashTakenSen: cashTakenSen,
+                goodsCostSen: goodsCostSen,
+                feeFromBox: feeFromBox,
                 startedAt: startedAt,
                 packedAt: packedAt,
                 sample: sample,

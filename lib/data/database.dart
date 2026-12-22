@@ -23,6 +23,7 @@ part 'database.g.dart';
 /// 7: device settings: app lock and when the last backup was made (step 6)
 /// 8: the QR picture to show customers; this phone's theme
 /// 9: this phone's language
+/// 12: stalls keep what tonight's goods cost, and if the fee came from the box
 @DriftDatabase(
   tables: [
     Profiles,
@@ -45,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +95,11 @@ class AppDatabase extends _$AppDatabase {
       // Versions 7 and 8 made device_settings without the language.
       if (from >= 7 && from < 9) {
         await m.addColumn(deviceSettings, deviceSettings.language);
+      }
+      // Versions 2 to 11 made stalls without these.
+      if (from >= 2 && from < 12) {
+        await m.addColumn(stalls, stalls.goodsCostSen);
+        await m.addColumn(stalls, stalls.feeFromBox);
       }
     },
     beforeOpen: (details) async {

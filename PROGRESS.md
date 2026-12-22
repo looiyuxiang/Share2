@@ -34,6 +34,15 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Cost of goods and stall fee at pack up (23 Dec)
+
+- **A 4th question at pack up: what did tonight's goods cost?** Chicken, rice, or the goods sold, paid from outside the cash box. Before this, a food seller's profit left out the biggest cost. It says when bought stock is already counted for the night, and what was typed last time. Nothing to add is one tap.
+- **The stall fee is taken off once.** A tick on question 3 says the fee was paid from the box; cash sales then add it back. Before, a fee paid from the box was missing from the count and was a cost too. The tick is remembered for each place.
+- **The stall fee box says it is for one night,** with a hint to divide a monthly or yearly fee.
+- Both show in the working, the month breakdown, the CSV export and Fix this stall. Old nights keep the profit they showed.
+- Database version 12 (stalls: cost of goods, fee from the box), with a migration test. 10 and 11 are kept for the weekly jadual and usage counts.
+- Tested with 3 pretend sellers, not real ones. The new BM and Chinese words still need a reader.
+
 ### Easier stall night (22 Dec)
 
 - **One hand, few taps.** The one gold button is always at the bottom. Start is 1 tap: the place, its fee and the starting cash are remembered, with Change beside each. While selling, the page shows your QR.
