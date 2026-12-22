@@ -32,11 +32,12 @@ class Places extends Table {
   IntColumn get feeSen => integer().withDefault(const Constant(0))();
 
   /// The jadual: which weekdays you sell here, as bits. Monday is 1,
-  /// Tuesday 2, Wednesday 4 ... Sunday 64. 0 = not on a fixed day (v9).
+  /// Tuesday 2, Wednesday 4 ... Sunday 64. 0 = not on a fixed day (v10).
   IntColumn get days => integer().withDefault(const Constant(0))();
 
   /// When the pasar closes, in minutes after midnight (23:00 = 1380).
-  /// Before noon means after midnight, e.g. 30 = 12:30am. Null = not set (v9).
+  /// Before 4am means after midnight, e.g. 30 = 12:30am. Null = not set
+  /// (v10).
   IntColumn get closesAt => integer().nullable()();
 
   /// Hidden from pickers but kept, so old nights keep their place name.
@@ -53,7 +54,7 @@ class StallNights extends Table {
   /// it (v5). Marking the night yourself makes it yours.
   BoolColumn get sample => boolean().withDefault(const Constant(false))();
 
-  /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v9).
+  /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v10).
   TextColumn get restReason => text().withDefault(const Constant(''))();
 
   @override
@@ -92,7 +93,8 @@ class QrPayments extends Table {
   IntColumn get sen => integer()();
   BoolColumn get moneyIn => boolean()();
 
-  /// screenshot, statement, hand, sample
+  /// screenshot, statement, hand, sample, or total: the one QR total typed
+  /// at pack up (see NightQr)
   TextColumn get source => text()();
 
   /// business, personal, unsure
@@ -227,7 +229,10 @@ class DeviceSettings extends Table {
   /// system, light or dark (v8).
   TextColumn get theme => text().withDefault(const Constant('system'))();
 
-  /// Remind me to pack up and count before each jadual closing time (v9).
+  /// en, ms or zh (v9).
+  TextColumn get language => text().withDefault(const Constant('en'))();
+
+  /// Remind me to pack up and count before each jadual closing time (v10).
   BoolColumn get closingReminder =>
       boolean().withDefault(const Constant(false))();
 

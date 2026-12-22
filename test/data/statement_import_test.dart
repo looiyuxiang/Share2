@@ -142,6 +142,33 @@ void main() {
     expect(await money.load(), isEmpty);
   });
 
+  test('the QR total typed at pack up is never paired or added to', () async {
+    await setUpStall();
+    final id = await stall.startStall(
+      night: day(2026, 12, 15),
+      placeId: null,
+      floatStartSen: 5000,
+      feeSen: 0,
+      now: DateTime(2026, 12, 15, 18),
+    );
+    // Two customers paid RM8.00 each.
+    await stall.packUp(
+      stallId: id,
+      floatEndSen: 5000,
+      qrTotalSen: 1600,
+      cashForSuppliesSen: 0,
+      now: DateTime(2026, 12, 15, 23),
+    );
+    expect(
+      await importer.tags([row('DUITNOW QR RECEIVE', 1600, Direction.moneyIn)]),
+      [QrTag.newPayment],
+    );
+    await importer.add(statement, source: TxSource.pdf, now: now);
+    final book = StallBook.from(await stall.load());
+    expect(book.night(day(2026, 12, 15))!.qrIn, 1600); // not 3200
+    expect(book.qrIn(day(2026, 12, 15)).payments, 1600); // 8.00 + 8.00
+  });
+
   test('sample payments never pair with a real statement', () async {
     await setUpStall();
     await stall.addQr(

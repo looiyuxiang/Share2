@@ -26,18 +26,26 @@ void main() {
     await settle(tester);
     await tapText(tester, S.save);
 
-    await tapText(tester, S.startSelling);
-    await tester.enterText(field(S.floatStart), '50');
+    final place = find.byIcon(Icons.place_outlined);
+    await scrollTo(tester, place);
+    await tester.tap(place);
     await settle(tester);
-    await tapText(tester, S.startSelling);
-    await letSnackBarGo(tester);
+    await tapText(tester, S.noPlace);
+    await scrollTo(tester, place);
+    await tester.tap(place);
+    await settle(tester);
+    await tapText(tester, 'Pasar Malam Taman Melati');
+    await startFirstNight(tester);
+    await openMore(tester, S.boughtStock);
+    await pressBack(tester);
 
-    await tapText(tester, S.packUp);
-    await tester.enterText(field(S.floatEnd), '1320.50');
+    await packUpWith(tester, cash: '1320.50');
+    expect(find.text('RM1,255.50'), findsWidgets);
+    await tapText(tester, S.addDetails);
     await tester.enterText(field(S.soldLabel), '140');
     await settle(tester);
-    await tapText(tester, S.packUp);
-    expect(find.text('Untung RM1,255.50'), findsWidgets);
+    await tapText(tester, S.save);
+    await tapText(tester, S.done);
 
     await tapText(tester, S.tapForWorking);
     await scrollTo(tester, find.text(S.notSelling));

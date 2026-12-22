@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../data/bill_repo.dart';
 import '../../data/stall_repo.dart';
@@ -61,7 +62,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
         .save(d, date: dayOf(now), now: now);
     _n.startOver();
     if (!mounted) return;
-    messenger.showSnackBar(const SnackBar(content: Text(S.billSaved)));
+    messenger.showSnackBar(SnackBar(content: Text(S.billSaved)));
     context.pushReplacement('/split/bill/$id');
   }
 
@@ -71,7 +72,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
     if (rows == null || !mounted) return;
     final scan = parseReceipt(rows);
     if (scan.items.isEmpty) {
-      messenger.showSnackBar(const SnackBar(content: Text(S.noItemsFound)));
+      messenger.showSnackBar(SnackBar(content: Text(S.noItemsFound)));
       return;
     }
     _replace(withScan(ref.read(billDraftProvider), scan));
@@ -98,7 +99,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.splitTitle),
+        title: Text(S.splitTitle),
         actions: [
           PopupMenuButton<String>(
             onSelected: (v) {
@@ -112,7 +113,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               }
               if (v == 'sample') _replace(withSample(d));
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'camera', child: Text(S.scanReceipt)),
               PopupMenuItem(
                 value: 'gallery',
@@ -133,10 +134,10 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               key: ValueKey('title$_generation'),
               initialValue: d.title,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: S.billTitleLabel,
                 hintText: S.billTitleHint,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (v) => _update((d) => d.copyWith(title: v)),
             ),
@@ -154,7 +155,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
             _PeopleChips(draft: d),
             if (d.people.length > 1) ...[
               const SizedBox(height: 4),
-              const Working(S.holdToRename),
+              Working(S.holdToRename),
             ],
             const SizedBox(height: 16),
             if (d.items.isEmpty)
@@ -164,7 +165,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(S.noItems),
+                      Text(S.noItems),
                       const SizedBox(height: 12),
                       MainButton(
                         label: S.scanReceipt,
@@ -173,11 +174,11 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                       ),
                       TextButton(
                         onPressed: () => _scan(PhotoFrom.gallery),
-                        child: const Text(S.receiptFromGallery),
+                        child: Text(S.receiptFromGallery),
                       ),
                       TextButton(
                         onPressed: () => _replace(withSample(d)),
-                        child: const Text(S.trySampleReceipt),
+                        child: Text(S.trySampleReceipt),
                       ),
                     ],
                   ),
@@ -189,7 +190,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               child: TextButton.icon(
                 onPressed: () => showItemSheet(context, null),
                 icon: const Icon(Icons.add),
-                label: const Text(S.addItem),
+                label: Text(S.addItem),
               ),
             ),
             const SizedBox(height: 8),
@@ -199,13 +200,13 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
               key: ValueKey('payer${d.people.length}$_generation'),
               initialValue: d.payerId,
               isExpanded: true,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: S.whoPaid,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final p in d.people)
-                  DropdownMenuItem(value: p.id, child: Text(p.name)),
+                  DropdownMenuItem(value: p.id, child: Text(p.shownName)),
               ],
               onChanged: (v) => _update((d) => d.copyWith(payerId: v)),
             ),
@@ -230,27 +231,27 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                     backgroundColor: personColour(d, share.personId),
                   ),
                   title: LabelValue(
-                    d.person(share.personId).name,
+                    d.person(share.personId).shownName,
                     rm(share.sen),
                   ),
                   subtitle: Text(
                     share.isPayer
                         ? S.paidTheBill
-                        : S.pays(d.person(d.payerId).name),
+                        : S.pays(d.person(d.payerId).shownName),
                   ),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   children: [
                     for (final l in share.lines)
                       SizedBox(
                         width: double.infinity,
-                        child: LabelValue(l.label, rm(l.sen)),
+                        child: LabelValue(workingLabel(l.label), rm(l.sen)),
                       ),
                   ],
                 ),
               ),
             if (split.shares.isNotEmpty) ...[
               const SizedBox(height: 4),
-              const Working(S.roundingNote),
+              Working(S.roundingNote),
             ],
             const SizedBox(height: 20),
             MainButton(
@@ -259,7 +260,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
             ),
             if (!d.canSave && d.items.isNotEmpty) ...[
               const SizedBox(height: 6),
-              const Center(child: Working(S.tapAllFirst)),
+              Center(child: Working(S.tapAllFirst)),
             ],
           ],
         ),
@@ -291,7 +292,7 @@ class _ScanCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
-            const Text(S.scannedCheck),
+            Text(S.scannedCheck),
             if (sub != null && sub != items) ...[
               const SizedBox(height: 8),
               Working(S.itemsVsSubtotal(rm(items), rm(sub))),
@@ -334,7 +335,7 @@ class _SampleReceiptCard extends StatelessWidget {
     final mono = Theme.of(context).textTheme.bodyMedium;
     return Card(
       child: ExpansionTile(
-        title: const Text(S.sampleReceipt),
+        title: Text(S.sampleReceipt),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           Text(sampleShop, style: Theme.of(context).textTheme.titleMedium),
@@ -350,11 +351,11 @@ class _SampleReceiptCard extends StatelessWidget {
           const Divider(),
           SizedBox(
             width: double.infinity,
-            child: LabelValue('Subtotal', senText(t.food)),
+            child: LabelValue(S.subtotal, senText(t.food)),
           ),
           SizedBox(
             width: double.infinity,
-            child: LabelValue('Service charge 10%', senText(t.service)),
+            child: LabelValue('${S.serviceCharge} 10%', senText(t.service)),
           ),
           SizedBox(
             width: double.infinity,
@@ -364,7 +365,7 @@ class _SampleReceiptCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: LabelValue(
-              'TOTAL',
+              S.receiptTotalLine,
               'RM ${senText(t.total)}',
               style: mono?.copyWith(fontWeight: FontWeight.w700),
             ),
@@ -398,7 +399,7 @@ class _PeopleChips extends ConsumerWidget {
                   avatar: CircleAvatar(
                     backgroundColor: personColour(draft, p.id),
                   ),
-                  label: Text(p.name),
+                  label: Text(p.shownName),
                   selected: draft.tapperId == p.id,
                   onSelected: (_) =>
                       n.update((d) => d.copyWith(tapperId: p.id)),
@@ -408,7 +409,7 @@ class _PeopleChips extends ConsumerWidget {
           ),
         ActionChip(
           avatar: const Icon(Icons.person_add_alt),
-          label: const Text(S.addFriend),
+          label: Text(S.addFriend),
           onPressed: () => _addFriend(context, ref),
         ),
       ],
@@ -443,13 +444,13 @@ class _PeopleChips extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text(S.rename),
+              title: Text(S.rename),
               onTap: () => Navigator.pop(ctx, 'rename'),
             ),
             if (!p.isMe)
               ListTile(
                 leading: const Icon(Icons.person_remove_outlined),
-                title: const Text(S.remove),
+                title: Text(S.remove),
                 onTap: () => Navigator.pop(ctx, 'remove'),
               ),
           ],
@@ -459,7 +460,7 @@ class _PeopleChips extends ConsumerWidget {
     if (!context.mounted) return;
     if (choice == 'remove') n.update((d) => d.removePerson(p.id));
     if (choice == 'rename') {
-      final name = await _askName(context, S.rename, p.name, const []);
+      final name = await _askName(context, S.rename, p.shownName, const []);
       if (name != null && name.trim().isNotEmpty) {
         n.update((d) => d.renamePerson(p.id, name));
       }
@@ -487,7 +488,7 @@ Future<String?> _askName(
               controller: c,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: S.friendName),
+              decoration: InputDecoration(labelText: S.friendName),
               onSubmitted: (v) => Navigator.pop(ctx, v),
             ),
             if (suggestions.isNotEmpty) ...[
@@ -508,13 +509,10 @@ Future<String?> _askName(
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text(S.cancel),
-        ),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(S.cancel)),
         TextButton(
           onPressed: () => Navigator.pop(ctx, c.text),
-          child: const Text(S.save),
+          child: Text(S.save),
         ),
       ],
     ),
@@ -540,7 +538,7 @@ class _ItemCard extends ConsumerWidget {
             : personColour(draft, personId),
       ),
     );
-    final names = item.taps.map((t) => draft.person(t).name).join(', ');
+    final names = item.taps.map((t) => draft.person(t).shownName).join(', ');
 
     return Card(
       color: item.full
@@ -688,9 +686,9 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
           controller: _name,
           autofocus: widget.item == null,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: S.itemName,
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 16),
@@ -699,7 +697,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
         CountField(controller: _qty, label: S.itemQty, required: true, min: 1),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text(S.sharedDish),
+          title: Text(S.sharedDish),
           value: _shared,
           onChanged: (v) => setState(() => _shared = v),
         ),
@@ -715,7 +713,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
                 Navigator.of(context).pop();
               },
               icon: const Icon(Icons.delete_outline),
-              label: const Text(S.removeItem),
+              label: Text(S.removeItem),
             ),
           ),
       ],
@@ -804,14 +802,14 @@ class _ChargesCardState extends ConsumerState<_ChargesCard> {
     );
     return Card(
       child: ExpansionTile(
-        title: const Text(S.chargesTitle),
+        title: Text(S.chargesTitle),
         subtitle: ch.service + ch.sst > 0
             ? Text('${rm(ch.service)} + ${rm(ch.sst)}')
             : null,
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           ChoiceWrap<ChargeMode>(
-            options: const [
+            options: [
               (ChargeMode.amounts, S.chargesAmounts),
               (ChargeMode.rates, S.chargesRates),
             ],

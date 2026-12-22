@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/database.dart';
@@ -23,7 +24,7 @@ String qrWhen(QrPayment q) => q.hasTime
     : dayLabel(parseNightKey(q.night));
 
 String qrLabel(QrPayment q) =>
-    q.description.isEmpty ? S.qrPayments : q.description;
+    q.description.isEmpty ? S.qrPayments : savedText(q.description);
 
 /// QR payments: the ones to check first, each with Business and Personal
 /// buttons; the checked ones one tap away.
@@ -42,19 +43,19 @@ class QrScreen extends ConsumerWidget {
     final checked = all.where((q) => !needsCheck(q)).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.qrPayments)),
+      appBar: AppBar(title: Text(S.qrPayments)),
       body: SafeArea(
         child: book == null
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const Working(S.qrHow),
+                  Working(S.qrHow),
                   const SizedBox(height: 12),
                   if (all.isEmpty)
-                    const Card(
+                    Card(
                       child: Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(20),
                         child: Text(S.noQr),
                       ),
                     )
@@ -64,8 +65,8 @@ class QrScreen extends ConsumerWidget {
                       style: text.titleLarge,
                     ),
                     if (toCheck.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(S.allChecked),
                       ),
                     for (final q in toCheck) _ToCheck(q: q),
@@ -96,7 +97,7 @@ class QrScreen extends ConsumerWidget {
                     ),
                     onPressed: () => showAddQrSheet(context),
                     icon: const Icon(Icons.add),
-                    label: const Text(S.addQr),
+                    label: Text(S.addQr),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
@@ -105,7 +106,7 @@ class QrScreen extends ConsumerWidget {
                     ),
                     onPressed: () => context.push('/stall/screenshots'),
                     icon: const Icon(Icons.screenshot_outlined),
-                    label: const Text(S.addScreenshots),
+                    label: Text(S.addScreenshots),
                   ),
                 ],
               ),
@@ -138,7 +139,7 @@ class _ToCheck extends ConsumerWidget {
               subtitle: [
                 qrWhen(q),
                 if (q.source == 'statement') S.fromStatement,
-                if (q.guessReason.isNotEmpty) q.guessReason,
+                if (q.guessReason.isNotEmpty) savedText(q.guessReason),
               ].join(' · '),
               amount: qrAmount(q),
             ),
@@ -148,11 +149,11 @@ class _ToCheck extends ConsumerWidget {
               children: [
                 FilledButton(
                   onPressed: () => repo.decideQr(q.id, 'business'),
-                  child: const Text(S.markBusiness),
+                  child: Text(S.markBusiness),
                 ),
                 OutlinedButton(
                   onPressed: () => repo.decideQr(q.id, 'personal'),
-                  child: const Text(S.markPersonal),
+                  child: Text(S.markPersonal),
                 ),
               ],
             ),
@@ -181,7 +182,7 @@ Future<void> showQrSheet(BuildContext context, QrPayment q) => showFormSheet(
           Text('${qrWhen(q)} · ${qrAmount(q)}'),
           const SizedBox(height: 16),
           ChoiceWrap<String?>(
-            options: const [
+            options: [
               ('business', S.markBusiness),
               ('personal', S.markPersonal),
             ],
@@ -196,7 +197,7 @@ Future<void> showQrSheet(BuildContext context, QrPayment q) => showFormSheet(
                 foregroundColor: Theme.of(ctx).extension<MoneyColors>()!.rugi,
               ),
               onPressed: () => then(repo.deleteQr(q.id)),
-              child: const Text(S.deleteQr),
+              child: Text(S.deleteQr),
             ),
           ],
         ],
@@ -258,31 +259,58 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text(S.cancel),
+              child: Text(S.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text(S.addAnyway),
+              child: Text(S.addAnyway),
             ),
           ],
         ),
       );
       if (go != true) return;
     }
+    if (!mounted) return;
+    final night = nightDateFor(_at);
+    final typed = ref.read(stallBookProvider).value?.qrIn(night);
+    var newTotal = 0;
+    if (typed != null &&
+        typed.usesTotal &&
+        _dir == Direction.moneyIn &&
+        _decision == 'business') {
+      final inside = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text(S.inTotalAsk(rm(typed.total!))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(S.inTotalNo),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(S.inTotalYes),
+            ),
+          ],
+        ),
+      );
+      if (inside == null) return;
+      if (!inside) newTotal = typed.total! + sen;
+    }
     final desc = _desc.text.trim();
     final g = guessBusiness(desc, _dir, sen);
-    await ref
-        .read(stallRepoProvider)
-        .addQr(
-          at: _at,
-          sen: sen,
-          moneyIn: _dir == Direction.moneyIn,
-          source: 'hand',
-          description: desc,
-          guess: g.guess.name,
-          guessReason: g.reason,
-          decision: _decision,
-        );
+    final repo = ref.read(stallRepoProvider);
+    await repo.addQr(
+      at: _at,
+      sen: sen,
+      moneyIn: _dir == Direction.moneyIn,
+      source: 'hand',
+      description: desc,
+      guess: g.guess.name,
+      guessReason: g.reason,
+      decision: _decision,
+    );
+    if (newTotal > 0) await repo.setQrTotal(nightKey(night), newTotal);
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -297,7 +325,7 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
           Text(S.addQr, style: text.titleLarge),
           const SizedBox(height: 16),
           ChoiceWrap<Direction>(
-            options: const [
+            options: [
               (Direction.moneyIn, S.customerPaid),
               (Direction.moneyOut, S.iPaid),
             ],
@@ -315,15 +343,15 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _desc,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: S.whatForOptional,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event),
-            title: const Text(S.date),
+            title: Text(S.date),
             subtitle: Text(dayLabel(_at, year: true)),
             onTap: () async {
               final now = ref.read(clockProvider)();
@@ -349,7 +377,7 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.schedule),
-            title: const Text(S.time),
+            title: Text(S.time),
             subtitle: Text(timeLabel(_at)),
             onTap: () async {
               final t = await showTimePicker(
@@ -371,7 +399,7 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
           ),
           const SizedBox(height: 8),
           ChoiceWrap<String>(
-            options: const [
+            options: [
               ('business', S.markBusiness),
               ('personal', S.markPersonal),
             ],

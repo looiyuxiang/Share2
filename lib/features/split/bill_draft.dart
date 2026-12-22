@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../import/receipt_parser.dart';
 import '../../money/sen.dart';
@@ -12,6 +13,9 @@ class DraftPerson {
   final bool isMe;
 
   DraftPerson withName(String n) => DraftPerson(id: id, name: n, isMe: isMe);
+
+  /// The name to show: "Me" follows the language chosen.
+  String get shownName => personName(name, isMe: isMe);
 }
 
 class DraftItem {

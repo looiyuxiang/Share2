@@ -90,7 +90,7 @@ class _PinPadState extends State<PinPad> {
         const SizedBox(height: 12),
         Semantics(
           liveRegion: true,
-          label: '${_pin.length} of 6',
+          label: S.pinTyped(_pin.length),
           excludeSemantics: true,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

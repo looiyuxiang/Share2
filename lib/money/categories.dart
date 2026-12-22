@@ -6,21 +6,23 @@
 /// like stall supplies (ice).
 library;
 
-enum Category {
-  income('Income'),
-  topUp('Top-up'),
-  food('Food & drinks'),
-  groceries('Groceries'),
-  transport('Transport'),
-  shopping('Shopping'),
-  bills('Bills'),
-  rent('Rent & home'),
-  fun('Fun & subscriptions'),
-  transfers('Transfers'),
-  others('Others');
+import '../app/strings.dart';
 
-  const Category(this.label);
-  final String label;
+enum Category {
+  income,
+  topUp,
+  food,
+  groceries,
+  transport,
+  shopping,
+  bills,
+  rent,
+  fun,
+  transfers,
+  others;
+
+  /// Its name in the language chosen.
+  String get label => S.categoryName(this);
 
   /// Rent and bills don't count toward the daily limit.
   bool get fixed => this == bills || this == rent;

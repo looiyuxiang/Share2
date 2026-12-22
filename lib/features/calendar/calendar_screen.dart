@@ -30,13 +30,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.calendarTitle)),
+      appBar: AppBar(title: Text(S.calendarTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
             ChoiceWrap<CalendarView>(
-              options: const [
+              options: [
                 (CalendarView.stall, S.calendarStall),
                 (CalendarView.money, S.calendarMoney),
               ],

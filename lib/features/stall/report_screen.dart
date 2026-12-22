@@ -22,7 +22,7 @@ class ReportScreen extends ConsumerWidget {
     final book = bookAsync.value;
     final now = ref.watch(clockProvider)();
     return Scaffold(
-      appBar: AppBar(title: const Text(S.reportTitle)),
+      appBar: AppBar(title: Text(S.reportTitle)),
       body: book == null
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
@@ -79,7 +79,7 @@ class _Body extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       children: [
         section(S.bestSpots, S.bestSpotsSub, [
-          if (ranks.isEmpty) const Text(S.bestSpotsEmpty),
+          if (ranks.isEmpty) Text(S.bestSpotsEmpty),
           for (final r in ranks) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +128,7 @@ class _Body extends ConsumerWidget {
         ]),
         section(S.trend, S.trendSub, [
           if (trend.working == null)
-            const Text(S.trendEmpty)
+            Text(S.trendEmpty)
           else ...[
             Text(
               '${trend.percent! >= 0 ? '▲' : '▼'} ${trend.percent!.abs()}%',
@@ -139,7 +139,7 @@ class _Body extends ConsumerWidget {
           ],
         ]),
         section(S.stockInUse, null, [
-          if (stock.isEmpty) const Text(S.stockInUseEmpty),
+          if (stock.isEmpty) Text(S.stockInUseEmpty),
           for (final s in stock) ...[
             Row(
               children: [

@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/strings.dart';
+import '../../data/database.dart';
+import '../../data/stall_repo.dart';
+import '../../money/dates.dart';
+import '../../money/sen.dart';
+import '../common/bottom_action.dart';
+import '../common/fields.dart';
+import '../common/money_pad.dart';
+import 'night_lines.dart';
+import 'stall_book.dart';
+import 'stall_sheets.dart';
+
+/// Opens pack up. With two or more stalls open it asks which one first.
+Future<void> openPackUp(BuildContext context, StallBook book) async {
+  final open = book.openStalls;
+  if (open.isEmpty) return;
+  final id = open.length == 1
+      ? open.single.id
+      : await showFormSheet<int>(
+          context,
+          (ctx) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(S.whichStall, style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              for (final s in open)
+                ListTile(
+                  minTileHeight: 64,
+                  leading: const Icon(Icons.storefront_outlined),
+                  title: Text(book.stallName(s)),
+                  subtitle: Text(timeLabel(s.startedAt)),
+                  onTap: () => Navigator.pop(ctx, s.id),
+                ),
+            ],
+          ),
+        );
+  if (id != null && context.mounted) await context.push('/packup/$id');
+}
+
+/// Pack up: three money questions, one on each page, then the result.
+class PackUpScreen extends ConsumerWidget {
+  const PackUpScreen({super.key, required this.stallId});
+  final int stallId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookAsync = ref.watch(stallBookProvider);
+    final book = bookAsync.value;
+    final stall = book?.stall(stallId);
+    if (stall == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(S.packUp)),
+        body:
+            loadProblem(bookAsync) ??
+            Center(
+              child: book == null
+                  ? const CircularProgressIndicator()
+                  : Text(S.nothingThisNight),
+            ),
+      );
+    }
+    return _PackUp(book: book!, stall: stall);
+  }
+}
+
+class _PackUp extends ConsumerStatefulWidget {
+  const _PackUp({required this.book, required this.stall});
+  final StallBook book;
+  final Stall stall;
+
+  @override
+  ConsumerState<_PackUp> createState() => _PackUpState();
+}
+
+class _PackUpState extends ConsumerState<_PackUp>
+    with SingleTickerProviderStateMixin {
+  static const _cash = 0, _qr = 1, _paid = 2, _result = 3;
+
+  /// Each new question slides in. Until it has, taps do nothing, so a double
+  /// tap on Next can't answer the next question too.
+  late final _slide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+    value: 1,
+  );
+  late final DateTime _night = parseNightKey(widget.stall.night);
+  late final int _qrBefore = widget.book.qrIn(_night).sen;
+  late final bool _hadTotal = widget.book.qrIn(_night).usesTotal;
+
+  int _step = _cash;
+  bool _busy = false;
+  late final _typed = [
+    _textOf(widget.stall.floatEndSen),
+    _textOf(_qrBefore == 0 ? null : _qrBefore),
+    _textOf(
+      widget.stall.cashForSuppliesSen == 0
+          ? null
+          : widget.stall.cashForSuppliesSen,
+    ),
+  ];
+
+  static String _textOf(int? sen) => sen == null ? '' : senText(sen);
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    super.dispose();
+  }
+
+  void _go(int step) {
+    setState(() => _step = step);
+    _slide.forward(from: 0);
+  }
+
+  void _back() => _step == _cash || _step == _result
+      ? Navigator.of(context).pop()
+      : _go(_step - 1);
+
+  /// Saved before the result shows: many sellers read it and put the phone
+  /// away.
+  Future<void> _save() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      int sen(int step) => parseSen(_typed[step]) ?? 0;
+      await ref
+          .read(stallRepoProvider)
+          .packUp(
+            stallId: widget.stall.id,
+            floatEndSen: sen(_cash),
+            qrTotalSen: sen(_qr),
+            cashForSuppliesSen: sen(_paid),
+            now: ref.read(clockProvider)(),
+          );
+      if (mounted) _go(_result);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(S.somethingWrong)));
+      }
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Widget _pad({
+    required String title,
+    required String help,
+    required String Function(int sen) nextLabel,
+    required VoidCallback onNext,
+    String? Function(int sen)? warning,
+    bool mustFix = false,
+    bool optional = true,
+  }) => MoneyPad(
+    key: ValueKey(_step),
+    step: S.packUpStep(_step + 1),
+    title: title,
+    help: help,
+    typed: _typed[_step],
+    onTyped: (t) => _typed[_step] = t,
+    nextLabel: nextLabel,
+    warning: warning,
+    mustFix: mustFix,
+    optional: optional,
+    onBack: _back,
+    onNext: (_) => onNext(),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final start = widget.stall.floatStartSen;
+    final had = widget.book.qrIn(_night);
+    final page = switch (_step) {
+      _cash => _pad(
+        title: S.floatEnd,
+        help: S.cashAskHelp(rm(start)),
+        nextLabel: (_) => S.next,
+        warning: (sen) => sen < start ? S.cashLow(rm(start)) : null,
+        optional: false,
+        onNext: () => _go(_qr),
+      ),
+      _qr => _pad(
+        title: S.qrAsk,
+        help: _hadTotal
+            ? S.qrAskAgain(rm(_qrBefore))
+            : had.count > 0
+            ? S.qrAskHave(had.count, rm(had.payments))
+            : S.qrAskHelp,
+        nextLabel: (sen) => sen == 0 ? S.noQrTonight : S.next,
+        // The payments already added are real money, so they are the least.
+        warning: (sen) =>
+            sen < had.payments ? S.qrTooLow(rm(had.payments)) : null,
+        mustFix: true,
+        onNext: () => _go(_paid),
+      ),
+      _paid => _pad(
+        title: S.paidAsk,
+        help: S.paidAskHelp,
+        nextLabel: (sen) => sen == 0 ? S.nothingPaid : S.seeResult,
+        onNext: _save,
+      ),
+      _ => _Result(
+        book: widget.book,
+        stall: widget.stall,
+        onFix: () => _go(_cash),
+      ),
+    };
+    return PopScope(
+      canPop: _step == _cash || _step == _result,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _back();
+      },
+      child: AnimatedBuilder(
+        animation: _slide,
+        builder: (context, child) => IgnorePointer(
+          ignoring: _slide.value < 1,
+          child: FractionalTranslation(
+            translation: Offset(
+              0.15 * (1 - Curves.easeOut.transform(_slide.value)),
+              0,
+            ),
+            child: child,
+          ),
+        ),
+        child: page,
+      ),
+    );
+  }
+}
+
+/// The night's profit or loss with its full working. Already saved.
+class _Result extends StatelessWidget {
+  const _Result({required this.book, required this.stall, required this.onFix});
+  final StallBook book;
+  final Stall stall;
+  final VoidCallback onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = parseNightKey(stall.night);
+    final n = book.night(date);
+    if (n == null || stall.floatEndSen == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final qrWorking = book.qrIn(date).working;
+    return Scaffold(
+      body: BottomActionPage(
+        action: SideAndMain(
+          side: OutlinedButton(
+            style: bigOutlined(context),
+            onPressed: onFix,
+            child: Text(S.fix, textAlign: TextAlign.center),
+          ),
+          main: MainButton(
+            label: S.done,
+            onPressed: () => context.go('/stall'),
+          ),
+        ),
+        groups: [
+          [
+            NightHero(night: n),
+            const SizedBox(height: 12),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: NightLines(night: n),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Working(StallBook.entryOf(stall).cashWorking),
+            if (qrWorking != null) ...[
+              const SizedBox(height: 8),
+              Working(qrWorking),
+            ],
+            const SizedBox(height: 8),
+            Working(S.nightSaved),
+            const SizedBox(height: 8),
+          ],
+          [
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => showStallSheet(context, stall, counted: false),
+              child: Text(S.addDetails, textAlign: TextAlign.center),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -13,7 +13,7 @@ import '../../data/qr_rules.dart';
 
 /// All stall nights worked out from the saved rows.
 class StallBook {
-  StallBook._(this.snap, this.nights, this.rows, this.spread);
+  StallBook._(this.snap, this.nights, this.rows, this.spread, this._qr);
 
   final StallSnapshot snap;
 
@@ -24,26 +24,42 @@ class StallBook {
   /// (rows on a rest night are kept here but not counted).
   final Map<DateTime, List<Stall>> rows;
   final StockSpread spread;
+  final Map<DateTime, NightQr> _qr;
 
   factory StallBook.from(StallSnapshot snap) {
     final rows = <DateTime, List<Stall>>{};
     for (final s in snap.stalls) {
       (rows[parseNightKey(s.night)] ??= []).add(s);
     }
-    final qrIn = <DateTime, int>{}, qrOut = <DateTime, int>{};
+    final payments = <DateTime, int>{}, count = <DateTime, int>{};
+    final qrOut = <DateTime, int>{};
     for (final q in snap.qr.where(isBusiness)) {
       final d = parseNightKey(q.night);
-      final m = q.moneyIn ? qrIn : qrOut;
+      final m = q.moneyIn ? payments : qrOut;
       m[d] = (m[d] ?? 0) + q.sen;
+      if (q.moneyIn) count[d] = (count[d] ?? 0) + 1;
     }
     final resting = {for (final k in snap.restingNights) parseNightKey(k)};
+    // A typed total is one of the stall's numbers: a rest day hides it too.
+    final totals = {
+      for (final e in snap.qrTotals.entries)
+        if (!snap.restingNights.contains(e.key)) parseNightKey(e.key): e.value,
+    };
+    final qrIn = {
+      for (final d in {...payments.keys, ...totals.keys})
+        d: NightQr(
+          total: totals[d],
+          payments: payments[d] ?? 0,
+          count: count[d] ?? 0,
+        ),
+    };
     final keys = {...rows.keys, ...qrIn.keys, ...qrOut.keys, ...resting};
 
     NightResult calc(DateTime d, [List<StockCharge> stock = const []]) =>
         calcNight(
           date: d,
           stalls: [for (final s in rows[d] ?? const <Stall>[]) entryOf(s)],
-          qrIn: qrIn[d] ?? 0,
+          qrIn: qrIn[d]?.sen ?? 0,
           qrOut: qrOut[d] ?? 0,
           stock: stock,
           resting: resting.contains(d),
@@ -69,6 +85,7 @@ class StallBook {
       {for (final d in keys) d: calc(d, spread.on(d))},
       rows,
       spread,
+      qrIn,
     );
   }
 
@@ -116,6 +133,65 @@ class StallBook {
 
   List<QrPayment> qrOn(DateTime night) =>
       snap.qr.where((q) => q.night == nightKey(night)).toList();
+
+  /// The night's QR money in: the typed total or the single payments.
+  NightQr qrIn(DateTime night) => _qr[night] ?? const NightQr();
+
+  Stall? stall(int id) {
+    for (final s in snap.stalls) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  /// What a new stall on [night] most likely needs, so the seller only taps
+  /// Start. The place: where they last sold on this weekday, else where they
+  /// last sold, else the first on the list. A place already used that night
+  /// comes up again only when there is no other. The starting cash: the same as last time, null if never typed.
+  ({Place? place, int? floatSen}) startGuess(DateTime night) {
+    final key = nightKey(night);
+    final used = {
+      for (final s in snap.stalls)
+        if (s.night == key) s.placeId,
+    };
+    final all = snap.activePlaces;
+    final unused = all.where((p) => !used.contains(p.id));
+    final free = {for (final p in unused.isEmpty ? all : unused) p.id: p};
+    // A place on the weekly schedule for this night comes first.
+    final scheduled = snap.placesOn(night).where((p) => free.containsKey(p.id));
+    if (scheduled.isNotEmpty) {
+      final before = [
+        for (final s in snap.stalls.reversed)
+          if (s.night.compareTo(key) <= 0) s,
+      ];
+      return (
+        place: scheduled.first,
+        floatSen: before.firstOrNull?.floatStartSen,
+      );
+    }
+    final before = [
+      for (final s in snap.stalls.reversed)
+        if (s.night.compareTo(key) <= 0) s,
+    ];
+    final went = before.where((s) => free.containsKey(s.placeId));
+    final sameDay = went.where(
+      (s) => parseNightKey(s.night).weekday == night.weekday,
+    );
+    final last = sameDay.firstOrNull ?? went.firstOrNull;
+    return (
+      place: free[last?.placeId] ?? free.values.firstOrNull,
+      floatSen: before.firstOrNull?.floatStartSen,
+    );
+  }
+
+  /// "Taman Melati · Adik": the place, and who runs it when it is not you.
+  String stallName(Stall s) {
+    final name = [
+      placeName(s.placeId?.toString()),
+      s.runBy,
+    ].where((x) => x.isNotEmpty).join(' · ');
+    return name.isEmpty ? S.tabStall : name;
+  }
 
   String placeName(String? placeId) =>
       snap.place(placeId == null ? null : int.tryParse(placeId))?.name ?? '';

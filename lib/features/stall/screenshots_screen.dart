@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/database.dart';
@@ -161,7 +162,7 @@ class _ScreenshotsScreenState extends ConsumerState<ScreenshotsScreen> {
     final text = Theme.of(context).textTheme;
     final found = _found;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.screenshotsTitle)),
+      appBar: AppBar(title: Text(S.screenshotsTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -201,7 +202,7 @@ class _ScreenshotsScreenState extends ConsumerState<ScreenshotsScreen> {
       const SizedBox(height: 4),
       if (same > 0) Working(S.alreadyHaveQr(same)),
       if (_skipped > 0) Working(S.leftOutPayments(_skipped)),
-      const Working(S.foundCheck),
+      Working(S.foundCheck),
       const SizedBox(height: 8),
       for (final f in found)
         MergeSemantics(
@@ -210,7 +211,7 @@ class _ScreenshotsScreenState extends ConsumerState<ScreenshotsScreen> {
               value: f.on,
               onChanged: (v) => setState(() => f.on = v ?? false),
             ),
-            title: f.p.description,
+            title: savedText(f.p.description),
             subtitle: [
               f.p.hasTime
                   ? '${dayLabel(f.p.at)}, ${timeLabel(f.p.at)}'
@@ -236,7 +237,7 @@ class _ScreenshotsScreenState extends ConsumerState<ScreenshotsScreen> {
       TextButton.icon(
         onPressed: _busy ? null : _pick,
         icon: const Icon(Icons.add_photo_alternate_outlined),
-        label: const Text(S.pickMoreScreenshots),
+        label: Text(S.pickMoreScreenshots),
       ),
     ];
   }

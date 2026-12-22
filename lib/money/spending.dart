@@ -1,3 +1,4 @@
+import '../app/strings.dart';
 import 'categories.dart';
 import 'dates.dart';
 import 'sen.dart';
@@ -38,8 +39,7 @@ class Totals {
   final int moneyOut;
   int get net => moneyIn - moneyOut;
 
-  String get working =>
-      'Net ${rm(net)} = in ${rm(moneyIn)} − out ${rm(moneyOut)}';
+  String get working => S.netWorking(rm(net), rm(moneyIn), rm(moneyOut));
 }
 
 Totals totals(Iterable<Tx> txs) {
@@ -81,7 +81,7 @@ DailyLimit dailyLimit(
   int salaryThreshold = defaultSalaryThreshold,
 }) {
   if (ownLimit != null && ownLimit > 0) {
-    return DailyLimit(ownLimit, 'your own daily limit');
+    return DailyLimit(ownLimit, S.ownLimitHow);
   }
   final months = <(int, int)>{for (final t in txs) (t.date.year, t.date.month)};
   final incomeMonths = [
@@ -104,14 +104,11 @@ DailyLimit dailyLimit(
     if (income > fixed) {
       return DailyLimit(
         roundDiv((income - fixed) * 7, 300),
-        '70% × (average income ${rm(income)} − fixed bills ${rm(fixed)}) ÷ 30 days',
+        S.autoLimitHow(rm(income), rm(fixed)),
       );
     }
   }
-  return DailyLimit(
-    startingLimit,
-    'a starting limit of ${rm(startingLimit)} (add your income to tune it)',
-  );
+  return DailyLimit(startingLimit, S.startLimitHow(rm(startingLimit)));
 }
 
 // ---------------------------------------------------------------------------
@@ -190,12 +187,7 @@ class SpendingChange {
     final pc = percent;
     if (pc == null) return null;
     final how = '(${rm(now)} − ${rm(before)}) ÷ ${rm(before)}';
-    final word = pc > 0
-        ? 'up ${pc.abs()}%'
-        : pc < 0
-        ? 'down ${pc.abs()}%'
-        : 'the same';
-    return 'Spending $word on days 1 to $days of last month: $how';
+    return S.spendingWorking(pc, days, how);
   }
 }
 

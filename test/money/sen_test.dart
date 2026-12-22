@@ -80,4 +80,35 @@ void main() {
       expect(percentOf(25, 1000), 3); // 2.5 rounds up
     });
   });
+
+  group('typing an amount on the number keys', () {
+    String type(String keys, [String from = '']) => keys
+        .split('')
+        .fold(from, (t, k) => typeAmount(t, k == '<' ? deleteKey : k));
+
+    test('plain amounts', () {
+      expect(type('186.50'), '186.50');
+      expect(parseSen(type('186.50')), 18650);
+      expect(parseSen(type('186.')), 18600);
+      expect(type('.5'), '0.5');
+      expect(type('007'), '7');
+    });
+    test('a press that makes no sense changes nothing', () {
+      expect(type('1.2.3'), '1.23');
+      expect(type('1.234'), '1.23');
+      expect(type('12345678'), '123456');
+      expect(parseSen(type('999999.99')), 99999999);
+    });
+    test('delete', () {
+      expect(type('18<'), '1');
+      expect(type('1<<<'), '');
+      expect(parseSen(''), isNull);
+    });
+    test('thousands commas while typing', () {
+      expect(groupTyped(''), '');
+      expect(groupTyped('999.5'), '999.5');
+      expect(groupTyped('1234.5'), '1,234.5');
+      expect(groupTyped('123456.'), '123,456.');
+    });
+  });
 }

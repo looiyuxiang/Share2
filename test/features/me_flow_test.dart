@@ -93,7 +93,7 @@ void main() {
       overrides: [qrPicturePickerProvider.overrideWithValue(() => pick())],
     );
 
-    await tapText(tester, S.myQr);
+    await openMore(tester, S.myQr);
     expect(find.text(S.noQrYet), findsOneWidget);
     await tapText(tester, S.addQrPicture);
     expect(find.text(S.qrSaved), findsOneWidget);
@@ -187,8 +187,7 @@ void main() {
         qrPicturePickerProvider.overrideWithValue(() async => tinyPng),
       ],
     );
-    await scrollTo(tester, find.text(S.myQr));
-    await tapText(tester, S.myQr);
+    await openMore(tester, S.myQr);
     expect(find.text(S.addQrPicture), findsOneWidget);
     await tapText(tester, S.addQrPicture);
     await scrollTo(tester, find.text(S.removeQrPicture));

@@ -720,11 +720,12 @@ class Place extends DataClass implements Insertable<Place> {
   final int feeSen;
 
   /// The jadual: which weekdays you sell here, as bits. Monday is 1,
-  /// Tuesday 2, Wednesday 4 ... Sunday 64. 0 = not on a fixed day (v9).
+  /// Tuesday 2, Wednesday 4 ... Sunday 64. 0 = not on a fixed day (v10).
   final int days;
 
   /// When the pasar closes, in minutes after midnight (23:00 = 1380).
-  /// Before noon means after midnight, e.g. 30 = 12:30am. Null = not set (v9).
+  /// Before 4am means after midnight, e.g. 30 = 12:30am. Null = not set
+  /// (v10).
   final int? closesAt;
 
   /// Hidden from pickers but kept, so old nights keep their place name.
@@ -1101,7 +1102,7 @@ class StallNight extends DataClass implements Insertable<StallNight> {
   /// it (v5). Marking the night yourself makes it yours.
   final bool sample;
 
-  /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v9).
+  /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v10).
   final String restReason;
   const StallNight({
     required this.night,
@@ -2380,7 +2381,8 @@ class QrPayment extends DataClass implements Insertable<QrPayment> {
   final int sen;
   final bool moneyIn;
 
-  /// screenshot, statement, hand, sample
+  /// screenshot, statement, hand, sample, or total: the one QR total typed
+  /// at pack up (see NightQr)
   final String source;
 
   /// business, personal, unsure
@@ -5471,6 +5473,18 @@ class $DeviceSettingsTable extends DeviceSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('system'),
   );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('en'),
+  );
   static const VerificationMeta _closingReminderMeta = const VerificationMeta(
     'closingReminder',
   );
@@ -5496,6 +5510,7 @@ class $DeviceSettingsTable extends DeviceSettings
     waitUntil,
     lastBackupAt,
     theme,
+    language,
     closingReminder,
   ];
   @override
@@ -5561,6 +5576,12 @@ class $DeviceSettingsTable extends DeviceSettings
         theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
       );
     }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    }
     if (data.containsKey('closing_reminder')) {
       context.handle(
         _closingReminderMeta,
@@ -5611,6 +5632,10 @@ class $DeviceSettingsTable extends DeviceSettings
         DriftSqlType.string,
         data['${effectivePrefix}theme'],
       )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      )!,
       closingReminder: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}closing_reminder'],
@@ -5643,7 +5668,10 @@ class DeviceSettingsRow extends DataClass
   /// system, light or dark (v8).
   final String theme;
 
-  /// Remind me to pack up and count before each jadual closing time (v9).
+  /// en, ms or zh (v9).
+  final String language;
+
+  /// Remind me to pack up and count before each jadual closing time (v10).
   final bool closingReminder;
   const DeviceSettingsRow({
     required this.id,
@@ -5654,6 +5682,7 @@ class DeviceSettingsRow extends DataClass
     this.waitUntil,
     this.lastBackupAt,
     required this.theme,
+    required this.language,
     required this.closingReminder,
   });
   @override
@@ -5671,6 +5700,7 @@ class DeviceSettingsRow extends DataClass
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
     }
     map['theme'] = Variable<String>(theme);
+    map['language'] = Variable<String>(language);
     map['closing_reminder'] = Variable<bool>(closingReminder);
     return map;
   }
@@ -5689,6 +5719,7 @@ class DeviceSettingsRow extends DataClass
           ? const Value.absent()
           : Value(lastBackupAt),
       theme: Value(theme),
+      language: Value(language),
       closingReminder: Value(closingReminder),
     );
   }
@@ -5707,6 +5738,7 @@ class DeviceSettingsRow extends DataClass
       waitUntil: serializer.fromJson<DateTime?>(json['waitUntil']),
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       theme: serializer.fromJson<String>(json['theme']),
+      language: serializer.fromJson<String>(json['language']),
       closingReminder: serializer.fromJson<bool>(json['closingReminder']),
     );
   }
@@ -5722,6 +5754,7 @@ class DeviceSettingsRow extends DataClass
       'waitUntil': serializer.toJson<DateTime?>(waitUntil),
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'theme': serializer.toJson<String>(theme),
+      'language': serializer.toJson<String>(language),
       'closingReminder': serializer.toJson<bool>(closingReminder),
     };
   }
@@ -5735,6 +5768,7 @@ class DeviceSettingsRow extends DataClass
     Value<DateTime?> waitUntil = const Value.absent(),
     Value<DateTime?> lastBackupAt = const Value.absent(),
     String? theme,
+    String? language,
     bool? closingReminder,
   }) => DeviceSettingsRow(
     id: id ?? this.id,
@@ -5745,6 +5779,7 @@ class DeviceSettingsRow extends DataClass
     waitUntil: waitUntil.present ? waitUntil.value : this.waitUntil,
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
     theme: theme ?? this.theme,
+    language: language ?? this.language,
     closingReminder: closingReminder ?? this.closingReminder,
   );
   DeviceSettingsRow copyWithCompanion(DeviceSettingsCompanion data) {
@@ -5763,6 +5798,7 @@ class DeviceSettingsRow extends DataClass
           ? data.lastBackupAt.value
           : this.lastBackupAt,
       theme: data.theme.present ? data.theme.value : this.theme,
+      language: data.language.present ? data.language.value : this.language,
       closingReminder: data.closingReminder.present
           ? data.closingReminder.value
           : this.closingReminder,
@@ -5780,6 +5816,7 @@ class DeviceSettingsRow extends DataClass
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('theme: $theme, ')
+          ..write('language: $language, ')
           ..write('closingReminder: $closingReminder')
           ..write(')'))
         .toString();
@@ -5795,6 +5832,7 @@ class DeviceSettingsRow extends DataClass
     waitUntil,
     lastBackupAt,
     theme,
+    language,
     closingReminder,
   );
   @override
@@ -5809,6 +5847,7 @@ class DeviceSettingsRow extends DataClass
           other.waitUntil == this.waitUntil &&
           other.lastBackupAt == this.lastBackupAt &&
           other.theme == this.theme &&
+          other.language == this.language &&
           other.closingReminder == this.closingReminder);
 }
 
@@ -5821,6 +5860,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
   final Value<DateTime?> waitUntil;
   final Value<DateTime?> lastBackupAt;
   final Value<String> theme;
+  final Value<String> language;
   final Value<bool> closingReminder;
   const DeviceSettingsCompanion({
     this.id = const Value.absent(),
@@ -5831,6 +5871,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.waitUntil = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
+    this.language = const Value.absent(),
     this.closingReminder = const Value.absent(),
   });
   DeviceSettingsCompanion.insert({
@@ -5842,6 +5883,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     this.waitUntil = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
     this.theme = const Value.absent(),
+    this.language = const Value.absent(),
     this.closingReminder = const Value.absent(),
   });
   static Insertable<DeviceSettingsRow> custom({
@@ -5853,6 +5895,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Expression<DateTime>? waitUntil,
     Expression<DateTime>? lastBackupAt,
     Expression<String>? theme,
+    Expression<String>? language,
     Expression<bool>? closingReminder,
   }) {
     return RawValuesInsertable({
@@ -5864,6 +5907,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       if (waitUntil != null) 'wait_until': waitUntil,
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (theme != null) 'theme': theme,
+      if (language != null) 'language': language,
       if (closingReminder != null) 'closing_reminder': closingReminder,
     });
   }
@@ -5877,6 +5921,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     Value<DateTime?>? waitUntil,
     Value<DateTime?>? lastBackupAt,
     Value<String>? theme,
+    Value<String>? language,
     Value<bool>? closingReminder,
   }) {
     return DeviceSettingsCompanion(
@@ -5888,6 +5933,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
       waitUntil: waitUntil ?? this.waitUntil,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       theme: theme ?? this.theme,
+      language: language ?? this.language,
       closingReminder: closingReminder ?? this.closingReminder,
     );
   }
@@ -5919,6 +5965,9 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
     if (theme.present) {
       map['theme'] = Variable<String>(theme.value);
     }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
     if (closingReminder.present) {
       map['closing_reminder'] = Variable<bool>(closingReminder.value);
     }
@@ -5936,6 +5985,7 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSettingsRow> {
           ..write('waitUntil: $waitUntil, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('theme: $theme, ')
+          ..write('language: $language, ')
           ..write('closingReminder: $closingReminder')
           ..write(')'))
         .toString();
@@ -9487,6 +9537,7 @@ typedef $$DeviceSettingsTableCreateCompanionBuilder =
       Value<DateTime?> waitUntil,
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
+      Value<String> language,
       Value<bool> closingReminder,
     });
 typedef $$DeviceSettingsTableUpdateCompanionBuilder =
@@ -9499,6 +9550,7 @@ typedef $$DeviceSettingsTableUpdateCompanionBuilder =
       Value<DateTime?> waitUntil,
       Value<DateTime?> lastBackupAt,
       Value<String> theme,
+      Value<String> language,
       Value<bool> closingReminder,
     });
 
@@ -9548,6 +9600,11 @@ class $$DeviceSettingsTableFilterComposer
 
   ColumnFilters<String> get theme => $composableBuilder(
     column: $table.theme,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9606,6 +9663,11 @@ class $$DeviceSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get closingReminder => $composableBuilder(
     column: $table.closingReminder,
     builder: (column) => ColumnOrderings(column),
@@ -9650,6 +9712,9 @@ class $$DeviceSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get theme =>
       $composableBuilder(column: $table.theme, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
 
   GeneratedColumn<bool> get closingReminder => $composableBuilder(
     column: $table.closingReminder,
@@ -9702,6 +9767,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> waitUntil = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
+                Value<String> language = const Value.absent(),
                 Value<bool> closingReminder = const Value.absent(),
               }) => DeviceSettingsCompanion(
                 id: id,
@@ -9712,6 +9778,7 @@ class $$DeviceSettingsTableTableManager
                 waitUntil: waitUntil,
                 lastBackupAt: lastBackupAt,
                 theme: theme,
+                language: language,
                 closingReminder: closingReminder,
               ),
           createCompanionCallback:
@@ -9724,6 +9791,7 @@ class $$DeviceSettingsTableTableManager
                 Value<DateTime?> waitUntil = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<String> theme = const Value.absent(),
+                Value<String> language = const Value.absent(),
                 Value<bool> closingReminder = const Value.absent(),
               }) => DeviceSettingsCompanion.insert(
                 id: id,
@@ -9734,6 +9802,7 @@ class $$DeviceSettingsTableTableManager
                 waitUntil: waitUntil,
                 lastBackupAt: lastBackupAt,
                 theme: theme,
+                language: language,
                 closingReminder: closingReminder,
               ),
           withReferenceMapper: (p0) => p0

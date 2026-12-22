@@ -24,8 +24,8 @@ void main() {
       expect(toggleWeekday(d, DateTime.tuesday), sat);
     });
 
-    test('days text in BM, Monday first', () {
-      expect(daysText(sun + tue), 'Sel, Ahd');
+    test('days text in the chosen language, Monday first', () {
+      expect(daysText(sun + tue), 'Tue, Sun');
       expect(daysText(0), '');
     });
   });

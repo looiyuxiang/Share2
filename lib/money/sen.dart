@@ -60,3 +60,32 @@ int? parseSen(String input) {
   final cents = int.parse(frac.padRight(2, '0'));
   return ringgit * 100 + cents;
 }
+
+/// One press of a number key on [typed], an amount like "186.5". [key] is a
+/// digit, "." or [deleteKey]. A press that would not give a plain amount
+/// (a second point, a third decimal, over RM999,999) changes nothing.
+String typeAmount(String typed, String key) {
+  if (key == deleteKey) {
+    return typed.isEmpty ? typed : typed.substring(0, typed.length - 1);
+  }
+  if (key == '.') {
+    if (typed.contains('.')) return typed;
+    return '${typed.isEmpty ? '0' : typed}.';
+  }
+  final point = typed.indexOf('.');
+  if (point >= 0) return typed.length - point > 2 ? typed : '$typed$key';
+  if (typed == '0') return key;
+  return typed.length >= 6 ? typed : '$typed$key';
+}
+
+const deleteKey = 'delete';
+
+/// What the seller is typing, with thousands commas: "1234.5" → "1,234.5".
+String groupTyped(String typed) {
+  final parts = typed.split('.');
+  final whole = parts.first.replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]},',
+  );
+  return parts.length == 1 ? whole : '$whole.${parts[1]}';
+}

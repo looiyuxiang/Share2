@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/money_repo.dart';
@@ -26,10 +26,6 @@ IconData categoryIcon(Category c) => switch (c) {
   Category.others => Icons.more_horiz,
 };
 
-final _shortDay = DateFormat('d MMM');
-String shortDay(DateTime d) =>
-    _shortDay.format(DateTime(d.year, d.month, d.day));
-
 /// "+RM12.00" or "−RM12.00".
 String signedAmount(int sen, Direction dir) =>
     '${dir == Direction.moneyIn ? '+' : '−'}${rm(sen)}';
@@ -47,7 +43,7 @@ class TxTile extends StatelessWidget {
     final sub = [
       shortDay(t.date),
       t.category.label,
-      if (saved.bank.isNotEmpty) saved.bank,
+      if (saved.bank.isNotEmpty) bankName(saved.bank),
       if (t.leftOut) S.leftOut,
       if (t.stall) S.stallLabel,
     ].join(' · ');
@@ -57,7 +53,7 @@ class TxTile extends StatelessWidget {
         backgroundColor: AppColors.gold.withValues(alpha: 0.18),
         child: Icon(categoryIcon(t.category), color: AppColors.purple),
       ),
-      title: t.description,
+      title: savedText(t.description),
       subtitle: sub,
       amount: signedAmount(t.sen, t.dir),
       amountColour: t.isIn ? colours.untung : null,
@@ -90,12 +86,12 @@ class _TxSheetState extends ConsumerState<_TxSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(t.description, style: text.titleLarge),
+        Text(savedText(t.description), style: text.titleLarge),
         const SizedBox(height: 4),
         Text(
           [
             dayLabel(t.date, year: true),
-            if (widget.saved.bank.isNotEmpty) widget.saved.bank,
+            if (widget.saved.bank.isNotEmpty) bankName(widget.saved.bank),
             signedAmount(t.sen, t.dir),
           ].join(' · '),
           style: text.bodyLarge,
@@ -110,8 +106,8 @@ class _TxSheetState extends ConsumerState<_TxSheet> {
           contentPadding: EdgeInsets.zero,
           value: _leftOut,
           onChanged: (v) => setState(() => _leftOut = v ?? false),
-          title: const Text(S.leaveOut),
-          subtitle: const Text(S.leaveOutHint),
+          title: Text(S.leaveOut),
+          subtitle: Text(S.leaveOutHint),
         ),
         const SizedBox(height: 12),
         MainButton(
@@ -134,15 +130,15 @@ class _TxSheetState extends ConsumerState<_TxSheet> {
             final yes = await showDialog<bool>(
               context: context,
               builder: (c) => AlertDialog(
-                content: const Text(S.deleteTxAsk),
+                content: Text(S.deleteTxAsk),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(c, false),
-                    child: const Text(S.cancel),
+                    child: Text(S.cancel),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(c, true),
-                    child: const Text(S.delete),
+                    child: Text(S.delete),
                   ),
                 ],
               ),
@@ -151,7 +147,7 @@ class _TxSheetState extends ConsumerState<_TxSheet> {
             await repo.delete(widget.saved.id);
             if (context.mounted) Navigator.of(context).pop();
           },
-          child: const Text(S.deleteTx),
+          child: Text(S.deleteTx),
         ),
       ],
     );
@@ -171,9 +167,9 @@ class CategoryPicker extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<Category>(
     initialValue: value,
     isExpanded: true,
-    decoration: const InputDecoration(
+    decoration: InputDecoration(
       labelText: S.category,
-      border: OutlineInputBorder(),
+      border: const OutlineInputBorder(),
     ),
     items: [
       for (final c in Category.values)
@@ -246,7 +242,7 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
           Text(S.addByHand, style: text.titleLarge),
           const SizedBox(height: 16),
           ChoiceWrap<Direction>(
-            options: const [
+            options: [
               (Direction.moneyOut, S.moneyOut),
               (Direction.moneyIn, S.moneyIn),
             ],
@@ -266,12 +262,13 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
             controller: _desc,
             textCapitalization: TextCapitalization.sentences,
             inputFormatters: [LengthLimitingTextInputFormatter(80)],
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: S.whatFor,
               hintText: S.whatForHint,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
+            autovalidateMode: recheckAfterError,
             validator: (v) =>
                 v == null || v.trim().isEmpty ? S.enterWhatFor : null,
           ),
@@ -285,7 +282,7 @@ class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event),
-            title: const Text(S.date),
+            title: Text(S.date),
             subtitle: Text(dayLabel(_date, year: true)),
             onTap: () async {
               final today = dayOf(ref.read(clockProvider)());

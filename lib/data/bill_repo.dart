@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app/saved_text.dart';
+import '../app/strings.dart';
 import '../features/split/bill_draft.dart';
 import '../money/dates.dart';
 import '../money/split_bill.dart';
@@ -25,13 +27,15 @@ class SavedBillView {
     return null;
   }
 
+  String get payerName => payer?.shownName ?? '';
+
   Iterable<BillPersonRow> get others => people.where((p) => !p.isPayer);
   int get paidBack => others.where((p) => p.paid).length;
   int get owing =>
       others.where((p) => !p.paid).fold(0, (a, p) => a + p.shareSen);
   bool get settled => others.every((p) => p.paid);
 
-  /// The working saved for [p], as lines.
+  /// The working saved for [p], as lines. Show each with [workingLabel].
   static List<WorkLine> workingOf(BillPersonRow p) => [
     for (final l in jsonDecode(p.working) as List<dynamic>)
       WorkLine((l as List<dynamic>)[0] as String, l[1] as int),
@@ -50,6 +54,11 @@ class SavedBillView {
       ],
     );
   }
+}
+
+extension BillPersonName on BillPersonRow {
+  /// The name to show: "Me" follows the language chosen.
+  String get shownName => personName(name, isMe: isMe);
 }
 
 class BillRepo {
@@ -72,7 +81,7 @@ class BillRepo {
           .into(db.bills)
           .insert(
             BillsCompanion.insert(
-              title: d.title.trim().isEmpty ? 'Bill' : d.title.trim(),
+              title: d.title.trim().isEmpty ? S.untitledBill : d.title.trim(),
               date: nightKey(date),
               foodSen: s.food,
               serviceSen: Value(s.service),

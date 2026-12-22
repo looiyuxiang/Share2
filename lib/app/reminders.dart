@@ -78,7 +78,7 @@ class PhoneReminders implements ReminderScheduler {
           title: text.title,
           body: text.body,
           scheduledDate: nextAt(now, s),
-          notificationDetails: const NotificationDetails(
+          notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
               'closing',
               S.reminderChannel,
@@ -123,19 +123,30 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>(
   (ref) => PhoneReminders(),
 );
 
-/// The reminders this phone should have, or null while still loading.
-final wantedRemindersProvider = Provider<List<ReminderSlot>?>((ref) {
-  final settings = ref.watch(deviceSettingsProvider).value;
-  final snap = ref.watch(stallSnapshotProvider).value;
-  if (settings == null || snap == null) return null;
-  if (!settings.closingReminder || !snap.profile.stallSetUp) return const [];
-  return reminderSlots(snap.jadual);
-});
+/// The reminders this phone should have, and the language of their words,
+/// or null while still loading.
+final wantedRemindersProvider =
+    Provider<({List<ReminderSlot> slots, String language})?>((ref) {
+      final settings = ref.watch(deviceSettingsProvider).value;
+      final snap = ref.watch(stallSnapshotProvider).value;
+      if (settings == null || snap == null) return null;
+      final lang = ref.watch(languageProvider).code;
+      if (!settings.closingReminder || !snap.profile.stallSetUp) {
+        return (slots: const <ReminderSlot>[], language: lang);
+      }
+      return (slots: reminderSlots(snap.jadual), language: lang);
+    });
 
-/// Keeps the phone's reminders in step with the jadual and the switch.
+/// Keeps the phone's reminders in step with the jadual, the switch and the
+/// language: a reminder already set is set again in the new language.
 void keepRemindersInStep(WidgetRef ref) {
-  ref.listenManual<List<ReminderSlot>?>(wantedRemindersProvider, (before, now) {
-    if (now == null || listEquals(before, now)) return;
-    ref.read(reminderSchedulerProvider).schedule(now);
+  ref.listenManual(wantedRemindersProvider, (before, now) {
+    if (now == null) return;
+    if (before != null &&
+        before.language == now.language &&
+        listEquals(before.slots, now.slots)) {
+      return;
+    }
+    ref.read(reminderSchedulerProvider).schedule(now.slots);
   }, fireImmediately: true);
 }

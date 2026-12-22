@@ -117,7 +117,7 @@ class _Grid extends StatelessWidget {
     while (cells.length % 7 != 0) {
       cells.add(const SizedBox.shrink());
     }
-    const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final heads = S.weekdayHeads;
     return Column(
       children: [
         Row(
@@ -232,9 +232,9 @@ class _ConclusionState extends State<_Conclusion> {
     final m = widget.m;
     final text = Theme.of(context).textTheme;
     if (m.days.isEmpty) {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Text(S.noNightsInMonth),
         ),
       );
@@ -250,7 +250,9 @@ class _ConclusionState extends State<_Conclusion> {
           .map((s) => widget.book.placeName(s.entry.placeId))
           .where((p) => p.isNotEmpty)
           .join(' + ');
-      return '${dayLabel(n.date)}${places.isEmpty ? '' : ' at $places'}, ${profitText(n.profit)}';
+      final date = dayLabel(n.date);
+      final when = places.isEmpty ? date : S.dateAtPlaces(date, places);
+      return '$when, ${profitText(n.profit)}';
     }
 
     return Card(
@@ -284,7 +286,7 @@ class _ConclusionState extends State<_Conclusion> {
             TextButton.icon(
               onPressed: () => setState(() => _open = !_open),
               icon: Icon(_open ? Icons.expand_less : Icons.expand_more),
-              label: const Text(S.fullBreakdown),
+              label: Text(S.fullBreakdown),
             ),
             if (_open) ...[
               row(S.cashSalesLabel, rm(m.cash)),

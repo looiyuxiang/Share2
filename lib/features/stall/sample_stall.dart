@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../app/strings.dart';
 import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -25,12 +26,12 @@ Future<void> loadSampleStall(StallRepo repo, DateTime now) async {
       await db
           .into(db.profiles)
           .insertOnConflictUpdate(
-            const ProfilesCompanion(
-              id: Value(1),
-              stallName: Value('Matcha Mood (sample)'),
-              product: Value('Matcha'),
-              stallSetUp: Value(true),
-              sample: Value(true),
+            ProfilesCompanion(
+              id: const Value(1),
+              stallName: Value(S.sampleStallName),
+              product: const Value('Matcha'),
+              stallSetUp: const Value(true),
+              sample: const Value(true),
             ),
           );
     }
@@ -152,10 +153,10 @@ Future<void> loadSampleStall(StallRepo repo, DateTime now) async {
           ),
         );
     for (final back in [56, 40, 25, 10]) {
-      await stock('Matcha powder 1kg', back, 18000, 8);
-      await stock('Fresh milk 10L', back, 9000, 8);
+      await stock(S.samplePowder, back, 18000, 8);
+      await stock(S.sampleMilk, back, 9000, 8);
     }
-    await stock('Cups and lids (500)', 56, 15000, 20);
-    await stock('Cups and lids (500)', 20, 15000, 20);
+    await stock(S.sampleCups, 56, 15000, 20);
+    await stock(S.sampleCups, 20, 15000, 20);
   });
 }

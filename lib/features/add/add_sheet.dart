@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
 import '../money/tx_widgets.dart';
+import '../stall/pack_up_screen.dart';
 import '../stall/qr_screen.dart';
 import '../stall/stall_book.dart';
-import '../stall/stall_sheets.dart';
 import '../stall/stock_sheet.dart';
 
 /// The one + button opens this sheet. Choices not built yet say so.
@@ -58,31 +58,20 @@ class _AddSheet extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            // One "Done for tonight" per open stall, so you pick which one.
-            if (open.length == 1)
+            // With two or more stalls open, pack up asks which one.
+            if (open.isNotEmpty)
               item(
                 Icons.nightlight_round,
                 S.addDoneTonight,
-                () => then((c) => showPackUpSheet(c, open.single)),
+                () => then((c) => openPackUp(c, book!)),
               )
-            else if (open.length > 1)
-              for (final st in open)
-                ListTile(
-                  leading: const Icon(Icons.nightlight_round),
-                  title: const Text(S.addDoneTonight),
-                  subtitle: Text(
-                    [
-                      book!.placeName(st.placeId?.toString()),
-                      if (st.runBy.isNotEmpty) st.runBy,
-                    ].where((x) => x.isNotEmpty).join(' · '),
-                  ),
-                  onTap: () => then((c) => showPackUpSheet(c, st)),
-                )
             else
               item(
                 Icons.storefront,
                 S.addStartSelling,
-                () => setUp ? then(showStartSheet) : say(S.setUpFirst),
+                () => setUp
+                    ? then((c) async => c.push('/stall/start'))
+                    : say(S.setUpFirst),
               ),
             item(
               Icons.screenshot_outlined,

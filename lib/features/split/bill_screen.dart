@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/bill_repo.dart';
@@ -26,7 +27,7 @@ Future<void> sendOnWhatsApp(BuildContext context, String text) async {
   }
   if (!opened) {
     await Clipboard.setData(ClipboardData(text: text));
-    messenger.showSnackBar(const SnackBar(content: Text(S.noWhatsApp)));
+    messenger.showSnackBar(SnackBar(content: Text(S.noWhatsApp)));
   }
 }
 
@@ -49,7 +50,7 @@ class BillScreen extends ConsumerWidget {
       body: bills == null
           ? const Center(child: CircularProgressIndicator())
           : b == null
-          ? const Center(child: Text(S.noBillsMatch))
+          ? Center(child: Text(S.noBillsMatch))
           : SafeArea(child: _Body(b: b)),
     );
   }
@@ -64,13 +65,13 @@ class _Body extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final repo = ref.read(billRepoProvider);
     final n = b.others.length;
-    final payerName = b.payer?.name ?? '';
+    final payerName = b.payerName;
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(
-          '${dayLabel(b.date, year: true)} · ${rm(b.total)} · $payerName paid',
+          '${dayLabel(b.date, year: true)} · ${rm(b.total)} · ${S.namePaid(payerName)}',
           style: text.bodyLarge,
         ),
         const SizedBox(height: 12),
@@ -93,7 +94,7 @@ class _Body extends ConsumerWidget {
           if (p.isPayer)
             Card(
               child: ListTile(
-                title: Text(p.name, style: text.titleMedium),
+                title: Text(p.shownName, style: text.titleMedium),
                 subtitle: Text(
                   p.shareSen > 0
                       ? '${S.paidTheBill} · ${S.ownShare(rm(p.shareSen))}'
@@ -111,16 +112,16 @@ class _Body extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () => sendOnWhatsApp(context, groupMessage(b)),
               icon: const Icon(Icons.groups_outlined),
-              label: const Text(S.sendToGroup),
+              label: Text(S.sendToGroup),
             ),
             OutlinedButton.icon(
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 await Clipboard.setData(ClipboardData(text: groupMessage(b)));
-                messenger.showSnackBar(const SnackBar(content: Text(S.copied)));
+                messenger.showSnackBar(SnackBar(content: Text(S.copied)));
               },
               icon: const Icon(Icons.copy),
-              label: const Text(S.copySummary),
+              label: Text(S.copySummary),
             ),
           ],
         ),
@@ -131,15 +132,15 @@ class _Body extends ConsumerWidget {
               final ok = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  content: const Text(S.deleteBillAsk),
+                  content: Text(S.deleteBillAsk),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text(S.cancel),
+                      child: Text(S.cancel),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text(S.delete),
+                      child: Text(S.delete),
                     ),
                   ],
                 ),
@@ -149,7 +150,7 @@ class _Body extends ConsumerWidget {
               if (context.mounted) context.pop();
             },
             icon: const Icon(Icons.delete_outline),
-            label: const Text(S.deleteBill),
+            label: Text(S.deleteBill),
           ),
         ),
       ],
@@ -173,15 +174,15 @@ class _PersonCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            LabelValue(p.name, rm(p.shareSen), style: text.titleMedium),
+            LabelValue(p.shownName, rm(p.shareSen), style: text.titleMedium),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: Text(S.whatTheyHad(p.name)),
+              title: Text(S.whatTheyHad(p.shownName)),
               children: [
                 for (final l in lines)
                   SizedBox(
                     width: double.infinity,
-                    child: LabelValue(l.label, rm(l.sen)),
+                    child: LabelValue(workingLabel(l.label), rm(l.sen)),
                   ),
               ],
             ),

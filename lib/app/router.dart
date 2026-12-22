@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../money/dates.dart';
+
 import '../features/add/add_sheet.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/backup/backup_screen.dart';
@@ -17,11 +19,13 @@ import '../features/split/bill_screen.dart';
 import '../features/split/split_home_screen.dart';
 import '../features/stall/my_qr_screen.dart';
 import '../features/stall/night_screen.dart';
+import '../features/stall/pack_up_screen.dart';
 import '../features/stall/qr_screen.dart';
 import '../features/stall/report_screen.dart';
 import '../features/stall/screenshots_screen.dart';
 import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
+import '../features/stall/start_screen.dart';
 import 'strings.dart';
 
 /// Tabs: Stall, Money, +, Calendar, Me. The + is not a screen: it opens the
@@ -45,6 +49,12 @@ GoRouter buildRouter() => GoRouter(
         ),
       ],
     ),
+    // Pack up too: nothing to tap by mistake under the number keys.
+    GoRoute(
+      path: '/packup/:id',
+      builder: (context, state) =>
+          PackUpScreen(stallId: int.parse(state.pathParameters['id']!)),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [
@@ -57,6 +67,16 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'setup',
                   builder: (context, state) => const SetupScreen(),
+                ),
+                GoRoute(
+                  path: 'start',
+                  // ?night=YYYY-MM-DD adds a night you forgot to start.
+                  builder: (context, state) => StartScreen(
+                    night: switch (state.uri.queryParameters['night']) {
+                      final k? => parseNightKey(k),
+                      null => null,
+                    },
+                  ),
                 ),
                 GoRoute(
                   path: 'report',
@@ -185,14 +205,14 @@ class AppShell extends StatelessWidget {
         onDestinationSelected: (slot) => _onTap(context, slot),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.storefront_outlined),
-            selectedIcon: Icon(Icons.storefront),
+          NavigationDestination(
+            icon: const Icon(Icons.storefront_outlined),
+            selectedIcon: const Icon(Icons.storefront),
             label: S.tabStall,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
+          NavigationDestination(
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: const Icon(Icons.account_balance_wallet),
             label: S.tabMoney,
           ),
           NavigationDestination(
@@ -204,14 +224,14 @@ class AppShell extends StatelessWidget {
             label: S.tabAdd,
             tooltip: S.addTitle,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
+          NavigationDestination(
+            icon: const Icon(Icons.calendar_month_outlined),
+            selectedIcon: const Icon(Icons.calendar_month),
             label: S.tabCalendar,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
             label: S.tabMe,
           ),
         ],

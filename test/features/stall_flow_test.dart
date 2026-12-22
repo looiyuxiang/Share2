@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
@@ -20,31 +21,35 @@ void main() {
     expect(find.text(S.readyTonight), findsOneWidget);
     expect(find.text('Matcha Kita'), findsOneWidget);
 
-    // Start: the first place is picked, with its fee.
-    await tapText(tester, S.startSelling);
-    await tester.enterText(field(S.floatStart), '50');
-    await tapText(tester, S.startSelling);
-    expect(find.text(S.selamatBerniaga), findsOneWidget);
+    // Start: the first place is picked, with its fee. The starting cash is
+    // asked once, the first time.
+    expect(find.text('Taman Melati'), findsOneWidget);
+    expect(find.text(S.feeLine('RM15.00')), findsOneWidget);
+    await startFirstNight(tester);
     expect(find.text(S.sellingAt('Taman Melati', '7:00 PM')), findsOneWidget);
-    await letSnackBarGo(tester);
 
-    // Pack up
-    await tapText(tester, S.packUp);
-    await tester.enterText(field(S.floatEnd), '320.50');
-    await tester.enterText(field(S.soldLabel), '40');
-    await settle(tester);
+    // Pack up: three questions
+    await packUpWith(tester, cash: '320.50', qr: '8.4', paid: '6.20');
+    expect(find.text('Profit tonight'), findsOneWidget);
+    // 276.70 + 8.40 − 21.20
+    expect(find.text('RM263.90'), findsNWidgets(2));
     expect(
       find.text(
-        'Cash sales RM270.50 = float at end RM320.50 − float at start RM50.00 '
-        '+ cash for supplies RM0.00 + cash taken RM0.00',
+        'Cash sales RM276.70 = box at the end RM320.50 − starting cash RM50.00 '
+        '+ paid from the box RM6.20 + taken for yourself RM0.00',
       ),
       findsOneWidget,
     );
-    await tapText(tester, S.packUp);
 
-    expect(find.text('Untung RM255.50'), findsWidgets);
+    // Number sold is one tap away.
+    await tapText(tester, S.addDetails);
+    await tester.enterText(field(S.soldLabel), '40');
+    await tapText(tester, S.save);
+    await tapText(tester, S.done);
+
+    expect(find.text(S.addDoneTonight), findsOneWidget);
     expect(
-      find.text('Untung RM255.50 = cash RM270.50 + QR RM0.00 − costs RM15.00'),
+      find.text('Profit RM263.90 = cash RM276.70 + QR RM8.40 − costs RM21.20'),
       findsOneWidget,
     );
 
@@ -52,19 +57,54 @@ void main() {
     await tapText(tester, S.tapForWorking);
     expect(
       find.text(
-        'Costs RM15.00 = stall fee RM15.00 + cash for supplies RM0.00 '
-        '+ QR out RM0.00 + stock RM0.00',
+        'Costs RM21.20 = stall fee RM15.00 + paid from the box RM6.20 '
+        '+ paid by QR RM0.00 + stock RM0.00',
       ),
       findsOneWidget,
     );
+    // RM285.10, RM21.20 and RM263.90 ÷ 40.
+    await scrollTo(tester, find.text('Each = night total ÷ 40 sold'));
+    expect(find.text('RM7.13'), findsOneWidget);
+    expect(find.text('RM0.53'), findsOneWidget);
+    expect(find.text('RM6.60'), findsOneWidget);
   });
 
-  testWidgets('a wrong amount is refused, not guessed', (tester) async {
-    await pumpApp(tester, seed: (repo) => loadSampleStall(repo, testNow));
-    await tapText(tester, S.startSelling);
-    await tester.enterText(field(S.floatStart), '12.345');
-    await tapText(tester, S.startSelling);
-    expect(find.text(S.amountHint), findsOneWidget);
+  testWidgets('a red error goes away once the value is right', (tester) async {
+    await pumpApp(tester);
+    await tapText(tester, S.setUpStall);
+    expect(find.text(S.needStallName), findsNothing);
+    await tapText(tester, S.save);
+    // The name field is at the top, above the places and schedule.
+    await scrollTo(tester, field(S.stallNameLabel));
+    expect(find.text(S.needStallName), findsOneWidget);
+    await tester.enterText(field(S.stallNameLabel), 'Kuih Ani');
+    await settle(tester);
+    expect(find.text(S.needStallName), findsNothing);
+    await tapText(tester, S.save);
+
+    // The same on a night that is fixed later.
+    await startFirstNight(tester);
+    await packUpWith(tester, cash: '186.50');
+    await tapText(tester, S.done);
+    await tapText(tester, S.tapForWorking);
+    await scrollTo(tester, find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await settle(tester);
+    await tester.enterText(field(S.floatEnd), '');
+    await settle(tester);
+    await tapText(tester, S.save);
+    expect(find.text(S.enterAmount), findsOneWidget);
+    await tester.enterText(field(S.floatEnd), '12.345');
+    await settle(tester);
+    expect(find.text(S.amountHint), findsOneWidget); // refused, not guessed
+    await tester.enterText(field(S.floatEnd), '190');
+    await settle(tester);
+    expect(find.text(S.amountHint), findsNothing);
+    await tester.enterText(field(S.qrTotalLabel), '10');
+    await settle(tester);
+    await tapText(tester, S.save);
+    // 190 − 50 + 10 = 150
+    expect(find.text('Profit RM150.00'), findsOneWidget);
   });
 
   testWidgets('sample stall: report, calendar and clearing', (tester) async {
@@ -72,7 +112,7 @@ void main() {
     expect(find.text(S.sampleNote), findsOneWidget);
     expect(find.text(S.paymentsToCheck(1)), findsOneWidget);
 
-    await tapText(tester, S.report);
+    await openMore(tester, S.report);
     expect(find.text(S.bestSpots), findsOneWidget);
     expect(find.text('Pasar Malam Bukit Indah'), findsOneWidget);
     await scrollTo(tester, find.textContaining('on the 4 weeks before'));
@@ -111,7 +151,7 @@ void main() {
     await settle(tester);
     // 15 Dec 2026 is a Tuesday: a sample night at Taman Melati.
     final cell = find.bySemanticsLabel(
-      RegExp(r'^Tue 15 Dec, (Untung|Rugi) RM'),
+      RegExp(r'^Tue 15 Dec, (Profit|Loss) RM'),
     );
     expect(cell, findsOneWidget);
     await tester.tap(cell);
@@ -128,7 +168,7 @@ void main() {
       seed: (repo) => loadSampleStall(repo, testNow),
     );
     expect(tester.takeException(), isNull);
-    await tapText(tester, S.report);
+    await openMore(tester, S.report);
     expect(tester.takeException(), isNull);
     await tester.pageBack();
     await settle(tester);
@@ -148,23 +188,38 @@ void main() {
     await tester.enterText(field(S.stallNameLabel), 'Matcha Kita');
     await tester.enterText(field(S.placeName), 'Taman Melati');
     await tapText(tester, S.save);
-    await tapText(tester, S.startSelling);
-    await tester.enterText(field(S.floatStart), '50');
-    await tapText(tester, S.startSelling);
-    await letSnackBarGo(tester);
-    await tapText(tester, S.anotherStall);
-    await tapText(tester, S.more);
-    await tester.enterText(field(S.runBy), 'Adik');
-    await tester.enterText(field(S.floatStart), '30');
-    await tapText(tester, S.startSelling);
-    await letSnackBarGo(tester);
+    await startFirstNight(tester);
+    await openMore(tester, S.anotherStall);
+    await tester.enterText(find.byType(TextField), 'Adik');
+    await tapText(tester, S.startSelling); // the same starting cash
+    expect(
+      find.text(S.sellingAt('Taman Melati · Adik', '7:00 PM')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text(S.tabAdd));
     await settle(tester);
-    expect(find.text(S.addDoneTonight), findsNWidgets(2));
-    expect(find.text('Taman Melati · Adik'), findsOneWidget);
-    await tester.tap(find.text('Taman Melati · Adik'));
-    await settle(tester);
+    await tapText(tester, S.addDoneTonight);
+    expect(find.text(S.whichStall), findsOneWidget);
+    await tapText(tester, 'Taman Melati · Adik');
     expect(find.text(S.floatEnd), findsOneWidget);
+    await typeKeys(tester, '100');
+    await tapText(tester, S.next);
+    await typeKeys(tester, '30');
+    await tapText(tester, S.next);
+    await tapText(tester, S.nothingPaid);
+    await tapText(tester, S.done);
+
+    // The other stall: the QR total is for the night, not on top.
+    await tapText(tester, S.packUp);
+    await typeKeys(tester, '80');
+    await tapText(tester, S.next);
+    expect(find.text(S.qrAskAgain('RM30.00')), findsOneWidget);
+    expect(find.text('RM 30.00'), findsOneWidget);
+    await typeKeys(tester, '45'); // the first key replaces the old total
+    await tapText(tester, S.next);
+    await tapText(tester, S.nothingPaid);
+    // (100 − 50) + (80 − 50) + 45
+    expect(find.text('RM125.00'), findsWidgets);
   });
 }

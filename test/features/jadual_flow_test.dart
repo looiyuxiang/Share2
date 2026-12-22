@@ -35,11 +35,10 @@ void main() {
       find.text(S.tonightOnJadual('Setia Jaya (${S.closesAtText('11:00pm')})')),
       findsOneWidget,
     );
-    await tapText(tester, S.startSelling);
-    final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, 'Setia Jaya'),
-    );
-    expect(chip.selected, isTrue);
+    // Start is still one tap: tonight's place on the schedule is filled in.
+    expect(find.text('Setia Jaya'), findsOneWidget);
+    expect(find.text('Taman Melati'), findsNothing);
+    expect(find.text(S.feeLine('RM20.00')), findsOneWidget);
   });
 
   testWidgets('pick jadual days in stall details; they are saved', (
@@ -48,7 +47,7 @@ void main() {
     final db = await pumpApp(tester, seed: _twoPlaces);
     await _openStallDetails(tester);
     // Taman Melati is first: add Friday.
-    await tester.tap(find.widgetWithText(FilterChip, 'Jum').first);
+    await tester.tap(find.widgetWithText(FilterChip, 'Fri').first);
     await settle(tester);
     await tapText(tester, S.save);
 
@@ -139,18 +138,14 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Tue 15 Dec')));
     await settle(tester);
     await tapText(tester, S.addMissedNight);
-    // Tuesday's jadual place is picked.
-    expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Taman Melati'))
-          .selected,
-      isTrue,
-    );
-    await tester.enterText(field(S.floatStart), '50');
-    await tapText(tester, S.startSelling);
-    // Straight on to packing up.
-    await tester.enterText(field(S.floatEnd), '250');
-    await tapText(tester, S.packUp);
+    // Tuesday's place on the schedule is filled in.
+    expect(find.text('Taman Melati'), findsOneWidget);
+    await startFirstNight(tester);
+    // Straight on to packing up that night.
+    await typeKeys(tester, '250');
+    await tapText(tester, S.next);
+    await tapText(tester, S.noQrTonight);
+    await tapText(tester, S.nothingPaid);
 
     final Stall s = (await tester.runAsync(
       () => db.select(db.stalls).getSingle(),
@@ -159,6 +154,6 @@ void main() {
       (s.night, s.floatStartSen, s.floatEndSen, s.feeSen),
       ('2026-12-15', 5000, 25000, 1500),
     );
-    expect(find.text('Untung RM185.00'), findsWidgets);
+    expect(find.text('RM185.00'), findsWidgets);
   });
 }

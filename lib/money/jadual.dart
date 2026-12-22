@@ -1,3 +1,4 @@
+import '../app/strings.dart';
 import 'dates.dart';
 
 /// The weekly jadual: which places you sell at on which weekday, and when
@@ -14,24 +15,10 @@ bool sellsOn(int days, int weekday) => days & weekdayBit(weekday) != 0;
 /// [days] with [weekday] switched on or off.
 int toggleWeekday(int days, int weekday) => days ^ weekdayBit(weekday);
 
-/// Short BM day names, Monday first.
-const weekdayShort = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
-
-/// Full BM day names, Monday first.
-const weekdayLong = [
-  'Isnin',
-  'Selasa',
-  'Rabu',
-  'Khamis',
-  'Jumaat',
-  'Sabtu',
-  'Ahad',
-];
-
-/// 'Isn, Rab, Sab', or '' when no day is set.
+/// 'Mon, Wed, Sat' in the language chosen now, or '' when no day is set.
 String daysText(int days) => [
   for (var w = DateTime.monday; w <= DateTime.sunday; w++)
-    if (sellsOn(days, w)) weekdayShort[w - 1],
+    if (sellsOn(days, w)) S.weekdayShort[w - 1],
 ].join(', ');
 
 /// Minutes after midnight before [nightEndsHour] belong to the night

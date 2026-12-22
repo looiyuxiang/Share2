@@ -7,6 +7,7 @@ import '../../app/strings.dart';
 import '../../data/lock_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/jadual.dart';
+import '../common/bottom_action.dart';
 import '../common/fields.dart';
 
 class _PlaceRow {
@@ -112,13 +113,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (on) {
       if (!_hasJadual) {
         messenger.showSnackBar(
-          const SnackBar(content: Text(S.closingReminderNeedsJadual)),
+          SnackBar(content: Text(S.closingReminderNeedsJadual)),
         );
         return;
       }
       final allowed = await ref.read(reminderSchedulerProvider).askPermission();
       if (!allowed) {
-        messenger.showSnackBar(const SnackBar(content: Text(S.reminderOff)));
+        messenger.showSnackBar(SnackBar(content: Text(S.reminderOff)));
         return;
       }
     }
@@ -132,112 +133,119 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.setupTitle)),
+      appBar: AppBar(title: Text(S.setupTitle)),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : Form(
               key: _form,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  TextFormField(
-                    controller: _name,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: S.stallNameLabel,
-                      border: OutlineInputBorder(),
+              // Not a lazy list: every field stays built, so Save checks the
+              // stall name even when it is scrolled out of sight.
+              child: BottomActionPage(
+                action: MainButton(
+                  label: S.save,
+                  onPressed: _saving ? null : _save,
+                ),
+                groups: [
+                  [
+                    TextFormField(
+                      controller: _name,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: S.stallNameLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                      autovalidateMode: recheckAfterError,
+                      validator: (v) =>
+                          (v ?? '').trim().isEmpty ? S.needStallName : null,
                     ),
-                    validator: (v) =>
-                        (v ?? '').trim().isEmpty ? S.needStallName : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _product,
-                    decoration: const InputDecoration(
-                      labelText: S.productLabel,
-                      hintText: S.productHint,
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Text(S.placesTitle, style: text.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(S.placesHint, style: text.bodyMedium),
-                  const SizedBox(height: 12),
-                  for (final (i, p) in _places.indexed) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  TextFormField(
-                                    controller: p.name,
-                                    textCapitalization:
-                                        TextCapitalization.words,
-                                    decoration: const InputDecoration(
-                                      labelText: S.placeName,
-                                      border: OutlineInputBorder(),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  MoneyField(
-                                    controller: p.fee,
-                                    label: S.stallFee,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _JadualFields(
-                                    days: p.days,
-                                    closesAt: p.closesAt,
-                                    onDay: (w) => setState(
-                                      () => p.days = toggleWeekday(p.days, w),
-                                    ),
-                                    onPickClosing: () => _pickClosing(p),
-                                    onClearClosing: () =>
-                                        setState(() => p.closesAt = null),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: S.removePlace,
-                              icon: const Icon(Icons.close),
-                              onPressed: () => setState(() {
-                                _places.removeAt(i).dispose();
-                              }),
-                            ),
-                          ],
-                        ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _product,
+                      decoration: InputDecoration(
+                        labelText: S.productLabel,
+                        hintText: S.productHint,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                  ],
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => setState(() => _places.add(_PlaceRow())),
-                      icon: const Icon(Icons.add),
-                      label: const Text(S.addPlace),
+                    const SizedBox(height: 28),
+                    Text(S.placesTitle, style: text.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(S.placesHint, style: text.bodyMedium),
+                    const SizedBox(height: 12),
+                    for (final (i, p) in _places.indexed) ...[
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    TextFormField(
+                                      controller: p.name,
+                                      textCapitalization:
+                                          TextCapitalization.words,
+                                      decoration: InputDecoration(
+                                        labelText: S.placeName,
+                                        border: const OutlineInputBorder(),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    MoneyField(
+                                      controller: p.fee,
+                                      label: S.stallFee,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _JadualFields(
+                                      days: p.days,
+                                      closesAt: p.closesAt,
+                                      onDay: (w) => setState(
+                                        () => p.days = toggleWeekday(p.days, w),
+                                      ),
+                                      onPickClosing: () => _pickClosing(p),
+                                      onClearClosing: () =>
+                                          setState(() => p.closesAt = null),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: S.removePlace,
+                                icon: const Icon(Icons.close),
+                                onPressed: () => setState(() {
+                                  _places.removeAt(i).dispose();
+                                }),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            setState(() => _places.add(_PlaceRow())),
+                        icon: const Icon(Icons.add),
+                        label: Text(S.addPlace),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(S.closingReminder),
-                    subtitle: const Text(S.closingReminderHelp),
-                    value:
-                        ref
-                            .watch(deviceSettingsProvider)
-                            .value
-                            ?.closingReminder ??
-                        false,
-                    onChanged: _setReminder,
-                  ),
-                  const SizedBox(height: 20),
-                  MainButton(label: S.save, onPressed: _saving ? null : _save),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(S.closingReminder),
+                      subtitle: Text(S.closingReminderHelp),
+                      value:
+                          ref
+                              .watch(deviceSettingsProvider)
+                              .value
+                              ?.closingReminder ??
+                          false,
+                      onChanged: _setReminder,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -274,8 +282,8 @@ class _JadualFields extends StatelessWidget {
           children: [
             for (var w = DateTime.monday; w <= DateTime.sunday; w++)
               FilterChip(
-                label: Text(weekdayShort[w - 1]),
-                tooltip: weekdayLong[w - 1],
+                label: Text(S.weekdayShort[w - 1]),
+                tooltip: S.weekdayLong[w - 1],
                 selected: sellsOn(days, w),
                 showCheckmark: false,
                 onSelected: (_) => onDay(w),
@@ -299,7 +307,7 @@ class _JadualFields extends StatelessWidget {
             if (closesAt != null)
               TextButton(
                 onPressed: onClearClosing,
-                child: const Text(S.clearClosing),
+                child: Text(S.clearClosing),
               ),
           ],
         ),

@@ -33,17 +33,17 @@ void main() {
     test('working', () {
       expect(
         entry.cashWorking,
-        'Cash sales RM302.50 = float at end RM320.50 − float at start RM50.00 '
-        '+ cash for supplies RM12.00 + cash taken RM20.00',
+        'Cash sales RM302.50 = box at the end RM320.50 − starting cash RM50.00 '
+        '+ paid from the box RM12.00 + taken for yourself RM20.00',
       );
       expect(
         n.working,
-        'Untung RM270.50 = cash RM302.50 + QR RM25.00 − costs RM57.00',
+        'Profit RM270.50 = cash RM302.50 + QR RM25.00 − costs RM57.00',
       );
       expect(
         n.costsWorking,
-        'Costs RM57.00 = stall fee RM15.00 + cash for supplies RM12.00 '
-        '+ QR out RM30.00 + stock RM0.00',
+        'Costs RM57.00 = stall fee RM15.00 + paid from the box RM12.00 '
+        '+ paid by QR RM30.00 + stock RM0.00',
       );
     });
 
@@ -55,7 +55,7 @@ void main() {
       expect(r.profit, -1500);
       expect(
         r.working,
-        'Rugi RM15.00 = cash RM10.00 + QR RM0.00 − costs RM25.00',
+        'Loss RM15.00 = cash RM10.00 + QR RM0.00 − costs RM25.00',
       );
     });
 
@@ -301,9 +301,55 @@ void main() {
       expect(m.profit, 20501);
       expect(m.profitWorking, '= sales RM260.01 − costs RM55.00');
       expect(m.perNight, 6834); // 6833.67
-      expect(m.perNightWorking, '= RM205.01 ÷ 3 nights (2 untung, 1 rugi)');
+      expect(m.perNightWorking, '= RM205.01 ÷ 3 nights (2 profit, 1 loss)');
       expect(m.best!.date, day(2026, 11, 3));
       expect(m.worst!.date, day(2026, 11, 5));
+    });
+
+    test('per item on one night (the 22 Dec test night)', () {
+      final n = calcNight(
+        date: day(2026, 12, 22),
+        qrIn: 840,
+        qrOut: 500,
+        stalls: const [
+          StallEntry(
+            floatStart: 5000,
+            floatEnd: 18650,
+            sold: 30,
+            fee: 1500,
+            cashForSupplies: 620,
+            cashTaken: 500,
+          ),
+        ],
+      );
+      expect(n.perItem!.price, 520); // 15610 ÷ 30 = 520.33
+      expect(n.perItem!.cost, 87); // 2620 ÷ 30 = 87.33
+      expect(n.perItem!.profit, 433); // 12990 ÷ 30
+      expect(n.perItemWorking, 'Each = night total ÷ 30 sold');
+    });
+
+    test('per item on a rugi night is below zero', () {
+      final n = calcNight(
+        date: day(2026, 12, 22),
+        stalls: const [
+          StallEntry(floatStart: 0, floatEnd: 1000, sold: 10, fee: 1500),
+        ],
+      );
+      expect(n.perItem!.profit, -50);
+    });
+
+    test('no per item for the night unless every stall entered it', () {
+      final n = calcNight(
+        date: day(2026, 12, 22),
+        stalls: const [
+          StallEntry(floatStart: 0, floatEnd: 10000, sold: 20),
+          StallEntry(floatStart: 0, floatEnd: 5000),
+        ],
+      );
+      expect(n.perItem, isNull);
+      expect(n.stalls[0].perItem!.price, 500);
+      expect(n.stalls[1].perItem, isNull);
+      expect(calcNight(date: day(2026, 12, 22)).perItem, isNull);
     });
 
     test('per item sold', () {
@@ -408,6 +454,34 @@ void main() {
         t.working!.toLowerCase(),
         isNot(matches(RegExp('bring|try|more stock|grow|promo|earn'))),
       );
+    });
+  });
+
+  group('QR money in: one total, or single payments', () {
+    test('only one of them: that one, nothing to explain', () {
+      const total = NightQr(total: 8400);
+      const payments = NightQr(payments: 2400, count: 3);
+      expect((total.sen, total.working), (8400, null));
+      expect((payments.sen, payments.working), (2400, null));
+      expect(const NightQr().sen, 0);
+    });
+    test('both: never added together, the bigger one counts', () {
+      const inside = NightQr(total: 8400, payments: 800, count: 1);
+      expect(inside.sen, 8400); // not 9200
+      expect(
+        inside.working,
+        'QR RM84.00 = the total you typed. The 1 payment below (RM8.00) is '
+        'already in it, so not added again.',
+      );
+      const more = NightQr(total: 8400, payments: 9000, count: 12);
+      expect(more.sen, 9000); // not 17400
+      expect(
+        more.working,
+        'QR RM90.00 = the 12 payments below. That is more than the total you '
+        'typed (RM84.00), so your total is not used.',
+      );
+      const same = NightQr(total: 8400, payments: 8400, count: 9);
+      expect((same.sen, same.usesTotal), (8400, true));
     });
   });
 }

@@ -14,10 +14,9 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 5 QR payments | Done. TNG screenshot reading built; to tune with real screenshots |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
 | Me screen finish | Done: show my QR, theme, your data and delete all |
-| Weekly jadual | Done: jadual days and closing time, closing reminder, hujan / tak buka, add a missed night |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 317 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
+**Checks:** `flutter analyze` no issues. `flutter test` 321 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
@@ -27,7 +26,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 4. **Privacy policy.** Fill the [TO FILL] parts of `docs/privacy-policy.md` (your name or business name, support email, decision C) and put it on a public web page for the Play listing.
 5. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
 6. **Decision C (new): Android's own backup.** Android may copy the app's data to the user's Google account backup (on by default). Good: a new phone gets the records back. Less good: it happens without the seller choosing it. I left it on. Say if you want it off (`android:allowBackup="false"`); the in-app backup works either way.
-7. **App id** is now `my.share2.money` (you chose it on 22 Dec). It can't change after the Play Store. A phone with an older debug build sees this as a different app: back up in the old one, restore in the new one.
+7. **App id** is still `com.share2.share2_money`. It can't change after the Play Store.
 8. **Real photos** to tune receipt scanning and TNG screenshot reading (both built, tested only on typed examples): 3 to 5 receipts and 3 to 5 TNG history screenshots, names and phone numbers blurred. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
 9. **Upload key (before Play):** release builds are signed with the debug key until you make an upload key. It is wired in already: make a keystore (Android Studio → Build → Generate Signed App Bundle → Create new, or `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`), keep it somewhere safe outside this folder, then create `android/key.properties` with `storePassword=…`, `keyPassword=…`, `keyAlias=upload`, `storeFile=C:\\path\\to\\upload-keystore.jks`. Both files are git-ignored; never share them. Losing the key means asking Google for a reset.
 10. **Logo:** the app icon is a placeholder. Send a logo if you have one.
@@ -35,14 +34,30 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
-### Weekly jadual and closing reminder
+### Easier stall night (22 Dec)
 
-- **Jadual** (Me → Stall details): each place gets its days (Isn to Ahd) and closing time. Tonight shows "Malam ni: Setia Jaya (tutup 11:00pm)" and the start sheet picks that place. Calendar marks coming jadual nights with •.
-- **Closing-time reminder** (same screen, off until turned on): 30 minutes before each closing time on jadual days, "Dah nak tutup?". Asks Android's notification permission first; says so if refused. Inexact alarms, so no "Alarms and reminders" permission. Places closing together share one reminder; a pasar closing after midnight is handled. Kept after a phone restart.
-- **Rest reason:** a "Not selling" night can say Hujan or Tak buka. The sample stall's rained-out night says hujan.
-- **Add a missed night:** tap a past day in Calendar → Add a stall for this night → float, then straight to pack up.
-- App id `my.share2.money`.
-- Database version 9 (place days and closing time, rest reason, reminder switch), with a migration test from every older version. Older backups still restore.
+- **One hand, few taps.** The one gold button is always at the bottom. Start is 1 tap: the place, its fee and the starting cash are remembered, with Change beside each. While selling, the page shows your QR.
+- **Pack up is 3 questions, one on each page,** with big number keys: cash in the box, QR total, paid from the box. A normal night is 5 taps plus the numbers. The result is saved before it shows; Fix goes back to the questions.
+- **QR total.** The seller can type one QR total for the night. It already has the single payments inside it, so they are never added together: the bigger one counts, and the working says which (`NightQr` in `lib/money/stall.dart`). It is saved as a QR payment with the source `total`, so there is no database change.
+- **Less used things moved** to "Nights, report and stock" on the Stall tab: last nights, report, QR payments, my QR, bought stock, another stall. Number sold, fee and cash taken for yourself are under "Add number sold or other details" on the result, or by opening the night later.
+- Known limit: statements have no time. A QR payment made after midnight that is inside the typed total, and is also on a statement under the next day, lands on the next day.
+- Money, Calendar, Split bill, the + menu and Me keep the old layout until the stall night has been tried.
+- To check: try it on a real phone, and have a BM and a Chinese speaker read the new words.
+
+### English, Bahasa Melayu and Chinese (23 Dec)
+
+- **Me → Language:** English (the default), Bahasa Melayu or 中文 (Simplified). Each is full, with no mixing: Profit / Loss, Untung / Rugi, 赚 / 亏. It changes at once, keeps what is half typed, and is remembered on this phone (not in the backup, like the theme).
+- It covers every screen, the money working, dates, date pickers, WhatsApp messages and the CSV export. Old records change too: reasons and split-bill working are saved in English and translated when shown (`lib/app/saved_text.dart`). What you typed and bank text stay as they are.
+- **Adding words:** put them in `strings_en.dart`, `strings_ms.dart` and `strings_zh.dart`. A missing one doesn't compile, and `test/app/strings_test.dart` fails when a language has another one mixed in.
+- Database version 9 (language), with a migration test. The open v1-plan branch (PR 2) also uses version 9: whichever merges second must become version 10.
+- To check: a BM and a Chinese speaker should read the words once on a real phone.
+
+### Top 3 bugs from the 22 Dec test (23 Dec)
+
+- **Builds on Flutter 3.50.3 again.** Android Gradle Plugin 9.3.1 and Kotlin 2.4.20 (Flutter's own defaults). The PDF reader (`pdfrx`) is now 2.13.1, because the old one doesn't compile on this Flutter. Use Flutter 3.50 or newer from now on.
+- **Red errors go away** as soon as the value is right, on every form. Nothing turns red before the first Save.
+- **Price, cost and profit per item** show on the night's working when Number sold is filled in. With two or more stalls, each stall shows its own, and the night's average shows only when every stall entered a number.
+- Still to do: Flutter 3.50 marks `package:flutter/material.dart` as deprecated in favour of `package:material_ui`. It still works; `flutter analyze` lists it as info only.
 
 ### Accessibility check and release signing (17 Dec)
 

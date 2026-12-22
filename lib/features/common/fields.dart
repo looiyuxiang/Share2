@@ -7,6 +7,8 @@ import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../money/sen.dart';
 
+export '../../money/stall.dart' show profitText;
+
 /// Sen as the seller would type it: 1250 → "12.50".
 String senText(int sen) =>
     '${sen ~/ 100}.${(sen % 100).toString().padLeft(2, '0')}';
@@ -15,6 +17,10 @@ String senText(int sen) =>
 int senOf(TextEditingController c) => parseSen(c.text) ?? 0;
 
 int countOf(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
+
+/// Once Save has shown a red error, check again on every key so it goes away
+/// as soon as the value is right. Nothing turns red before the first Save.
+const recheckAfterError = AutovalidateMode.onUserInteractionIfError;
 
 class MoneyField extends StatelessWidget {
   const MoneyField({
@@ -26,12 +32,16 @@ class MoneyField extends StatelessWidget {
     this.positive = false,
     this.autofocus = false,
     this.onChanged,
+    this.check,
   });
 
   final TextEditingController controller;
   final String label;
   final String? helper;
   final bool required;
+
+  /// One more rule: the message to show, or null when the amount is fine.
+  final String? Function(int sen)? check;
 
   /// RM0.00 is not allowed (a spending, a stock buy). A float can be 0.
   final bool positive;
@@ -52,11 +62,15 @@ class MoneyField extends StatelessWidget {
       prefixText: 'RM ',
       border: const OutlineInputBorder(),
     ),
+    autovalidateMode: recheckAfterError,
     validator: (v) {
-      if (v == null || v.trim().isEmpty) return required ? S.enterAmount : null;
+      if (v == null || v.trim().isEmpty) {
+        return required ? S.enterAmount : check?.call(0);
+      }
       final sen = parseSen(v);
       if (sen == null) return S.amountHint;
-      return positive && sen <= 0 ? S.moreThanZero : null;
+      if (positive && sen <= 0) return S.moreThanZero;
+      return check?.call(sen);
     },
   );
 }
@@ -91,6 +105,7 @@ class CountField extends StatelessWidget {
       helperMaxLines: 3,
       border: const OutlineInputBorder(),
     ),
+    autovalidateMode: recheckAfterError,
     validator: (v) {
       if (v == null || v.trim().isEmpty) return required ? S.enterNumber : null;
       final n = int.tryParse(v.trim());
@@ -121,18 +136,18 @@ Color profitColour(BuildContext context, int sen) {
 
 String untungRugi(int sen) => sen < 0 ? S.rugi : S.untung;
 
-/// "Untung RM84.50" or "Rugi RM12.00".
-String profitText(int sen) => '${untungRugi(sen)} ${rm(sen.abs())}';
+/// Dates and times in the language chosen. English is built into intl, so it
+/// needs no locale.
+DateFormat _fmt(String pattern) =>
+    DateFormat(pattern, language == Language.english ? null : language.code);
 
-final _dayFmt = DateFormat('EEE d MMM');
-final _dayYearFmt = DateFormat('EEE d MMM yyyy');
-final _monthFmt = DateFormat('MMMM yyyy');
-final _timeFmt = DateFormat('h:mm a');
-
-String dayLabel(DateTime d, {bool year = false}) =>
-    (year ? _dayYearFmt : _dayFmt).format(DateTime(d.year, d.month, d.day));
-String monthLabel(int y, int m) => _monthFmt.format(DateTime(y, m));
-String timeLabel(DateTime t) => _timeFmt.format(t.toLocal());
+String dayLabel(DateTime d, {bool year = false}) => _fmt(
+  year ? S.dayYearPattern : S.dayPattern,
+).format(DateTime(d.year, d.month, d.day));
+String shortDay(DateTime d) =>
+    _fmt(S.shortDayPattern).format(DateTime(d.year, d.month, d.day));
+String monthLabel(int y, int m) => _fmt(S.monthPattern).format(DateTime(y, m));
+String timeLabel(DateTime t) => _fmt(S.timePattern).format(t.toLocal());
 
 /// A bottom sheet with a scrollable form that moves above the keyboard.
 Future<T?> showFormSheet<T>(
