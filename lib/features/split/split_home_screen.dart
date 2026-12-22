@@ -118,6 +118,14 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
               icon: Icons.call_split,
               onPressed: () => context.push('/split/new'),
             ),
+            const SizedBox(height: 4),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => context.push('/split/quick'),
+                icon: const Icon(Icons.local_drink_outlined),
+                label: const Text(S.quickSplit),
+              ),
+            ),
             Center(
               child: TextButton(
                 onPressed: () {

@@ -370,6 +370,23 @@ abstract final class S {
   static String unitsLeft(int n) => n == 0 ? 'all taken' : '$n left';
   static String sharedBy(int n) =>
       n == 0 ? 'shared dish · tap to join' : 'shared by $n';
+  static const shareItem = 'We shared this';
+  static const changeSharers = 'Change who shared';
+  static String whoShared(String item) => 'Who shared $item?';
+  static const tickWhoShared = 'Tick at least one person.';
+  static String equalShare(String total, int n, String each) =>
+      '$total ÷ $n ${n == 1 ? 'person' : 'people'} = $each each';
+  static String amountRange(String low, String high) => '$low to $high';
+  static const chargesAfter = 'Service charge and SST are added after this.';
+  static const done = 'Done';
+  static String onlyOneShares(String name, String item) =>
+      'Only $name is sharing $item, so $name pays for all of it.';
+  static const quickSplit = 'Split one drink or dish';
+  static const quickPrice = 'Total price';
+  static const quickName = 'What was it? (optional)';
+  static const quickItem = 'Shared drink';
+  static const whoSharedIt = 'Who shared it?';
+  static const quickNeeds = 'Type the price and tick who shared it.';
   static const chargesTitle = 'Service charge and SST';
   static const chargesAmounts = 'Printed amounts';
   static const chargesRates = 'Rates';

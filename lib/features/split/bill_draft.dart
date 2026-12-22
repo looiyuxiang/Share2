@@ -223,6 +223,24 @@ class BillDraft {
     return i.copyWith(taps: [...i.taps]..removeAt(at));
   });
 
+  /// Makes the item a shared dish, split by exactly these people.
+  BillDraft shareItem(String itemId, Set<String> personIds) => _onItem(
+    itemId,
+    (i) => i.copyWith(
+      shared: true,
+      taps: [
+        for (final p in people)
+          if (personIds.contains(p.id)) p.id,
+      ],
+    ),
+  );
+
+  /// Shared dishes that only one person joined, on a bill with friends.
+  /// Easy to do by mistake, and that person would pay for the whole dish.
+  Iterable<DraftItem> get sharedByOne => people.length < 2
+      ? const []
+      : items.where((i) => i.shared && i.taps.length == 1);
+
   // ---- items
 
   BillDraft addItem({

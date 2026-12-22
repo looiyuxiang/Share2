@@ -11,6 +11,7 @@ import '../../import/receipt_parser.dart';
 import '../common/fields.dart';
 import '../common/photo_text.dart';
 import 'bill_draft.dart';
+import 'share_sheet.dart';
 
 /// Colours for people's dots. Each dot also has the person's name for
 /// screen readers, so colour is never the only signal.
@@ -176,6 +177,11 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                         child: const Text(S.receiptFromGallery),
                       ),
                       TextButton(
+                        onPressed: () =>
+                            context.pushReplacement('/split/quick'),
+                        child: const Text(S.quickSplit),
+                      ),
+                      TextButton(
                         onPressed: () => _replace(withSample(d)),
                         child: const Text(S.trySampleReceipt),
                       ),
@@ -219,6 +225,8 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
                   ? S.notTappedYet(left.join(', '))
                   : S.everythingTapped,
             ),
+            for (final i in d.sharedByOne)
+              Working(S.onlyOneShares(d.person(i.taps.single).name, i.name)),
             if (d.receiptCheck != null) Working(d.receiptCheck!),
             if (split.billTotal > 0) Working(split.working),
             const SizedBox(height: 8),
@@ -416,14 +424,8 @@ class _PeopleChips extends ConsumerWidget {
   }
 
   Future<void> _addFriend(BuildContext context, WidgetRef ref) async {
-    final onBill = draft.people.map((p) => p.name.toLowerCase()).toSet();
-    final known = ref
-        .read(knownFriendsProvider)
-        .where((n) => !onBill.contains(n.toLowerCase()))
-        .take(8)
-        .toList();
-    final name = await _askName(context, S.addFriend, '', known);
-    if (name != null && name.trim().isNotEmpty) {
+    final name = await askFriendName(context, ref, draft);
+    if (name != null) {
       ref.read(billDraftProvider.notifier).update((d) => d.addPerson(name));
     }
   }
@@ -465,6 +467,23 @@ class _PeopleChips extends ConsumerWidget {
       }
     }
   }
+}
+
+/// Asks for a new friend's name, offering friends from earlier bills who are
+/// not on [draft] yet. Null when nothing was typed.
+Future<String?> askFriendName(
+  BuildContext context,
+  WidgetRef ref,
+  BillDraft draft,
+) async {
+  final onBill = draft.people.map((p) => p.name.toLowerCase()).toSet();
+  final known = ref
+      .read(knownFriendsProvider)
+      .where((n) => !onBill.contains(n.toLowerCase()))
+      .take(8)
+      .toList();
+  final name = await _askName(context, S.addFriend, '', known);
+  return name == null || name.trim().isEmpty ? null : name.trim();
 }
 
 Future<String?> _askName(
@@ -552,46 +571,67 @@ class _ItemCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Semantics(
-              button: true,
-              label:
-                  '${item.name}, ${rm(item.totalSen)}. '
-                  '${item.shared ? S.sharedBy(item.taps.length) : S.unitsLeft(item.qty - item.taps.length)}. $names',
-              excludeSemantics: true,
-              child: InkWell(
-                onTap: () => n.update((d) => d.tap(item.id)),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.name, style: text.titleMedium),
-                      Text(
-                        item.qty > 1
-                            ? '${rm(item.priceSen)} × ${item.qty} = ${rm(item.totalSen)}'
-                            : rm(item.priceSen),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  button: true,
+                  label:
+                      '${item.name}, ${rm(item.totalSen)}. '
+                      '${item.shared ? S.sharedBy(item.taps.length) : S.unitsLeft(item.qty - item.taps.length)}. $names',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: () => n.update((d) => d.tap(item.id)),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final t in item.taps) dot(t),
-                          if (!item.shared)
-                            for (var i = item.taps.length; i < item.qty; i++)
-                              dot(null),
-                          const SizedBox(width: 4),
+                          Text(item.name, style: text.titleMedium),
                           Text(
-                            item.shared
-                                ? S.sharedBy(item.taps.length)
-                                : S.unitsLeft(item.qty - item.taps.length),
-                            style: text.labelMedium,
+                            item.qty > 1
+                                ? '${rm(item.priceSen)} × ${item.qty} = ${rm(item.totalSen)}'
+                                : rm(item.priceSen),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              for (final t in item.taps) dot(t),
+                              if (!item.shared)
+                                for (
+                                  var i = item.taps.length;
+                                  i < item.qty;
+                                  i++
+                                )
+                                  dot(null),
+                              const SizedBox(width: 4),
+                              Text(
+                                item.shared
+                                    ? S.sharedBy(item.taps.length)
+                                    : S.unitsLeft(item.qty - item.taps.length),
+                                style: text.labelMedium,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: TextButton.icon(
+                    onPressed: () => showShareSheet(context, item),
+                    icon: const Icon(Icons.group_outlined),
+                    label: Text(
+                      item.shared && item.taps.isNotEmpty
+                          ? S.changeSharers
+                          : S.shareItem,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           Column(
