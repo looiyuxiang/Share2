@@ -77,6 +77,7 @@ class _StockFormState extends ConsumerState<_StockForm> {
               hintText: S.stockNameHint,
               border: OutlineInputBorder(),
             ),
+            autovalidateMode: recheckAfterError,
             validator: (v) => (v ?? '').trim().isEmpty ? S.stockName : null,
           ),
           const SizedBox(height: 16),

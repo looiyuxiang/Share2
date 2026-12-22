@@ -44,6 +44,15 @@ class _Body extends ConsumerWidget {
     final resting = book.isResting(date);
     final text = Theme.of(context).textTheme;
     final qr = book.qrOn(date);
+    final per = n.perItem;
+
+    // With one stall the numbers are already in the night's card.
+    String eachLine(StallResult s) {
+      final p = s.perItem;
+      return p == null || n.stalls.length < 2
+          ? ''
+          : '\n${S.eachItem(s.entry.sold, rm(p.price), rm(p.cost), rm(p.profit))}';
+    }
 
     Widget line(String label, int sen, {bool bold = false}) => SizedBox(
       width: double.infinity,
@@ -86,6 +95,18 @@ class _Body extends ConsumerWidget {
                     line(S.costsLabel, n.costs, bold: true),
                     const SizedBox(height: 4),
                     Working(n.costsWorking),
+                    if (per != null) ...[
+                      const Divider(height: 28),
+                      SizedBox(
+                        width: double.infinity,
+                        child: LabelValue(S.soldItems, '${n.sold}'),
+                      ),
+                      line(S.avgPrice, per.price),
+                      line(S.costEach, per.cost),
+                      line(S.profitEach, per.profit, bold: true),
+                      const SizedBox(height: 4),
+                      Working(n.perItemWorking),
+                    ],
                   ],
                 ],
               ),
@@ -111,7 +132,7 @@ class _Body extends ConsumerWidget {
                 ),
                 subtitle: Text(
                   !resting && i < n.stalls.length
-                      ? '${n.stalls[i].working}\n${StallBook.entryOf(row).cashWorking}'
+                      ? '${n.stalls[i].working}${eachLine(n.stalls[i])}\n${StallBook.entryOf(row).cashWorking}'
                       : StallBook.entryOf(row).cashWorking,
                 ),
                 isThreeLine: true,

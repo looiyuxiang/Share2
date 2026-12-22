@@ -136,6 +136,9 @@ class StallResult {
   int get costs => entry.cashForSupplies + entry.fee + sharedCosts;
   int get profit => sales - costs;
 
+  /// Null when no number sold was entered.
+  PerItem? get perItem => PerItem.of(sales, costs, entry.sold);
+
   String get working =>
       '${_ur(profit)} ${rm(profit.abs())} = sales ${rm(sales)} − costs ${rm(costs)}';
 }
@@ -171,6 +174,14 @@ class NightResult {
   int get sales => cashSales + qrIn;
   int get costs => cashForSupplies + qrOut + fees + stockSen;
   int get profit => sales - costs;
+
+  /// Null unless every stall entered its number sold: one stall's count must
+  /// not be divided into the sales of two.
+  PerItem? get perItem => stalls.every((s) => s.entry.sold > 0)
+      ? PerItem.of(sales, costs, sold)
+      : null;
+
+  String get perItemWorking => 'Each = night total ÷ $sold sold';
 
   bool get packedUp => stalls.any((s) => s.entry.packedUp);
 
@@ -253,6 +264,16 @@ class PerItem {
     required this.cost,
     required this.profit,
   });
+
+  /// Totals ÷ number sold, each rounded to the nearest sen.
+  static PerItem? of(int sales, int costs, int sold) => sold == 0
+      ? null
+      : PerItem(
+          price: roundDiv(sales, sold),
+          cost: roundDiv(costs, sold),
+          profit: roundDiv(sales - costs, sold),
+        );
+
   final int price;
   final int cost;
   final int profit;
@@ -287,13 +308,7 @@ class StallMonth {
 
   int? get perNight => nights == 0 ? null : roundDiv(profit, nights);
 
-  PerItem? get perItem => sold == 0
-      ? null
-      : PerItem(
-          price: roundDiv(sales, sold),
-          cost: roundDiv(costs, sold),
-          profit: roundDiv(profit, sold),
-        );
+  PerItem? get perItem => PerItem.of(sales, costs, sold);
 
   String get profitWorking => '= sales ${rm(sales)} − costs ${rm(costs)}';
 

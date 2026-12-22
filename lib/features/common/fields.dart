@@ -16,6 +16,10 @@ int senOf(TextEditingController c) => parseSen(c.text) ?? 0;
 
 int countOf(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
 
+/// Once Save has shown a red error, check again on every key so it goes away
+/// as soon as the value is right. Nothing turns red before the first Save.
+const recheckAfterError = AutovalidateMode.onUserInteractionIfError;
+
 class MoneyField extends StatelessWidget {
   const MoneyField({
     super.key,
@@ -52,6 +56,7 @@ class MoneyField extends StatelessWidget {
       prefixText: 'RM ',
       border: const OutlineInputBorder(),
     ),
+    autovalidateMode: recheckAfterError,
     validator: (v) {
       if (v == null || v.trim().isEmpty) return required ? S.enterAmount : null;
       final sen = parseSen(v);
@@ -91,6 +96,7 @@ class CountField extends StatelessWidget {
       helperMaxLines: 3,
       border: const OutlineInputBorder(),
     ),
+    autovalidateMode: recheckAfterError,
     validator: (v) {
       if (v == null || v.trim().isEmpty) return required ? S.enterNumber : null;
       final n = int.tryParse(v.trim());

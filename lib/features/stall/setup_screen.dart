@@ -93,6 +93,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       labelText: S.stallNameLabel,
                       border: OutlineInputBorder(),
                     ),
+                    autovalidateMode: recheckAfterError,
                     validator: (v) =>
                         (v ?? '').trim().isEmpty ? S.needStallName : null,
                   ),
