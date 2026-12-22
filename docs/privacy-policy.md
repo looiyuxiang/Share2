@@ -25,8 +25,8 @@ All of this is kept in the app's own storage on your phone. We cannot see it.
 ## Files you choose
 
 - **Statements.** When you upload a PDF or CSV statement, the app reads it on your phone. It is not sent anywhere. If the PDF has a password, the password is used once to open it and is not saved.
+- **Photos and screenshots.** When you scan a receipt, or pick TNG screenshots or a photo of a statement, the app reads the text on your phone (Google ML Kit's on-device text recognition, which works offline). The photo and its text are not sent anywhere and the photo is not kept; only what you choose to add is saved.
 - **Your QR picture.** When you pick a picture of your payment QR, the app keeps a copy (made smaller if it is big) in its own storage. It is not sent anywhere.
-- **Receipt photos.** When you scan a receipt to split a bill, the photo is read on your phone by Google ML Kit's on-device text reader, with no internet. Only the items, prices and charges you keep are saved; the photo itself is deleted after reading.
 - **Backups and CSV exports.** When you make a backup or export a CSV, the app saves the file where you choose (for example Google Drive or your phone's Downloads). That place's own privacy terms then apply. A backup file holds all your records and is not encrypted, so keep it somewhere private.
 
 ## Reminders

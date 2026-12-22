@@ -1,3 +1,4 @@
+import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -7,14 +8,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: android/key.properties (never committed) points at the
-// upload keystore. See docs/release.md. Without it, release builds are
-// signed with the debug key, which Play refuses: fine for testing only.
-val keyProperties = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+// The upload key, from android/key.properties (never committed; see
+// PROGRESS.md). Without it, release builds are signed with the debug key,
+// which is fine for trying on a phone but not for the Play Store.
+val keyProperties = Properties()
+val keyPropertiesFile = rootProject.file("key.properties")
+val hasUploadKey = keyPropertiesFile.exists()
+if (hasUploadKey) {
+    FileInputStream(keyPropertiesFile).use { keyProperties.load(it) }
 }
-val hasUploadKey = keyProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.share2.share2_money"
@@ -47,17 +49,23 @@ android {
     signingConfigs {
         if (hasUploadKey) {
             create("upload") {
-                storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
-                storePassword = keyProperties.getProperty("storePassword")
-                keyAlias = keyProperties.getProperty("keyAlias")
-                keyPassword = keyProperties.getProperty("keyPassword")
+                keyAlias = keyProperties["keyAlias"] as String
+                keyPassword = keyProperties["keyPassword"] as String
+                storeFile = file(keyProperties["storeFile"] as String)
+                storePassword = keyProperties["storePassword"] as String
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
+            signingConfig = signingConfigs.getByName(
+                if (hasUploadKey) "upload" else "debug",
+            )
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

@@ -17,7 +17,6 @@ Future<void> splitSampleWithAli(WidgetTester tester) async {
   await tapText(tester, S.addSplitBill);
   expect(find.text(S.noItems), findsOneWidget);
   await tapText(tester, S.trySampleReceipt);
-  await scrollTo(tester, find.text('Nasi Lemak Ayam'));
   expect(find.text('Nasi Lemak Ayam'), findsOneWidget);
 
   // Add Ali; Ali becomes the one tapping.

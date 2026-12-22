@@ -2,46 +2,71 @@
 
 Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.md`.
 
-## Where things stand (17 Dec, evening)
+## Where things stand (17 Dec, morning)
 
 | Step | State |
 |---|---|
 | 0 Set up | Done |
 | 1 Money core | Done |
 | 2 Stall | Done |
-| 3 Split bill | Done, with receipt scanning on the phone (tune it with real receipt photos) |
+| 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos |
 | 4 Money | Done, plus every REVIEW.md fix |
-| 5 QR payments | Done, except reading TNG screenshots (needs real screenshots and a phone) |
+| 5 QR payments | Done. TNG screenshot reading built; to tune with real screenshots |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
 | Me screen finish | Done: show my QR, theme, your data and delete all |
-| v1 plan pieces | Done: weekly jadual and closing reminder, hujan / tak buka, add a missed night, receipt scan, app id, icon, signing setup |
+| Weekly jadual | Done: jadual days and closing time, closing reminder, hujan / tak buka, add a missed night |
 | 7 Pro | Not started (later) |
 
-**Checks:** `flutter analyze` no issues. `flutter test` 322 passing, 0 failing. Not yet built as an APK since the v1 plan pieces (the cloud has no Android SDK): run `flutter build apk --debug` on your PC once.
+**Checks:** `flutter analyze` no issues. `flutter test` 317 passing, 0 failing. `flutter build apk --debug` builds (last built at step 6).
 
 ## What you need to do or decide
 
-1. **Try it on a phone.** The debug APK now builds: `build\app\outputs\flutter-apk\app-debug.apk`. Install it on an Android phone (copy it over, or `flutter install` with the phone plugged in, USB debugging on). Things only a real phone can check: fingerprint unlock, saving a backup to Drive, picking a statement file, speed on a low-end phone.
+1. **Try it on a phone.** The debug APK now builds: `build\app\outputs\flutter-apk\app-debug.apk`. Install it on an Android phone (copy it over, or `flutter install` with the phone plugged in, USB debugging on). Things only a real phone can check: fingerprint unlock, saving a backup to Drive, picking a statement file, scanning a real receipt, speed on a low-end phone.
 2. **Android SDK command-line tools** are still missing (`flutter doctor` warns). The build works without them, but install them from Android Studio (SDK Manager, SDK Tools, "Android SDK Command-line Tools") and run `flutter doctor --android-licenses` before a release.
-3. **Firebase project for Crashlytics.** Make one, then follow the 4 steps at the top of `lib/app/crash_report.dart`. Until then crashes are only printed. Also decide: crash reports always on (needed for the Data safety answers in `docs/data-safety.md`), or a switch in Me?
+3. **Firebase project for Crashlytics.** Make one, then follow the 5 steps at the top of `lib/app/crash_report.dart` (step 5 gives the app internet again). Until then crashes are only printed. Also decide: crash reports always on (needed for the Data safety answers in `docs/data-safety.md`), or a switch in Me?
 4. **Privacy policy.** Fill the [TO FILL] parts of `docs/privacy-policy.md` (your name or business name, support email, decision C) and put it on a public web page for the Play listing.
 5. **Decision B** (`PLAN.md` section 5): built with the suggested default. A statement row that is also a stall QR payment counted as business leaves Money's totals and shows "Stall". Mark it Personal on the QR payments screen and it counts in Money again. Say if you want it the other way.
 6. **Decision C (new): Android's own backup.** Android may copy the app's data to the user's Google account backup (on by default). Good: a new phone gets the records back. Less good: it happens without the seller choosing it. I left it on. Say if you want it off (`android:allowBackup="false"`); the in-app backup works either way.
-7. **App id** is now `my.share2.money` (see `docs/release.md`). It can't change after the Play Store, so say now if you want another. Make your upload key with the steps in `docs/release.md`.
-8. **Real photos** for receipt scanning and TNG screenshots, when you have them. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
-9. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
+7. **App id** is now `my.share2.money` (you chose it on 22 Dec). It can't change after the Play Store. A phone with an older debug build sees this as a different app: back up in the old one, restore in the new one.
+8. **Real photos** to tune receipt scanning and TNG screenshot reading (both built, tested only on typed examples): 3 to 5 receipts and 3 to 5 TNG history screenshots, names and phone numbers blurred. A few real e-wallet statements (TNG, GrabPay, bank) would also show whether the stall QR words catch your customers' payments.
+9. **Upload key (before Play):** release builds are signed with the debug key until you make an upload key. It is wired in already: make a keystore (Android Studio → Build → Generate Signed App Bundle → Create new, or `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`), keep it somewhere safe outside this folder, then create `android/key.properties` with `storePassword=…`, `keyPassword=…`, `keyAlias=upload`, `storeFile=C:\\path\\to\\upload-keystore.jks`. Both files are git-ignored; never share them. Losing the key means asking Google for a reset.
+10. **Logo:** the app icon is a placeholder. Send a logo if you have one.
+11. **Daily limit:** it uses all money in, as the HTML did. Say if it should use only Income.
 
 ## Done
 
-### v1 plan pieces (17 Dec, evening)
+### Weekly jadual and closing reminder
 
-- **Weekly jadual** (Me → Stall details): each place gets its days (Isn to Ahd) and closing time. Tonight shows "Malam ni: Setia Jaya (tutup 11:00pm)" and the start sheet picks that place. Calendar marks coming jadual nights with •.
+- **Jadual** (Me → Stall details): each place gets its days (Isn to Ahd) and closing time. Tonight shows "Malam ni: Setia Jaya (tutup 11:00pm)" and the start sheet picks that place. Calendar marks coming jadual nights with •.
 - **Closing-time reminder** (same screen, off until turned on): 30 minutes before each closing time on jadual days, "Dah nak tutup?". Asks Android's notification permission first; says so if refused. Inexact alarms, so no "Alarms and reminders" permission. Places closing together share one reminder; a pasar closing after midnight is handled. Kept after a phone restart.
 - **Rest reason:** a "Not selling" night can say Hujan or Tak buka. The sample stall's rained-out night says hujan.
 - **Add a missed night:** tap a past day in Calendar → Add a stall for this night → float, then straight to pack up.
-- **Receipt scan** (＋ → Scan a receipt to split, Split bill → Scan receipt): camera or gallery, read by ML Kit's bundled Latin reader on the phone (free, offline, no permission), photo deleted after. Items with quantities, service charge, SST, total; payment and change lines skipped. The bill says to check each item, shows the subtotal check, and compares the printed total (without rounding). Built against typed-in receipt layouts: send real photos to tune it.
-- **Release basics:** app id `my.share2.money`, gold S2 coin icon (adaptive and themed), 512 Play icon in `docs/store/`, release signing from `android/key.properties`, steps in `docs/release.md`.
+- App id `my.share2.money`.
 - Database version 9 (place days and closing time, rest reason, reminder switch), with a migration test from every older version. Older backups still restore.
+
+### Accessibility check and release signing (17 Dec)
+
+- A new test runs Android's own accessibility rules (tap targets at least 48dp, every button named for screen readers, readable text contrast) on Stall, QR payments, Money, Calendar, Me, Backup, App lock and Split bill, in light and dark. One gap found and fixed: holding a friend's name on a split bill (rename or remove) was a nameless control for screen readers. It also now says "Hold a name to rename or remove it."
+- Release signing is wired to an upload key read from `android/key.properties` (git-ignored). Without it, release builds use the debug key as before.
+
+### TNG screenshots and statement photos (17 Dec)
+
+- **+ → Add TNG screenshots** (also on the QR payments screen): pick one or more screenshots of the eWallet transaction history. Each is read on the phone. The app finds each signed amount (+RM8.00 in, −RM12.50 out), its description (with the merchant line under "Payment"), and its date and time: "17 Dec 2026, 7:45 PM", "17/12/2026 19:45:22", "Today" / "Hari ini", "Yesterday" / "Semalam", or a day heading above a list of times. A date without a year is the latest one not after today. Failed and cancelled payments and the balance line are left out, and it says how many.
+- Overlapping screenshots don't double count, but three RM8.00 cups at 7:45 are still three: a payment counts as often as the screenshot showing it most.
+- A review list shows each payment with a business or personal guess. One that matches a QR payment you already have (by hand or from a statement) is unticked and tagged. Ticked ones are added as QR payments to check; you decide business or personal on the QR payments screen as before.
+- **Money → Upload statement → Use a photo of a statement** (camera or gallery): a paper statement or a screenshot goes through the same reader and review list as a PDF. Rows are saved as "photo" and can be removed with the bank's other statements. A scanned PDF now points here.
+- **No internet in release builds.** ML Kit brings a Google library that sends usage reports, and asks for internet for it. The app needs no internet at all, so release builds remove it: nothing can leave the phone. When Crashlytics is turned on, internet comes back (step 5 in `lib/app/crash_report.dart`) and the Data safety answers must then include ML Kit's reports (written down in `docs/data-safety.md`).
+- Fixed on the way: the "Reading the photo…" note closed the wrong screen when opened from a tab.
+- **Release build works:** `flutter build apk --release --split-per-abi` gives 32 MB (older 32-bit phones) and 40 MB (64-bit) APKs. The biggest parts (64-bit, before compression): Flutter engine 11 MB, ML Kit's text reader 11 MB, the app 8 MB, the PDF reader 6 MB, the database 2 MB. Play downloads are compressed and per phone type, so sellers download less. Making it smaller means dropping a feature (PDF or photo reading), so I left it. The shrinker needed a rule for ML Kit's other scripts (`android/app/proguard-rules.pro`). It is still signed with the debug key: a real upload key is needed before Play (see below).
+- **Placeholder app icon:** a gold coin with "S2" on purple, with an adaptive icon for Android 8+. Redraw with `flutter test tool/make_icons.dart`, or swap in a real logo.
+- **Not tuned yet:** written against typed text in common layouts. A few real TNG screenshots will show what it misses.
+
+### Receipt scanning (17 Dec)
+
+- Split bill → Scan the receipt (camera) or Pick a receipt photo (gallery), also in the ⋮ menu. The text is read on the phone with ML Kit (free, offline, BM and English); nothing is sent anywhere. Big photos are made smaller first so low-end phones cope.
+- The reader puts names and prices that sit on one printed row back together, then reads items (quantity before the name, "2 x 2.50" or "x2" after it, quantity and unit price columns, long names with the price on the next row), service charge, SST, rounding and the total. It stops at the total, so Cash and Change are never items. Item codes, dates and times are not read as prices; OCR slips like 6.5O are fixed.
+- The bill opens with a "Read from your photo" card: check each line. It warns when the items don't add up to the printed subtotal, says the printed rounding is left out, and lists rows it didn't take as items (like a discount). The usual "Receipt total … matches the bill" check runs too.
+- **Not tuned yet:** written against typed receipts of common layouts. A few real receipt photos (names blurred) will show what it misses.
 
 ### Me screen finish (17 Dec)
 
@@ -114,8 +139,6 @@ Every item in REVIEW.md is fixed, with a test:
 
 ## Skipped, and why
 
-- Receipt scanning (step 3) and reading statement photos: need real photos to build the text reader against.
-- Reading TNG screenshots (step 5): needs real screenshots and a phone to build the ML Kit text reader against. Until then, add QR payments by hand or upload the e-wallet statement.
 - Crashlytics (step 6): needs your Firebase project. Placeholder in `lib/app/crash_report.dart`.
 - Low-end phone check (step 6): lists are lazy and nothing heavy runs on start, but speed can only be measured on a real low-end phone.
 - Running on a phone: Android command-line tools missing (see above).

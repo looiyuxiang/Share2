@@ -118,12 +118,6 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
               icon: Icons.call_split,
               onPressed: () => context.push('/split/new'),
             ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => context.push('/split/new?scan=1'),
-              icon: const Icon(Icons.document_scanner_outlined),
-              label: const Text(S.scanReceipt),
-            ),
             Center(
               child: TextButton(
                 onPressed: () {

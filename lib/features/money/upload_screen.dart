@@ -11,10 +11,12 @@ import '../../data/statement_import.dart';
 import '../../data/stall_repo.dart';
 import '../../import/pdf_lines.dart';
 import '../../import/read_statement.dart';
+import '../../import/statement_parser.dart';
 import '../../money/categories.dart';
 import '../../money/sen.dart';
 import '../../money/spending.dart';
 import '../common/fields.dart';
+import '../common/photo_text.dart';
 import 'tx_widgets.dart';
 
 const banks = [
@@ -108,30 +110,12 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
         fallbackYear: now.year,
         password: password,
       );
-      final have = {
-        for (final s in await ref.read(moneyRepoProvider).load()) s.key,
-      };
       _locked = null;
       _password.clear();
-      _source = f.name.toLowerCase().endsWith('.pdf')
-          ? TxSource.pdf
-          : TxSource.csv;
-      final txs = [
-        for (final r in rows)
-          NewTx(
-            date: r.date,
-            description: r.description,
-            sen: r.sen,
-            dir: r.dir,
-            bank: _bank,
-          ),
-      ];
-      final tags = await ref.read(statementImporterProvider).tags(txs);
-      _staged = [
-        for (var i = 0; i < txs.length; i++)
-          _Staged(txs[i], dup: have.contains(txs[i].key), qr: tags[i]),
-      ];
-      _status = '';
+      await _stage(
+        rows,
+        f.name.toLowerCase().endsWith('.pdf') ? TxSource.pdf : TxSource.csv,
+      );
     } on PdfLockedException {
       _status = password == null ? '' : S.pdfWrongPassword;
       _locked = f;
@@ -145,6 +129,74 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       _status = S.couldNotRead;
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// A photo of a paper statement, or a screenshot of one, read on the
+  /// phone into the same review list.
+  Future<void> _photo() async {
+    final from = await showDialog<PhotoFrom>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text(S.statementPhoto),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, PhotoFrom.camera),
+            child: const Text(S.takePhoto),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, PhotoFrom.gallery),
+            child: const Text(S.fromGallery),
+          ),
+        ],
+      ),
+    );
+    if (from == null || !mounted) return;
+    setState(() {
+      _status = '';
+      _staged = null;
+      _locked = null;
+    });
+    final lines = await readPhotoRows(context, ref, from);
+    if (lines == null || !mounted) return;
+    final rows = parseStatementLines(
+      lines,
+      fallbackYear: ref.read(clockProvider)().year,
+    );
+    if (rows.isEmpty) {
+      setState(() => _status = S.noRowsInPhoto);
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await _stage(rows, TxSource.photo);
+    } catch (_) {
+      _status = S.couldNotRead;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  /// Rows ready to review: already added ones unticked, stall QR tagged.
+  Future<void> _stage(List<ParsedTx> rows, TxSource source) async {
+    final have = {
+      for (final s in await ref.read(moneyRepoProvider).load()) s.key,
+    };
+    _source = source;
+    final txs = [
+      for (final r in rows)
+        NewTx(
+          date: r.date,
+          description: r.description,
+          sen: r.sen,
+          dir: r.dir,
+          bank: _bank,
+        ),
+    ];
+    final tags = await ref.read(statementImporterProvider).tags(txs);
+    _staged = [
+      for (var i = 0; i < txs.length; i++)
+        _Staged(txs[i], dup: have.contains(txs[i].key), qr: tags[i]),
+    ];
+    _status = '';
   }
 
   Future<void> _add() async {
@@ -209,6 +261,11 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               ),
               const SizedBox(height: 8),
               const Working(S.chooseStatementHint),
+              TextButton.icon(
+                onPressed: _busy ? null : _photo,
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: const Text(S.statementPhoto),
+              ),
               if (_locked != null) ...[
                 const SizedBox(height: 16),
                 const Text(S.pdfLocked),
@@ -323,7 +380,11 @@ class _YourStatements extends ConsumerWidget {
     final all = ref.watch(txsProvider).value ?? const [];
     final per = <String, List<SavedTx>>{};
     for (final s in all) {
-      if (s.source == TxSource.csv || s.source == TxSource.pdf) {
+      if (const {
+        TxSource.csv,
+        TxSource.pdf,
+        TxSource.photo,
+      }.contains(s.source)) {
         (per[s.bank] ??= []).add(s);
       }
     }

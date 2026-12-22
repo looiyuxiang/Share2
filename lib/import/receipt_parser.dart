@@ -1,67 +1,36 @@
-/// Reads a restaurant or shop receipt from the text the phone's own text
-/// reader (ML Kit) found in a photo. Free and on the phone: no AI service.
+/// Reads a restaurant receipt, as rows of text from a photo, into items,
+/// service charge, SST and total. Amounts go straight into sen.
 ///
-/// The reader gives lines of text with where each sits on the photo. A
-/// receipt row is often read as two pieces (the name on the left, the price
-/// on the right), so pieces at the same height are joined into one row
-/// first. Then each row is sorted into an item, a charge, the total, or
-/// something to skip (address, date, payment, change).
-///
-/// Money is integer sen throughout. Every amount found is kept exactly as
-/// printed; nothing is rounded or guessed. The seller checks the list
-/// before tapping, and the printed total is compared with the worked-out
-/// bill.
+/// Written for the common Malaysian layouts (name left, price right; a
+/// quantity before the name or "2 x 2.50" after it; Service Charge, SST,
+/// Rounding, Total). The seller checks every line before the bill is saved.
+/// TO TUNE with real receipt photos: see PROGRESS.md.
 library;
 
-/// One piece of text on the photo, with its box in pixels.
-class ReceiptPiece {
-  const ReceiptPiece(
-    this.text, {
-    required this.left,
-    required this.top,
-    required this.right,
-    required this.bottom,
-  });
-  final String text;
-  final double left;
-  final double top;
-  final double right;
-  final double bottom;
-
-  double get midY => (top + bottom) / 2;
-  double get height => bottom - top;
-}
-
-class ReadItem {
-  const ReadItem({
-    required this.name,
-    required this.priceSen,
-    required this.qty,
-  });
+class ScannedItem {
+  const ScannedItem(this.name, this.qty, this.lineSen);
   final String name;
-
-  /// Price of one unit.
-  final int priceSen;
   final int qty;
 
-  int get totalSen => priceSen * qty;
+  /// The amount printed for the whole line (all units).
+  final int lineSen;
 
   @override
   bool operator ==(Object other) =>
-      other is ReadItem &&
+      other is ScannedItem &&
       other.name == name &&
-      other.priceSen == priceSen &&
-      other.qty == qty;
+      other.qty == qty &&
+      other.lineSen == lineSen;
 
   @override
-  int get hashCode => Object.hash(name, priceSen, qty);
+  int get hashCode => Object.hash(name, qty, lineSen);
 
   @override
-  String toString() => 'ReadItem($name, $priceSen × $qty)';
+  String toString() => '$qty× $name $lineSen';
 }
 
-class ReceiptRead {
-  const ReceiptRead({
+class ReceiptScan {
+  const ReceiptScan({
     this.shop = '',
     this.items = const [],
     this.subtotalSen,
@@ -69,282 +38,216 @@ class ReceiptRead {
     this.sstSen = 0,
     this.roundingSen = 0,
     this.totalSen,
+    this.unread = const [],
   });
   final String shop;
-  final List<ReadItem> items;
+  final List<ScannedItem> items;
   final int? subtotalSen;
   final int serviceSen;
   final int sstSen;
 
-  /// Rounding adjustment (can be negative). Part of the printed total.
+  /// Rounding to 5 sen, as printed: + or −.
   final int roundingSen;
   final int? totalSen;
 
-  int get itemsSen => items.fold(0, (a, i) => a + i.totalSen);
+  /// Rows with an amount that were not read as an item or a charge, such as
+  /// a discount. Shown to the seller to check.
+  final List<String> unread;
 
-  /// The printed subtotal, if any, matches the items read.
-  bool get subtotalMatches => subtotalSen == null || subtotalSen == itemsSen;
+  int get itemsSen => items.fold(0, (a, i) => a + i.lineSen);
+
+  /// The printed total before rounding: what the items and charges add up
+  /// to, since a split bill has no rounding.
+  int? get totalBeforeRounding =>
+      totalSen == null ? null : totalSen! - roundingSen;
 }
 
-/// Pieces at the same height, left to right, joined with two spaces.
-List<String> rowsOf(List<ReceiptPiece> pieces) {
-  final sorted = [...pieces]..sort((a, b) => a.midY.compareTo(b.midY));
-  final rows = <List<ReceiptPiece>>[];
-  for (final p in sorted) {
-    final last = rows.isEmpty ? null : rows.last;
-    if (last != null) {
-      final ref = last.first;
-      final tol = (ref.height < p.height ? ref.height : p.height) * 0.6;
-      if ((p.midY - ref.midY).abs() <= tol) {
-        last.add(p);
-        continue;
-      }
-    }
-    rows.add([p]);
-  }
-  return [
-    for (final r in rows)
-      (r..sort((a, b) => a.left.compareTo(b.left)))
-          .map((p) => p.text.trim())
-          .join('  '),
-  ];
-}
-
-// An amount: 12.00, 1,234.50, RM12.00, -0.02. Two decimals, always: a
-// number without them (a table number, a quantity) is never money. Some
-// printers use a comma for the decimals (12,00).
-final _amount = RegExp(
-  r'(?<![\d.,])(-|−)?\s?(?:RM\s?)?(\d{1,3}(?:,\d{3})+|\d+)[.,](\d{2})(?![\d])',
+// An amount at the end of a row, maybe with a tax code after it ("5.00 SR").
+// Not part of a date (17.12.2026) or a time (7.45pm is caught as a header).
+final _endAmount = RegExp(
+  r'(-)?\s?(?:RM\s?)?(?<![\d.,/:])(\d{1,3}(?:,\d{3})+|\d+)[.,](\d{2})'
+  r'(?![\d]|[.,/:]\d)\s*(-)?\s*(?:[A-Za-z]{1,2}\b|\*)?\s*$',
   caseSensitive: false,
 );
 
-/// Every amount in [row], in sen, left to right.
-List<int> amountsIn(String row) => [
-  for (final m in _amount.allMatches(row))
-    (m.group(1) == null ? 1 : -1) *
-        (int.parse(m.group(2)!.replaceAll(',', '')) * 100 +
-            int.parse(m.group(3)!)),
-];
+RegExp _words(String w) => RegExp('\\b(?:$w)\\b', caseSensitive: false);
 
-enum _Kind { item, subtotal, service, sst, rounding, total, skip }
-
-final _wordRes = <String, RegExp>{};
-
-/// [low] has one of [words] as a whole word ("tip" is not in "multiple").
-bool _has(String low, List<String> words) => words.any(
-  (w) => _wordRes
-      .putIfAbsent(w, () => RegExp('(?<![a-z])${RegExp.escape(w)}(?![a-z])'))
-      .hasMatch(low),
+final _subtotal = _words(
+  r'sub\s*-?\s*total|total\s*(?:excl?\.?|excluding|before|b4)|jumlah\s*kecil',
+);
+final _total = _words(
+  r'grand\s*total|net+\s*total|total|jumlah(?:\s*besar)?|amount\s*due|'
+  r'total\s*(?:due|payable|amount)',
+);
+final _sst = _words(
+  r'sst|service\s*tax|sales\s*tax|gst|tax|cukai(?:\s*perkhidmatan)?',
+);
+final _service = _words(
+  r'service(?:\s*(?:charge|chg|chrg|fee))?|svc(?:\s*chg)?|s/c|'
+  r'caj\s*perkhidmatan',
+);
+final _rounding = _words(r'round(?:ing)?(?:\s*adj\w*)?|adj\w*|pengenapan');
+final _payment = _words(
+  r'cash|tunai|change|baki|tender(?:ed)?|paid|payment|bayar(?:an)?|visa|'
+  r'master(?:card)?|card|debit|credit|kad|tng|touch\s*n\s*go|e-?wallet|'
+  r'duitnow|grab\s*pay|boost|shopee\s*pay|balance|deposit|refund|points?|'
+  r'member',
+);
+final _discount = _words(r'discount|diskaun|disc|voucher|promo|less');
+final _header = _words(
+  r'date|time|tarikh|masa|table|meja|pax|tel|phone|fax|invoice|inv|receipt|'
+  r'resit|bill\s*no|order\s*no|cashier|juruwang|server|staff|counter|'
+  r'reg(?:istration)?\s*no|sst\s*(?:id|no|reg)|gst\s*(?:id|no|reg)|'
+  r'thank|terima\s*kasih|qty|items?\s*count',
 );
 
-_Kind _kindOf(String low) {
-  if (_has(low, ['sub total', 'subtotal', 'sub-total', 'jumlah kecil'])) {
-    return _Kind.subtotal;
-  }
-  // "Total (incl. SST)" is the total, not the tax.
-  if (RegExp(r'^(grand |net )?(total|jumlah)\b').hasMatch(low)) {
-    return _Kind.total;
-  }
-  if (_has(low, ['service tax', 'sst', 'gst', 'cukai', 'tax'])) {
-    return _Kind.sst;
-  }
-  if (_has(low, [
-    'service charge',
-    'svc',
-    'serv chg',
-    'serv. chg',
-    's/c',
-    'caj perkhidmatan',
-    'service',
-  ])) {
-    return _Kind.service;
-  }
-  if (_has(low, ['rounding', 'round adj', 'pengenapan', 'bundar'])) {
-    return _Kind.rounding;
-  }
-  if (_has(low, [
-    'cash',
-    'tunai',
-    'change',
-    'baki',
-    'balance',
-    'paid',
-    'tendered',
-    'visa',
-    'master',
-    'mastercard',
-    'debit',
-    'credit',
-    'card',
-    'duitnow',
-    'tng',
-    'touch n go',
-    'ewallet',
-    'e-wallet',
-    'grabpay',
-    'boost',
-    'qr pay',
-    'payment',
-    'bayaran',
-    'deposit',
-    'tip',
-  ])) {
-    return _Kind.skip;
-  }
-  if (_has(low, [
-    'grand total',
-    'net total',
-    'total',
-    'jumlah',
-    'amount due',
-    'amt due',
-    'to pay',
-  ])) {
-    return _Kind.total;
-  }
-  if (_has(low, [
-    'tel',
-    'phone',
-    'invoice',
-    'receipt',
-    'resit',
-    'bill no',
-    'table',
-    'meja',
-    'cashier',
-    'date',
-    'time',
-    'pax',
-    'gst id',
-    'sst id',
-    'sst no',
-    'reg no',
-    'thank',
-    'terima kasih',
-    'discount',
-    'diskaun',
-    'qty',
-    'item',
-  ])) {
-    return _Kind.skip;
-  }
-  return _Kind.item;
+final _letters = RegExp(r'[A-Za-z]');
+
+String _normalise(String row) => row
+    .replaceAll('\u2212', '-')
+    // OCR often reads 0 as O and 1 as l or I inside prices: "5.0O", "1l.50".
+    .replaceAllMapped(
+      RegExp(r'(\d)[.,]([0-9OoIl])([0-9OoIl])(?![A-Za-z0-9])'),
+      (m) => '${m[1]}.${_digit(m[2]!)}${_digit(m[3]!)}',
+    )
+    // "5. 00" and "5 .00"
+    .replaceAllMapped(
+      RegExp(r'(\d)\s?\.\s?(\d{2})\b'),
+      (m) => '${m[1]}.${m[2]}',
+    )
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+String _digit(String c) => switch (c) {
+  'O' || 'o' => '0',
+  'I' || 'l' => '1',
+  _ => c,
+};
+
+int _sen(String whole, String cents) =>
+    int.parse(whole.replaceAll(',', '')) * 100 + int.parse(cents);
+
+int? _senOf(String s) {
+  final m = RegExp(r'^(\d+)[.,](\d{2})$').firstMatch(s);
+  return m == null ? null : _sen(m[1]!, m[2]!);
 }
 
-// Quantity written before the name: "2 Nasi Lemak", "2x Nasi", "2 X Nasi".
-final _qtyFront = RegExp(r'^\s*(\d{1,2})\s*[xX×]?\s+(?=\D)');
-// Or after it: "Nasi Lemak x2", "Teh Tarik  X 2".
-final _qtyBack = RegExp(r'\s[xX×]\s?(\d{1,2})\s*$');
-// Tax codes some printers put after the amount: SR, ZR, S, T, E.
-final _taxCode = RegExp(r'\s+(SR|ZR|S|T|E|Z)\s*$');
-
-ReadItem? _item(String row, List<int> amounts) {
-  if (amounts.isEmpty || amounts.last <= 0) return null;
-  // The name is the text before the first amount.
-  var name = row.substring(0, _amount.firstMatch(row)!.start);
-  name = name
-      .replaceAll(_taxCode, '')
-      .replaceAll(RegExp(r'[\s\-*.#:@]+$'), '')
+/// A name as printed, without item codes and stray marks.
+String _cleanName(String s) {
+  var t = s
+      .replaceAll(RegExp(r'^[#*\-.:•·]+|[#*\-.:•·]+$'), '')
+      .replaceFirst(RegExp(r'^[A-Z]{0,2}\d{3,}\s+'), '') // item code
+      .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
-  var qty = 1;
-  final front = _qtyFront.firstMatch(name);
-  if (front != null) {
-    qty = int.parse(front.group(1)!);
-    name = name.substring(front.end);
-  } else {
-    final back = _qtyBack.firstMatch(name);
-    if (back != null) {
-      qty = int.parse(back.group(1)!);
-      name = name.substring(0, back.start);
-    } else {
-      // "Teh Tarik  2  6.00": a lone small number just before the price.
-      final lone = RegExp(r'\s(\d{1,2})\s*$').firstMatch(name);
-      if (lone != null) {
-        qty = int.parse(lone.group(1)!);
-        name = name.substring(0, lone.start);
-      }
-    }
-  }
-  name = name
-      .replaceAll(RegExp(r'^[\s\-*.#:]+|[\s\-*.#:@]+$'), '')
-      .replaceAll(RegExp(r'\s{2,}'), ' ')
-      .trim();
-  if (name.isEmpty || !RegExp('[A-Za-z]').hasMatch(name)) return null;
-  if (qty < 1) qty = 1;
-  final lineTotal = amounts.last;
-  // "2 @ 12.00 24.00" or "Nasi 12.00 2 24.00": a unit price and a line
-  // total. Trust them when they agree.
-  if (amounts.length >= 2) {
-    final unit = amounts[amounts.length - 2];
-    if (unit > 0 && lineTotal % unit == 0 && lineTotal ~/ unit <= 99) {
-      final q = lineTotal ~/ unit;
-      if (q >= 1) {
-        return ReadItem(name: _short(name), priceSen: unit, qty: q);
-      }
-    }
-  }
-  // Only a line total: split it into units only when it divides exactly,
-  // so no sen is lost or made up.
-  if (qty > 1 && lineTotal % qty == 0) {
-    return ReadItem(name: _short(name), priceSen: lineTotal ~/ qty, qty: qty);
-  }
-  return ReadItem(name: _short(name), priceSen: lineTotal, qty: 1);
+  if (RegExp(r'[A-Za-z]').allMatches(t).length < 2) t = '';
+  return t;
 }
 
-String _short(String s) => s.length <= 40 ? s : s.substring(0, 40).trim();
+({String name, int qty}) _nameAndQty(String label, int lineSen) {
+  final l = label.trim();
+  // "Teh Tarik 2 x 2.50", "2 @ 2.50" (name may be on the row above)
+  var m = RegExp(
+    r'^(.*?)\s*(\d{1,3})\s*[xX×@*]\s*(\d+[.,]\d{2})$',
+  ).firstMatch(l);
+  if (m != null) return (name: _cleanName(m[1]!), qty: int.parse(m[2]!));
+  // "Teh Tarik  2  2.50": quantity and unit price columns
+  m = RegExp(r'^(.*?)\s+(\d{1,3})\s+(\d+[.,]\d{2})$').firstMatch(l);
+  if (m != null) {
+    final qty = int.parse(m[2]!), unit = _senOf(m[3]!);
+    if (qty > 0 && unit != null && qty * unit == lineSen) {
+      return (name: _cleanName(m[1]!), qty: qty);
+    }
+  }
+  // "Teh Tarik  2.50": a unit price column
+  m = RegExp(r'^(.*?)\s+(\d+[.,]\d{2})$').firstMatch(l);
+  if (m != null) {
+    final unit = _senOf(m[2]!);
+    if (unit != null && unit > 0 && lineSen % unit == 0) {
+      return (name: _cleanName(m[1]!), qty: lineSen ~/ unit);
+    }
+    return (name: _cleanName(m[1]!), qty: 1);
+  }
+  // "2 Teh Tarik", "2x Teh Tarik". A bigger number is an item code.
+  m = RegExp(r'^(\d{1,3})\s*[xX×]?\s+(.+)$').firstMatch(l);
+  if (m != null) {
+    final n = int.parse(m[1]!);
+    if (n >= 1 && n <= 50) return (name: _cleanName(m[2]!), qty: n);
+    return (name: _cleanName(m[2]!), qty: 1);
+  }
+  // "Teh Tarik x2", "Teh Tarik (2)"
+  m = RegExp(r'^(.*?)\s*(?:[xX×]\s*(\d{1,2})|\((\d{1,2})\))$').firstMatch(l);
+  if (m != null && _letters.hasMatch(m[1]!)) {
+    final n = int.parse(m[2] ?? m[3]!);
+    if (n >= 1) return (name: _cleanName(m[1]!), qty: n);
+  }
+  return (name: _cleanName(l), qty: 1);
+}
 
-/// Reads [rows] (top to bottom). Items stop at the first subtotal or
-/// total line, so payment lines below never become items.
-ReceiptRead parseReceipt(List<String> rows) {
+ReceiptScan parseReceipt(List<String> rows) {
   var shop = '';
-  final items = <ReadItem>[];
+  final items = <ScannedItem>[];
+  final unread = <String>[];
   int? subtotal, total;
   var service = 0, sst = 0, rounding = 0;
-  var itemsDone = false;
+  String? pendingName;
 
   for (final raw in rows) {
-    final row = raw.trim();
+    final row = _normalise(raw);
     if (row.isEmpty) continue;
-    final low = row.toLowerCase();
-    final amounts = amountsIn(row);
-    if (amounts.isEmpty) {
-      // The first wordy line with no money is usually the shop's name.
-      if (shop.isEmpty &&
-          items.isEmpty &&
-          RegExp('[A-Za-z]{3}').hasMatch(row) &&
-          _kindOf(low) == _Kind.item) {
-        shop = _short(row);
+    final m = _endAmount.firstMatch(row);
+    final label = m == null ? row : row.substring(0, m.start).trim();
+
+    if (m == null) {
+      if (!_letters.hasMatch(row) || _header.hasMatch(row)) continue;
+      if (shop.isEmpty && items.isEmpty && !_payment.hasMatch(row)) {
+        shop = _cleanName(row);
+      } else if (!_payment.hasMatch(row) &&
+          !_total.hasMatch(row) &&
+          !_sst.hasMatch(row) &&
+          !_service.hasMatch(row)) {
+        // Maybe a long name, with its price on the next row.
+        pendingName = _cleanName(row);
       }
       continue;
     }
-    final last = amounts.last;
-    switch (_kindOf(low)) {
-      case _Kind.subtotal:
-        subtotal ??= last;
-        itemsDone = true;
-      case _Kind.service:
-        if (itemsDone || items.isNotEmpty) service += last;
-        itemsDone = true;
-      case _Kind.sst:
-        if (itemsDone || items.isNotEmpty) sst += last;
-        itemsDone = true;
-      case _Kind.rounding:
-        rounding += last;
-        itemsDone = true;
-      case _Kind.total:
-        // The first total wins; "Total qty 5" has no decimals, so it never
-        // gets here.
-        total ??= last;
-        itemsDone = true;
-      case _Kind.skip:
-        break;
-      case _Kind.item:
-        if (itemsDone) break;
-        final it = _item(row, amounts);
-        if (it != null) items.add(it);
+
+    final sen = _sen(m[2]!, m[3]!);
+    final negative = m[1] != null || m[4] != null;
+
+    if (_subtotal.hasMatch(label)) {
+      subtotal ??= sen;
+    } else if (_total.hasMatch(label)) {
+      total ??= sen;
+      // Everything after the total is about paying.
+      break;
+    } else if (_sst.hasMatch(label)) {
+      sst += sen;
+    } else if (_service.hasMatch(label)) {
+      service += sen;
+    } else if (_rounding.hasMatch(label)) {
+      rounding += negative ? -sen : sen;
+    } else if (negative || _discount.hasMatch(label)) {
+      unread.add(row);
+    } else if (_payment.hasMatch(label)) {
+      // Paid before the total line: not an item.
+    } else if (_header.hasMatch(label) &&
+        !_letters.hasMatch(label.replaceAll(_header, ''))) {
+      // "Time 7.45pm", "Table 12.00"
+    } else if (sen > 0) {
+      var (:name, :qty) = _nameAndQty(label, sen);
+      if (name.isEmpty && pendingName != null && pendingName.isNotEmpty) {
+        name = pendingName;
+      }
+      if (name.isEmpty) {
+        unread.add(row);
+      } else {
+        items.add(ScannedItem(name, qty, sen));
+      }
     }
+    pendingName = null;
   }
-  return ReceiptRead(
+
+  return ReceiptScan(
     shop: shop,
     items: items,
     subtotalSen: subtotal,
@@ -352,5 +255,6 @@ ReceiptRead parseReceipt(List<String> rows) {
     sstSen: sst,
     roundingSen: rounding,
     totalSen: total,
+    unread: unread,
   );
 }

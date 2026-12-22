@@ -9,8 +9,7 @@ Plain steps for the first upload. Do them on your PC, in the repo folder.
 | App id | `my.share2.money` | `android/app/build.gradle.kts` (`applicationId`) |
 | Name under the icon | Share2 Money | `android/app/src/main/AndroidManifest.xml` (`android:label`) |
 | Version | 1.0.0 (build 1) | `pubspec.yaml` (`version: 1.0.0+1`) |
-| Icon | gold S2 coin on purple, adaptive and themed (Android 13+) | `android/app/src/main/res/mipmap-*` |
-| Play Store icon (512 × 512) | | `docs/store/icon-512.png` |
+| Icon | see PROGRESS.md (made by `tool/make_icons.dart`) | `android/app/src/main/res/mipmap-*` |
 
 **The app id can never change once the app is on Play.** Change it now if you want another one (for example your own domain backwards, like `com.yourname.share2`). Phones with the old debug build (`com.share2.share2_money`) see the new build as a different app: make a backup in the old one (Me → Backup and export), then restore it in the new one. Backups work across both.
 
@@ -26,14 +25,14 @@ keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -vali
 
 It asks for a password and your name. Then:
 
-1. Move `upload-keystore.jks` into the `android` folder of this repo. Git ignores `*.jks`, so it is never committed.
-2. Make `android/key.properties` (also ignored by git) with:
+1. Keep `upload-keystore.jks` somewhere safe outside this repo folder.
+2. Make `android/key.properties` (ignored by git) with:
 
    ```
    storePassword=the password you typed
    keyPassword=the password you typed
    keyAlias=upload
-   storeFile=upload-keystore.jks
+   storeFile=C:\\path\\to\\upload-keystore.jks
    ```
 
 3. Copy both files and the password somewhere safe that is not this PC (a password manager, or a USB stick kept at home). Never put them in Google Drive shared folders, chat or email.
@@ -56,7 +55,7 @@ The file is `build/app/outputs/bundle/release/app-release.aab`. Each new upload 
 2. Create app: name "Share2 Money", app, free.
 3. Turn on Play App Signing when asked (the default) and upload the `.aab` to **Testing → Closed testing**.
 4. Fill in **App content**: privacy policy URL (`docs/privacy-policy.md` once it is online), Data safety (answers in `docs/data-safety.md`), ads: none, target audience 18+, financial features: record keeper only.
-5. Store listing: short and full description (no earnings promises), the 512 icon, at least 2 phone screenshots, and a 1024 × 500 feature graphic.
+5. Store listing: short and full description (no earnings promises), a 512 × 512 icon, at least 2 phone screenshots, and a 1024 × 500 feature graphic.
 6. Testers: an email list or Google Group. A new personal account needs **12 testers opted in for 14 days in a row** before it can apply for production. Recruit about 20 so 12 stay.
 
 ## 5. Still to do before production

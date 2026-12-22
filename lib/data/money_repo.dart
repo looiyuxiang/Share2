@@ -10,7 +10,8 @@ import 'qr_rules.dart';
 import 'stall_repo.dart';
 
 /// How a transaction came in.
-enum TxSource { hand, csv, pdf, sample }
+/// photo: a statement read from a photo on the phone.
+enum TxSource { hand, csv, pdf, photo, sample }
 
 /// A saved transaction: the money core's [Tx] plus where it came from.
 class SavedTx {
@@ -166,7 +167,7 @@ class MoneyRepo {
               ..addColumns([db.transactions.id])
               ..where(
                 db.transactions.bank.equals(bank) &
-                    db.transactions.source.isIn(['csv', 'pdf']),
+                    db.transactions.source.isIn(['csv', 'pdf', 'photo']),
               ))
             .map((r) => r.read(db.transactions.id)!)
             .get();

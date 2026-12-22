@@ -19,6 +19,7 @@ import '../features/stall/my_qr_screen.dart';
 import '../features/stall/night_screen.dart';
 import '../features/stall/qr_screen.dart';
 import '../features/stall/report_screen.dart';
+import '../features/stall/screenshots_screen.dart';
 import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
 import 'strings.dart';
@@ -35,9 +36,7 @@ GoRouter buildRouter() => GoRouter(
       routes: [
         GoRoute(
           path: 'new',
-          builder: (context, state) => BillEditorScreen(
-            scanOnOpen: state.uri.queryParameters['scan'] == '1',
-          ),
+          builder: (context, state) => const BillEditorScreen(),
         ),
         GoRoute(
           path: 'bill/:id',
@@ -66,6 +65,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'qr',
                   builder: (context, state) => const QrScreen(),
+                ),
+                GoRoute(
+                  path: 'screenshots',
+                  builder: (context, state) => const ScreenshotsScreen(),
                 ),
                 _myQrRoute,
                 _nightRoute,

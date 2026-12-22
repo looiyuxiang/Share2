@@ -274,8 +274,8 @@ abstract final class S {
   static const passwordNotSaved =
       'The password is used once to open the file and is not saved.';
   static const pdfScanned =
-      'This PDF looks like a scanned picture. Reading pictures comes in a '
-      'later update. Try a CSV export from your bank instead.';
+      'This PDF looks like a scanned picture. Take a photo of the statement '
+      'instead (Use a photo of a statement), or try a CSV export.';
   static const noRowsFound =
       'No transactions found in this file. Try a CSV export from your bank.';
   static const wrongFileType = 'Please choose a PDF or CSV file.';
@@ -385,28 +385,6 @@ abstract final class S {
   static const splitTitle = 'Split a bill';
   static const splitNew = 'Split a new bill';
   static const trySampleReceipt = 'Try the sample receipt';
-  static const scanReceipt = 'Scan receipt';
-  static const scanReceiptHint = 'Read the items from a photo, on your phone';
-  static const scanCamera = 'Take a photo';
-  static const scanGallery = 'Pick a photo';
-  static const scanPrivacy =
-      'Read on your phone with no internet. The photo is not kept.';
-  static const scanFailed =
-      'Could not read items from that photo. Try a flat, well-lit photo of '
-      'the whole receipt, or type the items in.';
-  static String scanFound(int n) =>
-      '$n item${n == 1 ? '' : 's'} found. Check them against the receipt, '
-      'then tap who ate what.';
-  static const scannedNote =
-      'Read from your photo. Check each name, price and quantity: tap an '
-      'item to fix it.';
-  static const scannedBillTitle = 'Makan';
-  static String subtotalMatches(String sub) =>
-      'Items add up to $sub, same as the receipt subtotal.';
-  static String subtotalDiffers(String printed, String items) =>
-      'Receipt subtotal $printed, items read add up to $items. '
-      'An item may be missing or misread.';
-  static const addScanSplit = 'Scan a receipt to split';
   static const sampleReceipt = 'Sample receipt';
   static const billTitleLabel = 'What was it?';
   static const billTitleHint = 'Shop name, for example Restoran Ali';
@@ -601,6 +579,65 @@ abstract final class S {
       'Delete every record on this phone? This can\'t be undone.';
   static const deleteEverything = 'Delete everything';
   static const allDeleted = 'Every record is deleted.';
+
+  // Reading photos on the phone
+  static const readingPhoto = 'Reading the photo…';
+  static const photoFailed =
+      'Couldn\'t read that photo. Try again, or type it in.';
+  static const scanReceipt = 'Scan the receipt';
+  static const receiptFromGallery = 'Pick a receipt photo';
+  static const noItemsFound =
+      'No items found in that photo. Try again with the whole receipt flat '
+      'and in good light, or type the items.';
+  static const scannedTitle = 'Read from your photo';
+  static const scannedCheck =
+      'Check each item and price against the receipt. Tap an item to fix '
+      'it, or add one that was missed.';
+  static String itemsVsSubtotal(String items, String sub) =>
+      'Items add up to $items, but the receipt\'s subtotal is $sub: an item '
+      'may be missing or misread.';
+  static String roundingLeftOut(String r, String total) =>
+      'The receipt\'s rounding ($r) is left out, so the bill is $total.';
+  static String notReadRows(int n) => 'Not read as items ($n)';
+
+  // TNG screenshots
+  static const addScreenshots = 'Add TNG screenshots';
+  static const screenshotsTitle = 'TNG screenshots';
+  static const screenshotsWhy =
+      'Take screenshots of your Touch \'n Go eWallet transaction history, '
+      'with the dates showing, then pick them here. The app reads them on '
+      'this phone and shows what it found before adding anything.';
+  static const pickScreenshots = 'Pick screenshots';
+  static const pickMoreScreenshots = 'Pick more screenshots';
+  static const noPaymentsFound =
+      'No payments found. Pick screenshots of the transaction history page, '
+      'with the dates showing.';
+  static String foundPayments(int n) => 'Found $n payment${n == 1 ? '' : 's'}';
+  static String alreadyHaveQr(int n) =>
+      '$n look${n == 1 ? 's' : ''} like payments you already have '
+      '(unticked)';
+  static String leftOutPayments(int n) =>
+      '$n left out: failed, cancelled, or no date on the screenshot';
+  static const foundCheck =
+      'Untick any that look wrong. You decide business or personal on the '
+      'QR payments screen.';
+  static const looksBusiness = 'looks like business';
+  static const looksPersonal = 'looks personal';
+  static const notSure = 'not sure';
+  static String addPayments(int n) => 'Add $n payment${n == 1 ? '' : 's'}';
+  static String addedQr(int n) =>
+      'Added $n QR payment${n == 1 ? '' : 's'}. Check them under QR payments.';
+
+  static const renameOrRemove = 'rename or remove';
+  static const holdToRename = 'Hold a name to rename or remove it.';
+
+  // Statement photos
+  static const statementPhoto = 'Use a photo of a statement';
+  static const takePhoto = 'Take a photo';
+  static const fromGallery = 'Pick from gallery';
+  static const noRowsInPhoto =
+      'No transactions found in that photo. Take it flat, in good light, '
+      'with the dates and amounts showing.';
 
   // Money words
   static const untung = 'Untung';

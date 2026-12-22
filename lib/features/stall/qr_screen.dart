@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
 import '../../app/theme.dart';
@@ -96,6 +97,15 @@ class QrScreen extends ConsumerWidget {
                     onPressed: () => showAddQrSheet(context),
                     icon: const Icon(Icons.add),
                     label: const Text(S.addQr),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    onPressed: () => context.push('/stall/screenshots'),
+                    icon: const Icon(Icons.screenshot_outlined),
+                    label: const Text(S.addScreenshots),
                   ),
                 ],
               ),

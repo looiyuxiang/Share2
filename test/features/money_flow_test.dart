@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
 import 'package:share2_money/features/money/sample_money.dart';
+import 'package:share2_money/features/common/photo_text.dart';
 import 'package:share2_money/features/money/upload_screen.dart';
 import 'package:share2_money/import/pdf_lines.dart';
 import 'package:share2_money/money/categories.dart';
@@ -13,6 +14,7 @@ import 'package:share2_money/money/sen.dart';
 import 'package:share2_money/money/spending.dart';
 
 import '../helpers.dart';
+import 'scan_flow_test.dart' show photoOf;
 
 const csv =
     'Date,Description,Debit,Credit\n'
@@ -276,5 +278,51 @@ void main() {
     await letSnackBarGo(tester);
     expect(find.text('December 2026'), findsOneWidget);
     expect(find.text('Tealive'), findsOneWidget);
+  });
+
+  testWidgets('a photo of a statement goes to the same review list', (
+    tester,
+  ) async {
+    final asked = <PhotoFrom>[];
+    var lines = photoOf(const [
+      ('CIMB Bank Statement 2026', null),
+      ('6 Nov 2026 SHOPEE PAY', 'RM 35.90 DR 464.10'),
+      ('7 Nov TNG RELOAD FROM CARD', '50.00 CR 514.10'),
+    ]);
+    final db = await pumpApp(
+      tester,
+      overrides: [
+        photoPickerProvider.overrideWithValue((from) async {
+          asked.add(from);
+          return 'statement.jpg';
+        }),
+        textReaderProvider.overrideWithValue((path) async => lines),
+      ],
+    );
+    await openMoney(tester);
+    await tapText(tester, S.uploadTitle);
+    await tapText(tester, S.statementPhoto);
+    await tapText(tester, S.fromGallery);
+    expect(asked, [PhotoFrom.gallery]);
+    expect(find.text(S.foundRows(2)), findsOneWidget);
+    expect(find.text('SHOPEE PAY'), findsOneWidget);
+    await tapText(tester, S.addRows(2));
+
+    final rows = await tester.runAsync(() => db.select(db.transactions).get());
+    expect(
+      [for (final r in rows!) (r.sen, r.source)],
+      [(3590, 'photo'), (5000, 'photo')],
+    );
+
+    // A photo with no rows says so.
+    lines = photoOf(const [('A cat', null)]);
+    await tapText(tester, S.uploadTitle);
+    await tapText(tester, S.statementPhoto);
+    await tapText(tester, S.takePhoto);
+    expect(asked.last, PhotoFrom.camera);
+    expect(find.text(S.noRowsInPhoto), findsOneWidget);
+    // Statements from photos can be removed like the others.
+    await scrollTo(tester, find.text(S.yourStatements));
+    expect(find.text(S.yourStatements), findsOneWidget);
   });
 }

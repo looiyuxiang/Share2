@@ -1,93 +1,150 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
-import 'package:share2_money/features/split/receipt_scan.dart';
-import 'package:share2_money/import/receipt_parser.dart';
+import 'package:share2_money/features/common/photo_text.dart';
+import 'package:share2_money/import/ocr.dart';
 
 import '../helpers.dart';
 
-/// Gives back a fixed photo's text instead of opening the camera.
-class FakeReader implements ReceiptReader {
-  FakeReader(this.rows);
-  final List<String>? rows;
-  ReceiptSource? asked;
+/// Rows as the text reader returns them: names on the left and prices on
+/// the right, as separate pieces.
+List<OcrLine> photoOf(List<(String, String?)> rows) => [
+  for (final (i, (left, right)) in rows.indexed) ...[
+    OcrLine(left, 20, 100.0 + i * 40, 300, 130.0 + i * 40),
+    if (right != null) OcrLine(right, 600, 102.0 + i * 40, 680, 132.0 + i * 40),
+  ],
+];
 
-  @override
-  Future<List<ReceiptPiece>?> read(ReceiptSource source) async {
-    asked = source;
-    if (rows == null) return null;
-    return [
-      for (final (i, r) in rows!.indexed)
-        ReceiptPiece(
-          r,
-          left: 10,
-          top: i * 40.0,
-          right: 400,
-          bottom: i * 40.0 + 30,
-        ),
-    ];
-  }
-}
+final mamak = photoOf(const [
+  ('RESTORAN ALI MAJU', null),
+  ('Table 12', null),
+  ('3 Nasi Lemak Ayam', '36.00'),
+  ('2 Ice Lemon Tea', '20.00'),
+  ('2 Roti Canai', '4.00'),
+  ('2 Teh Tarik', '6.00'),
+  ('1 Maggi Goreng', '9.00'),
+  ('Subtotal', '75.00'),
+  ('Service Charge 10%', '7.50'),
+  ('SST 6%', '4.95'),
+  ('Member discount', '-1.00'),
+  ('Rounding', '-0.05'),
+  ('TOTAL', '87.40'),
+  ('Cash', '100.00'),
+]);
 
-Future<void> scanFromPlus(WidgetTester tester) async {
+Future<void> openSplit(WidgetTester tester) async {
   await tester.tap(find.text(S.tabAdd));
   await settle(tester);
-  await tapText(tester, S.addScanSplit);
-  await tapText(tester, S.scanGallery);
+  await tapText(tester, S.addSplitBill);
 }
 
 void main() {
-  testWidgets('＋ → scan a receipt: items, charges and checks filled in', (
+  testWidgets('scan a receipt: items, charges and what to check', (
     tester,
   ) async {
-    final reader = FakeReader([
-      'Kedai Kopi Hock Lee',
-      '2 Nasi Lemak  24.00',
-      'Teh Tarik  3.00',
-      'Sub Total  27.00',
-      'Service Charge 10%  2.70',
-      'SST 6%  1.78',
-      'Total  31.48',
-      'Cash  50.00',
-    ]);
-    await pumpApp(
-      tester,
-      overrides: [receiptReaderProvider.overrideWithValue(reader)],
-    );
-    await scanFromPlus(tester);
-
-    expect(reader.asked, ReceiptSource.gallery);
-    expect(find.text(S.scanFound(2)), findsOneWidget);
-    expect(find.text('Kedai Kopi Hock Lee'), findsWidgets);
-    expect(find.text('Nasi Lemak'), findsOneWidget);
-    expect(find.text('Teh Tarik'), findsOneWidget);
-    expect(find.text(S.scannedNote), findsOneWidget);
-    expect(find.text(S.subtotalMatches('RM27.00')), findsOneWidget);
-    // Cash is a payment, not food.
-    expect(find.text('Cash'), findsNothing);
-  });
-
-  testWidgets('an unreadable photo says so and changes nothing', (
-    tester,
-  ) async {
+    final asked = <PhotoFrom>[];
     await pumpApp(
       tester,
       overrides: [
-        receiptReaderProvider.overrideWithValue(FakeReader(['blur', '###'])),
+        photoPickerProvider.overrideWithValue((from) async {
+          asked.add(from);
+          return 'receipt.jpg';
+        }),
+        textReaderProvider.overrideWithValue((path) async => mamak),
       ],
     );
-    await scanFromPlus(tester);
-    expect(find.text(S.scanFailed), findsOneWidget);
-    expect(find.text(S.noItems), findsOneWidget);
+    await openSplit(tester);
+    await tapText(tester, S.scanReceipt);
+    expect(asked, [PhotoFrom.camera]);
+
+    expect(find.text(S.scannedTitle), findsOneWidget);
+    // The bill's title, from the shop name.
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText).first)
+          .controller
+          .text,
+      'Restoran Ali Maju',
+    );
+    expect(find.textContaining('rounding'), findsOneWidget);
+    // The items add up to the subtotal, so no warning.
+    expect(find.textContaining('subtotal is'), findsNothing);
+    // The discount wasn't taken as food.
+    await tapText(tester, S.notReadRows(1));
+    expect(find.text('Member discount -1.00'), findsOneWidget);
+    for (final item in ['Nasi Lemak Ayam', 'Teh Tarik', 'Maggi Goreng']) {
+      await scrollTo(tester, find.text(item));
+      expect(find.text(item), findsOneWidget);
+    }
+
+    await scrollTo(tester, find.text(S.tapToSeeShares));
+    expect(
+      find.text('Receipt total RM87.45 matches the bill.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('cancelling the photo leaves the bill as it was', (tester) async {
+  testWidgets('a photo with no items, a cancelled photo, a failed read', (
+    tester,
+  ) async {
+    String? path = 'cat.jpg';
+    var lines = photoOf(const [('Hello', null), ('This is a cat', null)]);
     await pumpApp(
       tester,
-      overrides: [receiptReaderProvider.overrideWithValue(FakeReader(null))],
+      overrides: [
+        photoPickerProvider.overrideWithValue((from) async => path),
+        textReaderProvider.overrideWithValue((p) async {
+          if (p == 'broken.jpg') throw Exception('no');
+          return lines;
+        }),
+      ],
     );
-    await scanFromPlus(tester);
+    await openSplit(tester);
+
+    await tapText(tester, S.receiptFromGallery);
+    expect(find.text(S.noItemsFound), findsOneWidget);
     expect(find.text(S.noItems), findsOneWidget);
-    expect(find.text(S.scanFailed), findsNothing);
+    await letSnackBarGo(tester);
+
+    path = null;
+    await tapText(tester, S.receiptFromGallery);
+    expect(find.text(S.readingPhoto), findsNothing);
+    expect(find.text(S.noItems), findsOneWidget);
+
+    path = 'broken.jpg';
+    await tapText(tester, S.receiptFromGallery);
+    expect(find.text(S.photoFailed), findsOneWidget);
+    expect(find.text(S.readingPhoto), findsNothing);
+    expect(find.text(S.noItems), findsOneWidget);
+    await letSnackBarGo(tester);
+
+    // From the menu once there are items: the scan replaces them.
+    path = 'receipt.jpg';
+    lines = mamak;
+    await tapText(tester, S.trySampleReceipt);
+    expect(find.text(S.sampleReceipt), findsOneWidget);
+    await tester.tap(find.byTooltip('Show menu'));
+    await settle(tester);
+    await tapText(tester, S.scanReceipt);
+    expect(find.text(S.sampleReceipt), findsNothing);
+    expect(find.text(S.scannedTitle), findsOneWidget);
+  });
+
+  testWidgets('a scanned receipt at 200% text', (tester) async {
+    await pumpApp(
+      tester,
+      textScale: 2,
+      narrow: true,
+      overrides: [
+        photoPickerProvider.overrideWithValue((from) async => 'r.jpg'),
+        textReaderProvider.overrideWithValue((path) async => mamak),
+      ],
+    );
+    await openSplit(tester);
+    await tapText(tester, S.scanReceipt);
+    await tapText(tester, S.notReadRows(1));
+    await scrollTo(tester, find.text(S.saveBill));
+    expect(tester.takeException(), isNull);
   });
 }

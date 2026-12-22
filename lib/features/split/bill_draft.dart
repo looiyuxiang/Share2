@@ -85,8 +85,7 @@ class BillDraft {
     this.tapperId = meId,
     this.receiptTotalSen,
     this.sampleReceipt = false,
-    this.scanned = false,
-    this.printedSubtotalSen,
+    this.scan,
     this.nextId = 1,
   });
 
@@ -117,11 +116,8 @@ class BillDraft {
   final int? receiptTotalSen;
   final bool sampleReceipt;
 
-  /// Items were read from a receipt photo: the seller should check them.
-  final bool scanned;
-
-  /// The subtotal printed on a scanned receipt, to check the items read.
-  final int? printedSubtotalSen;
+  /// Read from a receipt photo: shown so the seller checks every line.
+  final ReceiptScan? scan;
   final int nextId;
 
   BillDraft copyWith({
@@ -137,8 +133,7 @@ class BillDraft {
     String? tapperId,
     int? Function()? receiptTotalSen,
     bool? sampleReceipt,
-    bool? scanned,
-    int? Function()? printedSubtotalSen,
+    ReceiptScan? Function()? scan,
     int? nextId,
   }) => BillDraft(
     title: title ?? this.title,
@@ -155,10 +150,7 @@ class BillDraft {
         ? receiptTotalSen()
         : this.receiptTotalSen,
     sampleReceipt: sampleReceipt ?? this.sampleReceipt,
-    scanned: scanned ?? this.scanned,
-    printedSubtotalSen: printedSubtotalSen != null
-        ? printedSubtotalSen()
-        : this.printedSubtotalSen,
+    scan: scan != null ? scan() : this.scan,
     nextId: nextId ?? this.nextId,
   );
 
@@ -292,41 +284,6 @@ class BillDraft {
     if (printed == bill) return S.receiptMatches(rm(printed));
     return S.receiptDiffers(rm(printed), rm(bill));
   }
-
-  /// Compares a scanned receipt's printed subtotal with the items read.
-  String? get subtotalCheck {
-    final printed = printedSubtotalSen;
-    if (!scanned || printed == null) return null;
-    final food = items.fold(0, (a, i) => a + i.totalSen);
-    if (printed == food) return S.subtotalMatches(rm(printed));
-    return S.subtotalDiffers(rm(printed), rm(food));
-  }
-}
-
-/// A new bill from a scanned receipt, keeping the friends already added.
-/// Service charge and SST are the amounts printed. A rounding line is left
-/// out of the bill (it is cash rounding), so the printed total is compared
-/// without it.
-BillDraft withReceipt(BillDraft d, ReceiptRead r) {
-  var out = BillDraft(
-    title: r.shop.isEmpty ? S.scannedBillTitle : r.shop,
-    people: d.people,
-    payerId: meId,
-    tapperId: meId,
-    nextId: d.nextId,
-  );
-  for (final i in r.items) {
-    out = out.addItem(name: i.name, priceSen: i.priceSen, qty: i.qty);
-  }
-  final total = r.totalSen;
-  return out.copyWith(
-    mode: ChargeMode.amounts,
-    serviceSen: r.serviceSen,
-    sstSen: r.sstSen,
-    receiptTotalSen: () => total == null ? null : total - r.roundingSen,
-    scanned: true,
-    printedSubtotalSen: () => r.subtotalSen,
-  );
 }
 
 // ---- the sample receipt (same items as the old HTML app)
@@ -369,6 +326,46 @@ BillDraft withSample(BillDraft d) {
     receiptTotalSen: () => t.total,
     sampleReceipt: true,
   );
+}
+
+// ---- a scanned receipt
+
+/// A draft from a receipt photo, keeping the people already added. A line
+/// whose price can't be shared out evenly per unit ("3 for RM10.00") stays
+/// one item with the quantity in its name.
+BillDraft withScan(BillDraft d, ReceiptScan s) {
+  var out = BillDraft(
+    title: s.shop.isEmpty ? d.title : titleCase(s.shop),
+    people: d.people,
+    payerId: d.people.any((p) => p.id == d.payerId) ? d.payerId : meId,
+    tapperId: meId,
+    nextId: d.nextId,
+  );
+  for (final i in s.items) {
+    out = i.qty > 1 && i.lineSen % i.qty == 0
+        ? out.addItem(name: i.name, priceSen: i.lineSen ~/ i.qty, qty: i.qty)
+        : out.addItem(
+            name: i.qty > 1 ? '${i.name} ×${i.qty}' : i.name,
+            priceSen: i.lineSen,
+          );
+  }
+  return out.copyWith(
+    mode: ChargeMode.amounts,
+    serviceSen: s.serviceSen,
+    sstSen: s.sstSen,
+    receiptTotalSen: () => s.totalBeforeRounding,
+    scan: () => s,
+  );
+}
+
+/// "RESTORAN ALI MAJU" → "Restoran Ali Maju". Mixed case is kept.
+String titleCase(String s) {
+  if (s != s.toUpperCase()) return s;
+  return s
+      .toLowerCase()
+      .split(' ')
+      .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+      .join(' ');
 }
 
 // ---- state

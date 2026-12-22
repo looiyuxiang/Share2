@@ -84,7 +84,13 @@ class _AddSheet extends ConsumerWidget {
                 S.addStartSelling,
                 () => setUp ? then(showStartSheet) : say(S.setUpFirst),
               ),
-            // TNG screenshots join this once they can be read on the phone.
+            item(
+              Icons.screenshot_outlined,
+              S.addScreenshots,
+              () => setUp
+                  ? then((c) async => c.push('/stall/screenshots'))
+                  : say(S.setUpFirst),
+            ),
             item(
               Icons.qr_code_2,
               S.addQrPayment,
@@ -104,11 +110,6 @@ class _AddSheet extends ConsumerWidget {
               Icons.description_outlined,
               S.addStatement,
               () => then((c) async => c.push('/money/upload')),
-            ),
-            item(
-              Icons.document_scanner_outlined,
-              S.addScanSplit,
-              () => then((c) async => c.push('/split/new?scan=1')),
             ),
             item(
               Icons.call_split,
