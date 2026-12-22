@@ -223,6 +223,20 @@ final Map<Category, RegExp> categoryRules = {
 
 enum Direction { moneyIn, moneyOut }
 
+/// The categories to pick from: money out is never Income. Top-up only moves
+/// your own money, so it is for statement rows ([topUp]), not for a spending
+/// typed by hand.
+List<Category> categoriesFor(Direction dir, {bool topUp = false}) => [
+  for (final c in Category.values)
+    if (switch (c) {
+      Category.income => dir == Direction.moneyIn,
+      Category.topUp => topUp,
+      Category.transfers || Category.others => true,
+      _ => dir == Direction.moneyOut,
+    })
+      c,
+];
+
 /// Phone networks. A reload paid to one of these is phone credit (Bills),
 /// not moving your own money (Top-up).
 final phoneNetworks = words([

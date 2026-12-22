@@ -10,6 +10,7 @@ import '../features/lock/lock_settings_screen.dart';
 import '../features/me/me_screen.dart';
 import '../features/me/money_settings_screen.dart';
 import '../features/me/your_data_screen.dart';
+import '../features/money/add_spending_screen.dart';
 import '../features/money/all_tx_screen.dart';
 import '../features/money/money_screen.dart';
 import '../features/money/numbers_screen.dart';
@@ -54,7 +55,12 @@ GoRouter buildRouter() => GoRouter(
         ),
       ],
     ),
-    // Pack up too: nothing to tap by mistake under the number keys.
+    // Add spending and pack up too: nothing to tap by mistake under the
+    // number keys.
+    GoRoute(
+      path: '/spend',
+      builder: (context, state) => const AddSpendingScreen(),
+    ),
     GoRoute(
       path: '/packup/:id',
       builder: (context, state) =>
@@ -204,7 +210,14 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      body: shell,
+      // Back on another tab goes to Stall first. Only there it leaves the app.
+      body: PopScope(
+        canPop: shell.currentIndex == 0,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) shell.goBranch(0);
+        },
+        child: shell,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedSlot,
         onDestinationSelected: (slot) => _onTap(context, slot),

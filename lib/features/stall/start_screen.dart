@@ -210,14 +210,14 @@ class _StartBodyState extends ConsumerState<StartBody> {
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                _ChangeRow(
+                ChangeRow(
                   icon: Icons.place_outlined,
                   title: place?.name ?? S.noPlace,
                   note: S.feeLine(rm(place?.feeSen ?? 0)),
                   onTap: () => _changePlace(place),
                 ),
                 const Divider(height: 1),
-                _ChangeRow(
+                ChangeRow(
                   icon: Icons.payments_outlined,
                   title: float == null ? S.floatAsk : S.startWith(rm(float)),
                   note: float == null
@@ -247,61 +247,6 @@ class _StartBodyState extends ConsumerState<StartBody> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// A remembered answer. The whole row is the button that changes it.
-class _ChangeRow extends StatelessWidget {
-  const _ChangeRow({
-    required this.icon,
-    required this.title,
-    required this.note,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String title;
-  final String note;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final change = Text(
-      S.change,
-      style: text.labelLarge?.copyWith(color: scheme.primary),
-    );
-    // At large text "Change" goes under the words instead of squeezing them.
-    final big = MediaQuery.textScalerOf(context).scale(16) > 22;
-    return MergeSemantics(
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 80),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(icon, color: scheme.primary),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(title, style: text.titleMedium),
-                      Working(note),
-                      if (big) change,
-                    ],
-                  ),
-                ),
-                if (!big) ...[const SizedBox(width: 12), change],
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

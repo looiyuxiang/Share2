@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/saved_text.dart';
@@ -10,7 +9,9 @@ import '../../data/stall_repo.dart';
 import '../../money/categories.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
+import '../../money/spending.dart';
 import '../common/fields.dart';
+import '../common/money_pad.dart';
 
 IconData categoryIcon(Category c) => switch (c) {
   Category.income => Icons.payments_outlined,
@@ -42,7 +43,7 @@ class TxTile extends StatelessWidget {
     final colours = Theme.of(context).extension<MoneyColors>()!;
     final sub = [
       shortDay(t.date),
-      t.category.label,
+      if (t.description.isNotEmpty) t.category.label,
       if (saved.bank.isNotEmpty) bankName(saved.bank),
       if (t.leftOut) S.leftOut,
       if (t.stall) S.stallLabel,
@@ -53,7 +54,7 @@ class TxTile extends StatelessWidget {
         backgroundColor: AppColors.gold.withValues(alpha: 0.18),
         child: Icon(categoryIcon(t.category), color: AppColors.purple),
       ),
-      title: savedText(t.description),
+      title: txName(t),
       subtitle: sub,
       amount: signedAmount(t.sen, t.dir),
       amountColour: t.isIn ? colours.untung : null,
@@ -62,7 +63,13 @@ class TxTile extends StatelessWidget {
   }
 }
 
-/// Change a transaction's category, leave it out of totals, or delete it.
+/// What a row is called: its words, or its category when none were typed.
+String txName(Tx t) =>
+    t.description.isEmpty ? t.category.label : savedText(t.description);
+
+/// Fix one transaction: its category, whether it counts, or delete it. One
+/// you typed by hand can be changed all over; a statement row stays as the
+/// bank printed it.
 Future<void> showTxSheet(BuildContext context, SavedTx saved) =>
     showFormSheet(context, (ctx) => _TxSheet(saved: saved));
 
@@ -75,31 +82,124 @@ class _TxSheet extends ConsumerStatefulWidget {
 }
 
 class _TxSheetState extends ConsumerState<_TxSheet> {
-  late Category _category = widget.saved.tx.category;
-  late bool _leftOut = widget.saved.tx.leftOut;
+  late final Tx _was = widget.saved.tx;
+  late Category _category = _was.category;
+  late bool _leftOut = _was.leftOut;
+  late int _sen = _was.sen;
+  late DateTime _date = _was.date;
+  late String _note = _was.description;
+
+  Future<void> _askAmount() async {
+    final sen = await askMoney(
+      context,
+      title: S.spendAsk,
+      help: S.spendAskHelp,
+      typed: senText(_sen),
+      nextLabel: S.next,
+      positive: true,
+    );
+    if (sen != null && mounted) setState(() => _sen = sen);
+  }
+
+  Future<void> _askNote() async {
+    final note = await askText(
+      context,
+      title: S.note,
+      label: S.note,
+      initial: _note,
+      hint: S.whatForHint,
+    );
+    if (note != null && mounted) setState(() => _note = note.trim());
+  }
+
+  Future<void> _askDay() async {
+    final d = await askDay(
+      context,
+      now: _date,
+      today: dayOf(ref.read(clockProvider)()),
+    );
+    if (d != null && mounted) setState(() => _date = d);
+  }
+
+  Future<void> _save({required bool byHand}) async {
+    await ref
+        .read(moneyRepoProvider)
+        .change(
+          widget.saved.id,
+          category: _category,
+          leftOut: _leftOut,
+          sen: byHand ? _sen : null,
+          description: byHand ? _note : null,
+          date: byHand ? _date : null,
+        );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _delete() async {
+    if (!await askDelete(context, S.deleteTxAsk)) return;
+    await ref.read(moneyRepoProvider).delete(widget.saved.id);
+    if (mounted) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.saved.tx;
     final text = Theme.of(context).textTheme;
-    final repo = ref.read(moneyRepoProvider);
+    final byHand = widget.saved.source == TxSource.hand;
+    final categories = categoriesFor(_was.dir, topUp: !byHand);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(savedText(t.description), style: text.titleLarge),
-        const SizedBox(height: 4),
-        Text(
-          [
-            dayLabel(t.date, year: true),
-            if (widget.saved.bank.isNotEmpty) bankName(widget.saved.bank),
-            signedAmount(t.sen, t.dir),
-          ].join(' · '),
-          style: text.bodyLarge,
-        ),
+        if (byHand)
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ChangeRow(
+                  icon: Icons.payments_outlined,
+                  title: signedAmount(_sen, _was.dir),
+                  note: S.amount,
+                  onTap: _askAmount,
+                ),
+                const Divider(height: 1),
+                ChangeRow(
+                  icon: Icons.event,
+                  title: dayLabel(_date, year: true),
+                  note: S.date,
+                  onTap: _askDay,
+                ),
+                const Divider(height: 1),
+                ChangeRow(
+                  icon: Icons.edit_outlined,
+                  title: _note.isEmpty ? S.addNote : _note,
+                  note: S.note,
+                  onTap: _askNote,
+                ),
+              ],
+            ),
+          )
+        else ...[
+          Text(txName(_was), style: text.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            [
+              dayLabel(_was.date, year: true),
+              if (widget.saved.bank.isNotEmpty) bankName(widget.saved.bank),
+              signedAmount(_was.sen, _was.dir),
+            ].join(' · '),
+            style: text.bodyLarge,
+          ),
+        ],
         const SizedBox(height: 16),
-        CategoryPicker(
-          value: _category,
-          onChanged: (c) => setState(() => _category = c),
+        Text(S.category, style: text.titleMedium),
+        const SizedBox(height: 8),
+        ChoiceWrap<Category>(
+          options: [
+            for (final c in Category.values)
+              if (categories.contains(c) || c == _was.category) (c, c.label),
+          ],
+          selected: _category,
+          onSelected: (c) => setState(() => _category = c),
         ),
         const SizedBox(height: 8),
         CheckboxListTile(
@@ -112,195 +212,17 @@ class _TxSheetState extends ConsumerState<_TxSheet> {
         const SizedBox(height: 12),
         MainButton(
           label: S.save,
-          onPressed: () async {
-            await repo.change(
-              widget.saved.id,
-              category: _category,
-              leftOut: _leftOut,
-            );
-            if (context.mounted) Navigator.of(context).pop();
-          },
+          onPressed: () => _save(byHand: byHand),
         ),
         const SizedBox(height: 8),
         TextButton(
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).extension<MoneyColors>()!.rugi,
           ),
-          onPressed: () async {
-            final yes = await showDialog<bool>(
-              context: context,
-              builder: (c) => AlertDialog(
-                content: Text(S.deleteTxAsk),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(c, false),
-                    child: Text(S.cancel),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(c, true),
-                    child: Text(S.delete),
-                  ),
-                ],
-              ),
-            );
-            if (yes != true) return;
-            await repo.delete(widget.saved.id);
-            if (context.mounted) Navigator.of(context).pop();
-          },
+          onPressed: _delete,
           child: Text(S.deleteTx),
         ),
       ],
-    );
-  }
-}
-
-class CategoryPicker extends StatelessWidget {
-  const CategoryPicker({
-    super.key,
-    required this.value,
-    required this.onChanged,
-  });
-  final Category value;
-  final ValueChanged<Category> onChanged;
-
-  @override
-  Widget build(BuildContext context) => DropdownButtonFormField<Category>(
-    initialValue: value,
-    isExpanded: true,
-    decoration: InputDecoration(
-      labelText: S.category,
-      border: const OutlineInputBorder(),
-    ),
-    items: [
-      for (final c in Category.values)
-        DropdownMenuItem(value: c, child: Text(c.label)),
-    ],
-    onChanged: (c) {
-      if (c != null) onChanged(c);
-    },
-  );
-}
-
-/// Add one transaction by hand: amount, what for, in or out, date.
-/// The category is guessed from the words until you pick one.
-Future<void> showAddTxSheet(BuildContext context) =>
-    showFormSheet(context, (ctx) => const _AddTxSheet());
-
-class _AddTxSheet extends ConsumerStatefulWidget {
-  const _AddTxSheet();
-
-  @override
-  ConsumerState<_AddTxSheet> createState() => _AddTxSheetState();
-}
-
-class _AddTxSheetState extends ConsumerState<_AddTxSheet> {
-  final _form = GlobalKey<FormState>();
-  final _amount = TextEditingController();
-  final _desc = TextEditingController();
-  Direction _dir = Direction.moneyOut;
-  late DateTime _date = dayOf(ref.read(clockProvider)());
-  Category? _picked;
-
-  Category get _category => _picked ?? categorize(_desc.text.trim(), _dir);
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _desc.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
-    final now = ref.read(clockProvider)();
-    await ref
-        .read(moneyRepoProvider)
-        .add(
-          [
-            NewTx(
-              date: _date,
-              description: _desc.text.trim(),
-              sen: senOf(_amount),
-              dir: _dir,
-              category: _category,
-            ),
-          ],
-          source: TxSource.hand,
-          now: now,
-        );
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Form(
-      key: _form,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(S.addByHand, style: text.titleLarge),
-          const SizedBox(height: 16),
-          ChoiceWrap<Direction>(
-            options: [
-              (Direction.moneyOut, S.moneyOut),
-              (Direction.moneyIn, S.moneyIn),
-            ],
-            selected: _dir,
-            onSelected: (d) => setState(() => _dir = d),
-          ),
-          const SizedBox(height: 16),
-          MoneyField(
-            controller: _amount,
-            label: S.amount,
-            required: true,
-            positive: true,
-            autofocus: true,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _desc,
-            textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [LengthLimitingTextInputFormatter(80)],
-            decoration: InputDecoration(
-              labelText: S.whatFor,
-              hintText: S.whatForHint,
-              border: const OutlineInputBorder(),
-            ),
-            onChanged: (_) => setState(() {}),
-            autovalidateMode: recheckAfterError,
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? S.enterWhatFor : null,
-          ),
-          const SizedBox(height: 12),
-          CategoryPicker(
-            key: ValueKey(_category),
-            value: _category,
-            onChanged: (c) => setState(() => _picked = c),
-          ),
-          const SizedBox(height: 4),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event),
-            title: Text(S.date),
-            subtitle: Text(dayLabel(_date, year: true)),
-            onTap: () async {
-              final today = dayOf(ref.read(clockProvider)());
-              final d = await showDatePicker(
-                context: context,
-                initialDate: DateTime(_date.year, _date.month, _date.day),
-                firstDate: DateTime(today.year - 5),
-                lastDate: DateTime(today.year, today.month, today.day),
-              );
-              if (d != null) {
-                setState(() => _date = day(d.year, d.month, d.day));
-              }
-            },
-          ),
-          const SizedBox(height: 12),
-          MainButton(label: S.save, onPressed: _save),
-        ],
-      ),
     );
   }
 }

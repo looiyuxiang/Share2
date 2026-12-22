@@ -3,112 +3,111 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
-import '../money/tx_widgets.dart';
-import '../stall/pack_up_screen.dart';
+import '../common/fields.dart';
+import '../common/tiles.dart';
 import '../stall/qr_screen.dart';
 import '../stall/stall_book.dart';
 import '../stall/stock_sheet.dart';
 
-/// The one + button opens this sheet. Choices not built yet say so.
-Future<void> showAddSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (_) => _AddSheet(outer: context),
-  );
-}
+/// The one + button: four things to add, and one line for reading them from
+/// a file. Start and Pack up are not here: they are the gold button on Stall.
+Future<void> showAddSheet(BuildContext context) =>
+    showFormSheet<void>(context, (_) => _AddSheet(outer: context));
 
-class _AddSheet extends ConsumerWidget {
+class _AddSheet extends ConsumerStatefulWidget {
   const _AddSheet({required this.outer});
 
-  /// The page under the sheet, which opens the next sheet.
+  /// The page under the sheet, which opens what is picked.
   final BuildContext outer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AddSheet> createState() => _AddSheetState();
+}
+
+class _AddSheetState extends ConsumerState<_AddSheet> {
+  /// Reading from a file was picked: which one?
+  bool _read = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final outer = widget.outer;
     final book = ref.watch(stallBookProvider).value;
     final setUp = book?.snap.profile.stallSetUp ?? false;
-    final open = book?.openStalls ?? const [];
-    final messenger = ScaffoldMessenger.of(outer);
 
-    void then(Future<void> Function(BuildContext) next) {
+    void open(String path) {
+      Navigator.of(context).pop();
+      outer.push(path);
+    }
+
+    /// For the stall only: it has to be set up first.
+    VoidCallback stall(void Function() next) => () {
+      if (setUp) {
+        next();
+        return;
+      }
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        outer,
+      ).showSnackBar(SnackBar(content: Text(S.setUpFirst)));
+    };
+
+    VoidCallback sheet(Future<void> Function(BuildContext) next) => stall(() {
       Navigator.of(context).pop();
       next(outer);
-    }
+    });
 
-    void say(String msg) {
-      Navigator.of(context).pop();
-      messenger.showSnackBar(SnackBar(content: Text(msg)));
-    }
-
-    Widget item(IconData icon, String label, VoidCallback onTap) =>
-        ListTile(leading: Icon(icon), title: Text(label), onTap: onTap);
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                S.addTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            // With two or more stalls open, pack up asks which one.
-            if (open.isNotEmpty)
-              item(
-                Icons.nightlight_round,
-                S.addDoneTonight,
-                () => then((c) => openPackUp(c, book!)),
-              )
-            else
-              item(
-                Icons.storefront,
-                S.addStartSelling,
-                () => setUp
-                    ? then((c) async => c.push('/stall/start'))
-                    : say(S.setUpFirst),
-              ),
-            item(
-              Icons.screenshot_outlined,
-              S.addScreenshots,
-              () => setUp
-                  ? then((c) async => c.push('/stall/screenshots'))
-                  : say(S.setUpFirst),
-            ),
-            item(
-              Icons.qr_code_2,
-              S.addQrPayment,
-              () => setUp ? then(showAddQrSheet) : say(S.setUpFirst),
-            ),
-            item(
-              Icons.inventory_2_outlined,
-              S.addBoughtStock,
-              () => setUp ? then(showStockSheet) : say(S.setUpFirst),
-            ),
-            item(
-              Icons.shopping_bag_outlined,
-              S.addSpending,
-              () => then(showAddTxSheet),
-            ),
-            item(
-              Icons.description_outlined,
-              S.addStatement,
-              () => then((c) async => c.push('/money/upload')),
-            ),
-            item(
-              Icons.call_split,
-              S.addSplitBill,
-              () => then((c) async => c.push('/split/new')),
-            ),
-            const SizedBox(height: 8),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _read ? S.addRead : S.addTitle,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
-      ),
+        const SizedBox(height: 16),
+        TileGrid(
+          tiles: _read
+              ? [
+                  BigTile(
+                    icon: Icons.description_outlined,
+                    label: S.addStatement,
+                    onTap: () => open('/money/upload'),
+                  ),
+                  BigTile(
+                    icon: Icons.screenshot_outlined,
+                    label: S.addScreenshots,
+                    onTap: stall(() => open('/stall/screenshots')),
+                  ),
+                ]
+              : [
+                  BigTile(
+                    icon: Icons.shopping_bag_outlined,
+                    label: S.addSpending,
+                    onTap: () => open('/spend'),
+                  ),
+                  BigTile(
+                    icon: Icons.call_split,
+                    label: S.addSplitBill,
+                    onTap: () => open('/split/new'),
+                  ),
+                  BigTile(
+                    icon: Icons.qr_code_2,
+                    label: S.addQrPayment,
+                    onTap: sheet(showAddQrSheet),
+                  ),
+                  BigTile(
+                    icon: Icons.inventory_2_outlined,
+                    label: S.addBoughtStock,
+                    onTap: sheet(showStockSheet),
+                  ),
+                ],
+        ),
+        if (!_read)
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => setState(() => _read = true),
+            child: Text(S.addRead, textAlign: TextAlign.center),
+          ),
+      ],
     );
   }
 }

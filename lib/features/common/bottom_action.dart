@@ -2,51 +2,19 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-/// A page whose main button is always at the bottom, where the thumb is.
-/// The [groups] are spread over the page, the last one just above the button.
-/// When they don't fit, they scroll.
-class BottomActionPage extends StatelessWidget {
-  const BottomActionPage({
-    super.key,
-    required this.groups,
-    required this.action,
-    this.fromBottom = false,
-  });
-  final List<List<Widget>> groups;
+import 'fields.dart';
+
+/// Any page with its main button always at the bottom, where the thumb is.
+class PinnedAction extends StatelessWidget {
+  const PinnedAction({super.key, required this.child, required this.action});
+  final Widget child;
   final Widget action;
-
-  /// When it doesn't fit, show the last group first instead of the top.
-  final bool fromBottom;
-
-  static const _padding = EdgeInsets.fromLTRB(20, 12, 20, 8);
 
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Column(
       children: [
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              padding: _padding,
-              reverse: fromBottom,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: max(0, box.maxHeight - _padding.vertical),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (final g in groups)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: g,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        Expanded(child: child),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           child: action,
@@ -54,6 +22,55 @@ class BottomActionPage extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// A [PinnedAction] page made of a few [groups], spread over the page, the
+/// last one just above the button. When they don't fit, they scroll.
+class BottomActionPage extends StatelessWidget {
+  const BottomActionPage({
+    super.key,
+    required this.groups,
+    required this.action,
+    this.fromBottom = false,
+    this.side = 20,
+  });
+  final List<List<Widget>> groups;
+  final Widget action;
+
+  /// When it doesn't fit, show the last group first instead of the top.
+  final bool fromBottom;
+
+  /// The space left and right of the groups.
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = EdgeInsets.fromLTRB(side, 12, side, 8);
+    return PinnedAction(
+      action: action,
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          padding: padding,
+          reverse: fromBottom,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: max(0, box.maxHeight - padding.vertical),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final g in groups)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: g,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A small choice on the left and the main button on the right. At large text
@@ -64,8 +81,7 @@ class SideAndMain extends StatelessWidget {
   final Widget main;
 
   @override
-  Widget build(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(16) > 22
+  Widget build(BuildContext context) => isBigText(context)
       ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [side, const SizedBox(height: 8), main],

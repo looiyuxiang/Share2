@@ -227,6 +227,7 @@ class WordsEn {
   String get markPersonal => 'Personal';
   String get guessedBusiness => 'Counted as business (guessed)';
   String get deleteQr => 'Delete this payment';
+  String get deleteQrAsk => 'Delete this payment?';
   String get fromStatement => 'from a statement';
   String maybeSame(String what) =>
       'Looks like a payment you already have: $what. Add it anyway?';
@@ -279,6 +280,18 @@ class WordsEn {
       'Loaded 3 months of sample Maybank and TNG eWallet statements';
   String get sampleMoneyBanner => 'You are looking at sample statements.';
   String get clearSampleMoney => 'Clear sample';
+  String get spent => 'Spent';
+  String get moneyMore => 'Where it went, statements';
+  String get spendAsk => 'How much?';
+  String get spendAskHelp => 'Your own spending, not the stall\'s.';
+  String spendWhat(String amount) => 'What was the $amount for?';
+  String incomeWhat(String amount) => 'Where is the $amount from?';
+  String oneTapSaves(String day) => 'One tap saves it for $day.';
+  String get addNote => 'Add a note';
+  String get note => 'Note';
+  String get isMoneyIn => 'It is money in';
+  String savedAs(String what, String amount) => 'Saved: $what $amount';
+  String get undo => 'Undo';
   String get netFlow => 'Net flow';
   String get moneyIn => 'Money in';
   String get moneyOut => 'Money out';
@@ -370,11 +383,10 @@ class WordsEn {
   String redMeans(String limit) => 'Spent more than $limit';
   String limitIs(String limit, String how) => 'Daily limit $limit = $how.';
   String get fixedNotCounted => "Rent and bills don't count toward the limit.";
-  String get moneyLegend =>
-      '\$ salary day · • normal · ! over the limit · tap a day';
+  String get moneyLegend => '+ big money in · • normal · ! over the limit';
   String get change => 'Change';
   String get noTxDay => 'No transactions on this day.';
-  String get salaryDay => 'Salary day.';
+  String get salaryDay => 'Big money in.';
   String overBy(String over, String spent, String limit) =>
       'Over your limit by $over = $spent − $limit.';
   String toSpare(String spare, String limit, String spent) =>
@@ -386,7 +398,7 @@ class WordsEn {
 
   // Money settings
   String get moneySettings => 'Calendar colours';
-  String get moneySettingsHint => 'Daily spending limit and salary days';
+  String get moneySettingsHint => 'Daily spending limit and big money-in days';
   String get ownLimit => 'Daily spending limit · red above this';
   String ownLimitHint(String now, String how) =>
       'Now $now = $how. Leave empty for auto.';
@@ -399,8 +411,10 @@ class WordsEn {
   String get calendarEmptyHint => 'Your nights and spending show here by day.';
   String get calendarStallEmpty =>
       'Your profit and loss nights show here once you start selling.';
-  String get calendarLegend =>
-      '+ profit · − loss · – rest day · • selling day · tap a day';
+  String get calendarLegend => '+ profit · − loss · – rest day · • selling day';
+  String get sellingDay => 'Selling day';
+  String get tapADay => 'Tap a day to see it here.';
+  String get colourMeaning => 'What the colours mean';
   String get prevMonth => 'Previous month';
   String get nextMonth => 'Next month';
   String get monthConclusion => 'Month conclusion';
@@ -434,6 +448,7 @@ class WordsEn {
   String get addQrPayment => 'Add QR payment';
   String get addBoughtStock => 'Bought stock';
   String get addSpending => 'Add spending';
+  String get addRead => 'Read a statement or TNG screenshots';
   String get addStatement => 'Upload statement';
   String get addSplitBill => 'Split a bill';
   String get loadError =>
@@ -449,6 +464,29 @@ class WordsEn {
   String get sampleReceipt => 'Sample receipt';
   String get billTitleLabel => 'What was it?';
   String get billTitleHint => 'Shop name, for example Restoran Ali';
+  String get splitStart => 'Got the receipt?';
+  String get splitStartHelp =>
+      'Take a photo. The app reads the items and prices on this phone.';
+  String get typeItems => 'No receipt: type the items';
+  String get tapWhatYouHad => 'Tap what you had';
+  String tapWhatHad(String name) => 'Tap what $name had';
+  String get tapHelp =>
+      'Two people can tap the same item. The app shares the price.';
+  String get nobodyYet => 'Nobody yet';
+  String itemsLeft(int n) => '$n item${n == 1 ? '' : 's'} left';
+  String get seeShares => 'See shares';
+  String allTaken(int n) =>
+      'All $n are taken. Take one off first, or tap "$shareItem".';
+  String get billKept =>
+      'Not finished yet. The bill is kept until you close the app.';
+  String continueBill(String title) => 'Continue: $title';
+  String get whoPaysWhat => 'Who pays what';
+  String get youPaid => 'You paid';
+  String get youPaidTheBill => 'You paid the bill';
+  String get paysYou => 'Pays you';
+  String stillOwedToYou(String amount) => '$amount still owed to you';
+  String get total => 'Total';
+  String get quickAskHelp => 'The price of the drink or dish you shared.';
   String get tappingFor => 'Tap what this person had';
   String get addFriend => 'Add a friend';
   String get friendName => 'Name';
@@ -480,7 +518,7 @@ class WordsEn {
   String get quickName => 'What was it? (optional)';
   String get quickItem => 'Shared drink';
   String get whoSharedIt => 'Who shared it?';
-  String get quickNeeds => 'Type the price and tick who shared it.';
+  String get quickNeeds => 'Tick who shared it, or add a friend.';
   String get chargesTitle => 'Service charge and SST';
   String get chargesAmounts => 'Printed amounts';
   String get chargesRates => 'Rates';
@@ -540,8 +578,8 @@ class WordsEn {
   String acrossPeople(int n) =>
       'from $n share${n == 1 ? '' : 's'} not paid yet';
   String acrossBills(int n) => 'on $n bill${n == 1 ? '' : 's'}';
-  String billLine(String date, String payer, int n) =>
-      '$date · $payer paid · $n people';
+  String billLine(String date, String paidBy, int n) =>
+      '$date · $paidBy · $n ${n == 1 ? 'person' : 'people'}';
   String get allPaidPill => 'All paid';
   String paidPill(int paid, int n) => '$paid/$n paid';
 
@@ -762,7 +800,7 @@ class WordsEn {
   String monthWorking(String sales, String costs) =>
       '= sales $sales − costs $costs';
   String perNightWorking(String profit, int nights, int up, int down) =>
-      '= $profit ÷ $nights nights ($up profit, $down loss)';
+      '= $profit ÷ ${nightsCount(nights)} ($up profit, $down loss)';
   String spotWorking(String profit, int nights) =>
       '$profit ÷ $nights night${nights == 1 ? '' : 's'}';
   String trendWorking(int percent, String how) => percent == 0

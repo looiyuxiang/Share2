@@ -70,7 +70,8 @@ String merchantKey(String description) {
 
 String _prefix(String s) => s.length > 10 ? s.substring(0, 10) : s;
 
-/// The numbers for month [y]-[m]. [days] is how many days to count: today's
+/// The numbers for month [y]-[m]. What each category took is not here:
+/// [whereItWent] is shown just above them. [days] is how many days to count: today's
 /// day for the current month, else the whole month.
 List<Insight> theNumbers(
   List<Tx> all, {
@@ -99,20 +100,6 @@ List<Insight> theNumbers(
 
   final spent = t.moneyOut;
   final cats = whereItWent(list);
-  if (cats.isNotEmpty) {
-    final top = cats.first;
-    out.add(
-      Insight(
-        S.biggestCategory,
-        S.biggestWorking(
-          top.category.label,
-          rm(top.sen),
-          percent(top.sen, spent),
-          rm(spent),
-        ),
-      ),
-    );
-  }
 
   // Weekend against weekday, per day.
   var weekend = 0, weekday = 0, weekendDays = 0, weekdayDays = 0;
@@ -155,15 +142,6 @@ List<Insight> theNumbers(
 
   int cat(Category c) =>
       cats.where((x) => x.category == c).fold(0, (a, x) => a + x.sen);
-  final food = cat(Category.food);
-  if (food > 0) {
-    out.add(
-      Insight(
-        S.eatingOut,
-        S.eatingWorking(rm(food), percent(food, spent), rm(spent)),
-      ),
-    );
-  }
   final fixed = cat(Category.rent) + cat(Category.bills);
   if (fixed > 0) {
     out.add(

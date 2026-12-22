@@ -3,13 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
-import '../../app/theme.dart';
 import '../../data/money_repo.dart';
 import '../../data/stall_repo.dart';
+import '../../money/dates.dart';
 import '../../money/sen.dart';
+import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import '../split/split_home_screen.dart';
 import 'money_book.dart';
+import 'money_more_sheet.dart';
 import 'sample_money.dart';
 import 'tx_widgets.dart';
 
@@ -25,6 +27,8 @@ Future<void> loadSampleMoney(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// The month's spending, and the button to add more. The rest is one tap
+/// away.
 class MoneyScreen extends ConsumerWidget {
   const MoneyScreen({super.key});
 
@@ -36,54 +40,58 @@ class MoneyScreen extends ConsumerWidget {
     final book = bookAsync.value;
     return Scaffold(
       appBar: AppBar(title: Text(S.tabMoney)),
-      body: SafeArea(
-        child: book == null
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  if (book.isEmpty)
-                    const _EmptyMoney()
-                  else ...[
-                    if (book.hasSample) const _SampleBanner(),
-                    _MonthCard(book: book),
-                    const SizedBox(height: 12),
-                    _WhereItWent(book: book),
-                    _Recent(book: book),
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.insights_outlined),
-                        title: Text(S.theNumbers),
-                        subtitle: Text(S.theNumbersHint),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/money/numbers'),
-                      ),
-                    ),
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.description_outlined),
-                        title: Text(S.uploadTitle),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/money/upload'),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 4),
-                  const OweCard(),
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.call_split),
-                      title: Text(S.splitTitle),
-                      subtitle: Text(S.yourBills),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/split'),
-                    ),
-                  ),
-                ],
+      body: book == null
+          ? const Center(child: CircularProgressIndicator())
+          : BottomActionPage(
+              action: MainButton(
+                label: S.addSpending,
+                icon: Icons.add,
+                onPressed: () => context.push('/spend'),
               ),
-      ),
+              groups: [
+                if (book.isEmpty)
+                  const [_EmptyMoney()]
+                else ...[
+                  [
+                    if (book.hasSample) const _SampleBanner(),
+                    _MonthTotal(book: book),
+                  ],
+                  [_Recent(book: book)],
+                ],
+                [
+                  const OweCard(),
+                  const _SplitRow(),
+                  if (!book.isEmpty)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: () => showMoneyMore(context),
+                      icon: const Icon(Icons.expand_less),
+                      label: Text(S.moneyMore, textAlign: TextAlign.center),
+                    ),
+                ],
+              ],
+            ),
     );
   }
+}
+
+class _SplitRow extends StatelessWidget {
+  const _SplitRow();
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.symmetric(vertical: 4),
+    clipBehavior: Clip.antiAlias,
+    child: ListTile(
+      minTileHeight: 60,
+      leading: const Icon(Icons.call_split),
+      title: Text(S.splitTitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push('/split'),
+    ),
+  );
 }
 
 class _EmptyMoney extends ConsumerWidget {
@@ -92,38 +100,26 @@ class _EmptyMoney extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(S.moneyEmptyTitle, style: text.headlineSmall),
-            const SizedBox(height: 8),
-            Text(S.moneyEmptyHint, style: text.bodyLarge),
-            const SizedBox(height: 16),
-            MainButton(
-              label: S.addByHand,
-              icon: Icons.edit_outlined,
-              onPressed: () => showAddTxSheet(context),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-              ),
-              onPressed: () => context.push('/money/upload'),
-              icon: const Icon(Icons.description_outlined),
-              label: Text(S.uploadTitle),
-            ),
-            const SizedBox(height: 4),
-            TextButton(
-              onPressed: () => loadSampleMoney(context, ref),
-              child: Text(S.trySampleMoney),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(S.moneyEmptyTitle, style: text.headlineMedium),
+        const SizedBox(height: 8),
+        Text(S.moneyEmptyHint, style: text.bodyLarge),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          style: bigOutlined(context),
+          onPressed: () => context.push('/money/upload'),
+          icon: const Icon(Icons.description_outlined),
+          label: Text(S.uploadTitle, textAlign: TextAlign.center),
         ),
-      ),
+        const SizedBox(height: 4),
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          onPressed: () => loadSampleMoney(context, ref),
+          child: Text(S.trySampleMoney, textAlign: TextAlign.center),
+        ),
+      ],
     );
   }
 }
@@ -133,13 +129,19 @@ class _SampleBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Card(
-    color: AppColors.gold.withValues(alpha: 0.2),
+    margin: const EdgeInsets.only(bottom: 8),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(S.sampleMoneyBanner),
+          Row(
+            children: [
+              const Icon(Icons.info_outline),
+              const SizedBox(width: 12),
+              Expanded(child: Text(S.sampleMoneyBanner)),
+            ],
+          ),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -153,56 +155,22 @@ class _SampleBanner extends ConsumerWidget {
   );
 }
 
-/// The main thing: this month's net flow, money in and money out.
-class _MonthCard extends ConsumerWidget {
-  const _MonthCard({required this.book});
+/// The main thing: what you spent this month.
+class _MonthTotal extends ConsumerWidget {
+  const _MonthTotal({required this.book});
   final MoneyBook book;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(moneyMonthProvider);
-    final text = Theme.of(context).textTheme;
     final t = book.totalsOf(month);
-    final change = book.spendingChangeOf(month).working;
-    final atToday =
-        month.year == book.today.year && month.month == book.today.month;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MonthSwitch(month: month, canGoForward: !atToday),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(S.netFlow, style: text.titleMedium),
-                  Text(
-                    rm(t.net, sign: true),
-                    style: text.displaySmall?.copyWith(
-                      color: profitColour(context, t.net),
-                    ),
-                  ),
-                  Working(
-                    S.netWorking(rm(t.net), rm(t.moneyIn), rm(t.moneyOut)),
-                  ),
-                  const SizedBox(height: 12),
-                  LabelValue(S.moneyIn, rm(t.moneyIn)),
-                  LabelValue(S.moneyOut, rm(t.moneyOut)),
-                  if (change != null) ...[
-                    const SizedBox(height: 8),
-                    Working(change),
-                  ],
-                  const SizedBox(height: 4),
-                  Working(S.topUpsNote),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MonthSwitch(month: month, canGoForward: !sameMonth(month, book.today)),
+        BigAmount(label: S.spent, amount: rm(t.moneyOut), working: t.working),
+        const SizedBox(height: 12),
+      ],
     );
   }
 }
@@ -240,52 +208,6 @@ class MonthSwitch extends ConsumerWidget {
   }
 }
 
-class _WhereItWent extends ConsumerWidget {
-  const _WhereItWent({required this.book});
-  final MoneyBook book;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(moneyMonthProvider);
-    final cats = book.whereItWentOf(month);
-    final total = cats.fold(0, (a, c) => a + c.sen);
-    final top = cats.take(5).toList();
-    return Card(
-      child: ExpansionTile(
-        leading: const Icon(Icons.pie_chart_outline),
-        title: Text(S.whereItWent),
-        subtitle: top.isEmpty
-            ? Text(S.noSpendingMonth)
-            : Text('${top.first.category.label} ${rm(top.first.sen)}'),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        children: [
-          for (final c in top) ...[
-            LabelValue(
-              c.category.label,
-              '${rm(c.sen)} · ${percentOfText(c.sen, total)}',
-            ),
-            LinearProgressIndicator(
-              value: c.sen / top.first.sen,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-              color: AppColors.gold,
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (top.isNotEmpty)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Working(S.percentWorking(rm(total))),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-String percentOfText(int part, int whole) =>
-    whole == 0 ? '0%' : '${roundDiv(part * 100, whole)}%';
-
 class _Recent extends ConsumerWidget {
   const _Recent({required this.book});
   final MoneyBook book;
@@ -293,10 +215,11 @@ class _Recent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(moneyMonthProvider);
-    final list = book.inMonthOf(month).reversed.take(4).toList();
+    final list = book.inMonthOf(month).reversed.take(3).toList();
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
