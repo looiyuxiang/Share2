@@ -17,11 +17,13 @@ import '../features/split/bill_screen.dart';
 import '../features/split/split_home_screen.dart';
 import '../features/stall/my_qr_screen.dart';
 import '../features/stall/night_screen.dart';
+import '../features/stall/pack_up_screen.dart';
 import '../features/stall/qr_screen.dart';
 import '../features/stall/report_screen.dart';
 import '../features/stall/screenshots_screen.dart';
 import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
+import '../features/stall/start_screen.dart';
 import 'strings.dart';
 
 /// Tabs: Stall, Money, +, Calendar, Me. The + is not a screen: it opens the
@@ -45,6 +47,12 @@ GoRouter buildRouter() => GoRouter(
         ),
       ],
     ),
+    // Pack up too: nothing to tap by mistake under the number keys.
+    GoRoute(
+      path: '/packup/:id',
+      builder: (context, state) =>
+          PackUpScreen(stallId: int.parse(state.pathParameters['id']!)),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [
@@ -57,6 +65,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'setup',
                   builder: (context, state) => const SetupScreen(),
+                ),
+                GoRoute(
+                  path: 'start',
+                  builder: (context, state) => const StartScreen(),
                 ),
                 GoRoute(
                   path: 'report',

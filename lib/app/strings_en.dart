@@ -23,8 +23,6 @@ class WordsEn {
   String get cancel => 'Cancel';
   String get delete => 'Delete';
   String get edit => 'Edit';
-  String get more => 'More details';
-  String get less => 'Fewer details';
   String get enterAmount => 'Enter an amount';
   String get amountHint => 'Type an amount like 12.50';
   String get moreThanZero => 'Enter more than RM0.00';
@@ -68,37 +66,78 @@ class WordsEn {
   String get boughtStock => 'Bought stock';
   String get boughtStockHint => 'Share a bulk buy across the nights it lasts';
   String paymentsToCheck(int n) => '$n payment${n == 1 ? '' : 's'} to check';
-  String get paymentsToCheckHint =>
-      'Business or personal? Checking them keeps your profit right.';
   String get clearSample => 'Clear the sample stall';
-  String get sampleCleared => 'Sample stall cleared';
-  String get sampleLoaded => 'Sample stall added. Clear it any time.';
   String get sampleNote => 'You are looking at a sample stall.';
 
-  // Start sheet
-  String get startTitle => 'Start selling';
+  // Start selling
   String get wherePlace => 'Where are you selling?';
   String get noPlace => 'Somewhere else';
-  String get floatStart => 'Cash in the box now (float)';
+  String get floatStart => 'Starting cash';
   String get floatStartHelp => 'Count the cash before your first sale.';
   String get runBy => 'Who is running it?';
   String get runByHint => 'Leave empty if it is you';
-  String get selamatBerniaga =>
-      'Happy selling! Come back here when you pack up.';
 
-  // Pack up sheet
-  String get packUpTitle => 'Pack up';
+  // Fix a stall
   String get editStallTitle => 'Fix this stall';
   String get floatEnd => 'Cash in the box now';
-  String get floatEndHelp => 'Count everything, including the float.';
+  String get floatEndHelp => 'Count everything, with the starting cash.';
   String get soldLabel => 'Number sold';
   String get soldHelp => 'Optional. Lets you see price and profit per item.';
-  String get cashForSupplies => 'Cash paid for supplies tonight';
-  String get cashForSuppliesHelp => 'Ice, gas and so on, paid from the box.';
+  String get cashForSupplies => 'Paid from the box tonight';
+  String get cashForSuppliesHelp => 'Ice, gas and so on.';
   String get cashTaken => 'Cash you took for yourself';
   String get cashTakenHelp => 'It was a sale, so it counts as sales.';
   String get deleteStall => 'Delete this stall';
   String get deleteStallAsk => 'Delete this stall and its numbers?';
+
+  // Easy stall night: one question on each screen
+  String get back => 'Back';
+  String get next => 'Next';
+  String get done => 'Done';
+  String get fix => 'Fix';
+  String get numberPoint => 'Point';
+  String lastNightOut(String day, String result) =>
+      'Last night out: $day, $result';
+  String feeLine(String fee) => 'Stall fee $fee';
+  String get newPlace => 'New place';
+  String startWith(String amount) => '$amount to start';
+  String get floatSame => 'Cash in the box, same as last time';
+  String get floatSet => 'Cash in the box';
+  String get floatAsk => 'Starting cash?';
+  String get stallMore => 'Nights, report and stock';
+  String get whichStall => 'Which stall?';
+  String packUpStep(int n) => 'Pack up, $n of 3';
+  String cashAskHelp(String start) =>
+      'Count everything, with your starting $start.';
+  String cashLow(String start) =>
+      'This is less than your starting $start. Did you count everything?';
+  String get qrAsk => 'QR money tonight?';
+  String get qrAskHelp => 'Look at the total in your e-wallet or bank app.';
+  String qrAskHave(int n, String sum) =>
+      'You already added $n payment${n == 1 ? '' : 's'}, $sum. Type the total for the whole night, with ${n == 1 ? 'it' : 'them'} inside.';
+  String qrAskAgain(String sum) =>
+      'You typed $sum for this night before. Type the total for all your stalls.';
+  String qrTooLow(String sum) =>
+      'You already added $sum of QR payments, so the total can\'t be less.';
+  String get noQrTonight => 'No QR tonight';
+  String get paidAsk => 'Paid for anything from the box?';
+  String get paidAskHelp => 'Ice, gas, plastic bags. It is counted as a cost.';
+  String get nothingPaid => 'Nothing paid';
+  String get seeResult => 'See result';
+  String tonightIs(bool loss) => loss ? 'Loss tonight' : 'Profit tonight';
+  String resultIs(String word) => '$word = sales − costs';
+  String get nightSaved => 'Saved. It is in your calendar too.';
+  String get addDetails => 'Add number sold or other details';
+  String get qrTotalLabel => 'QR money in, whole night';
+  String get qrTotalHelp => 'All your stalls together.';
+  String qrUsesTotal(String total, String sum, int n) =>
+      'QR $total = the total you typed. The $n payment${n == 1 ? '' : 's'} below ($sum) ${n == 1 ? 'is' : 'are'} already in it, so not added again.';
+  String qrUsesPayments(String total, String sum, int n) =>
+      'QR $sum = the $n payment${n == 1 ? '' : 's'} below. That is more than the total you typed ($total), so your total is not used.';
+  String inTotalAsk(String total) =>
+      'You typed a QR total of $total for this night. Is this payment already in it?';
+  String get inTotalYes => 'Already in it';
+  String get inTotalNo => 'Add on top';
 
   // Night detail
   String get nightTitle => 'Night';
@@ -112,7 +151,7 @@ class WordsEn {
   String get salesLabel => 'Sales';
   String get costsLabel => 'Costs';
   String get stallFees => 'Stall fees';
-  String get suppliesCash => 'Supplies paid in cash';
+  String get suppliesCash => 'Paid from the box';
   String get qrOut => 'Paid by QR';
   String get stockUsed => 'Stock used';
   String get otherCosts => 'Other costs';
@@ -632,8 +671,8 @@ class WordsEn {
     String supplies,
     String taken,
   ) =>
-      'Cash sales $sales = float at end $end − float at start $start '
-      '+ cash for supplies $supplies + cash taken $taken';
+      'Cash sales $sales = box at the end $end − starting cash $start '
+      '+ paid from the box $supplies + taken for yourself $taken';
   String get notPackedUp => 'Not packed up yet';
   String stockWorking(String name, String cost, int nights) =>
       '$name: $cost ÷ $nights nights';
@@ -648,8 +687,8 @@ class WordsEn {
     String qrOut,
     String stock,
   ) =>
-      'Costs $costs = stall fee $fees + cash for supplies $supplies '
-      '+ QR out $qrOut + stock $stock';
+      'Costs $costs = stall fee $fees + paid from the box $supplies '
+      '+ paid by QR $qrOut + stock $stock';
   String eachNightWorking(int sold) => 'Each = night total ÷ $sold sold';
   String eachMonthWorking(int sold) => 'Each = month total ÷ $sold sold';
   String monthWorking(String sales, String costs) =>

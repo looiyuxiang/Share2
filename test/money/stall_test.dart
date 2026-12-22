@@ -33,8 +33,8 @@ void main() {
     test('working', () {
       expect(
         entry.cashWorking,
-        'Cash sales RM302.50 = float at end RM320.50 − float at start RM50.00 '
-        '+ cash for supplies RM12.00 + cash taken RM20.00',
+        'Cash sales RM302.50 = box at the end RM320.50 − starting cash RM50.00 '
+        '+ paid from the box RM12.00 + taken for yourself RM20.00',
       );
       expect(
         n.working,
@@ -42,8 +42,8 @@ void main() {
       );
       expect(
         n.costsWorking,
-        'Costs RM57.00 = stall fee RM15.00 + cash for supplies RM12.00 '
-        '+ QR out RM30.00 + stock RM0.00',
+        'Costs RM57.00 = stall fee RM15.00 + paid from the box RM12.00 '
+        '+ paid by QR RM30.00 + stock RM0.00',
       );
     });
 
@@ -454,6 +454,34 @@ void main() {
         t.working!.toLowerCase(),
         isNot(matches(RegExp('bring|try|more stock|grow|promo|earn'))),
       );
+    });
+  });
+
+  group('QR money in: one total, or single payments', () {
+    test('only one of them: that one, nothing to explain', () {
+      const total = NightQr(total: 8400);
+      const payments = NightQr(payments: 2400, count: 3);
+      expect((total.sen, total.working), (8400, null));
+      expect((payments.sen, payments.working), (2400, null));
+      expect(const NightQr().sen, 0);
+    });
+    test('both: never added together, the bigger one counts', () {
+      const inside = NightQr(total: 8400, payments: 800, count: 1);
+      expect(inside.sen, 8400); // not 9200
+      expect(
+        inside.working,
+        'QR RM84.00 = the total you typed. The 1 payment below (RM8.00) is '
+        'already in it, so not added again.',
+      );
+      const more = NightQr(total: 8400, payments: 9000, count: 12);
+      expect(more.sen, 9000); // not 17400
+      expect(
+        more.working,
+        'QR RM90.00 = the 12 payments below. That is more than the total you '
+        'typed (RM84.00), so your total is not used.',
+      );
+      const same = NightQr(total: 8400, payments: 8400, count: 9);
+      expect((same.sen, same.usesTotal), (8400, true));
     });
   });
 }

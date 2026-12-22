@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:share2_money/app/strings.dart';
 import 'package:share2_money/data/database.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/main.dart';
@@ -86,6 +87,44 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await scrollTo(tester, f);
   await tester.tap(f.last);
   await settle(tester);
+}
+
+/// Types an amount on the app's own number keys.
+Future<void> typeKeys(WidgetTester tester, String amount) async {
+  for (final k in amount.split('')) {
+    await tester.tap(find.widgetWithText(OutlinedButton, k));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+/// The first night: no starting cash is remembered yet, so Start asks it.
+Future<void> startFirstNight(WidgetTester tester, {String cash = '50'}) async {
+  await tapText(tester, S.startSelling);
+  await typeKeys(tester, cash);
+  await tapText(tester, S.startSelling);
+}
+
+/// Answers the three pack up questions, up to the result.
+Future<void> packUpWith(
+  WidgetTester tester, {
+  required String cash,
+  String qr = '',
+  String paid = '',
+}) async {
+  await tapText(tester, S.packUp);
+  await typeKeys(tester, cash);
+  await tapText(tester, S.next);
+  await typeKeys(tester, qr);
+  await tapText(tester, qr.isEmpty ? S.noQrTonight : S.next);
+  await typeKeys(tester, paid);
+  await tapText(tester, paid.isEmpty ? S.nothingPaid : S.seeResult);
+}
+
+/// Stall → Nights, report and stock → [item].
+Future<void> openMore(WidgetTester tester, String item) async {
+  await tapText(tester, S.stallMore);
+  await tapText(tester, item);
 }
 
 /// A snackbar lasts 4 seconds; on a phone it's long gone by pack-up time.

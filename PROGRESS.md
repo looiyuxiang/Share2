@@ -34,6 +34,16 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Easier stall night (22 Dec)
+
+- **One hand, few taps.** The one gold button is always at the bottom. Start is 1 tap: the place, its fee and the starting cash are remembered, with Change beside each. While selling, the page shows your QR.
+- **Pack up is 3 questions, one on each page,** with big number keys: cash in the box, QR total, paid from the box. A normal night is 5 taps plus the numbers. The result is saved before it shows; Fix goes back to the questions.
+- **QR total.** The seller can type one QR total for the night. It already has the single payments inside it, so they are never added together: the bigger one counts, and the working says which (`NightQr` in `lib/money/stall.dart`). It is saved as a QR payment with the source `total`, so there is no database change.
+- **Less used things moved** to "Nights, report and stock" on the Stall tab: last nights, report, QR payments, my QR, bought stock, another stall. Number sold, fee and cash taken for yourself are under "Add number sold or other details" on the result, or by opening the night later.
+- Known limit: statements have no time. A QR payment made after midnight that is inside the typed total, and is also on a statement under the next day, lands on the next day.
+- Money, Calendar, Split bill, the + menu and Me keep the old layout until the stall night has been tried.
+- To check: try it on a real phone, and have a BM and a Chinese speaker read the new words.
+
 ### English, Bahasa Melayu and Chinese (23 Dec)
 
 - **Me → Language:** English (the default), Bahasa Melayu or 中文 (Simplified). Each is full, with no mixing: Profit / Loss, Untung / Rugi, 赚 / 亏. It changes at once, keeps what is half typed, and is remembered on this phone (not in the backup, like the theme).

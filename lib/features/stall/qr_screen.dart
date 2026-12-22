@@ -270,20 +270,47 @@ class _AddQrSheetState extends ConsumerState<_AddQrSheet> {
       );
       if (go != true) return;
     }
+    if (!mounted) return;
+    final night = nightDateFor(_at);
+    final typed = ref.read(stallBookProvider).value?.qrIn(night);
+    var newTotal = 0;
+    if (typed != null &&
+        typed.usesTotal &&
+        _dir == Direction.moneyIn &&
+        _decision == 'business') {
+      final inside = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text(S.inTotalAsk(rm(typed.total!))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(S.inTotalNo),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(S.inTotalYes),
+            ),
+          ],
+        ),
+      );
+      if (inside == null) return;
+      if (!inside) newTotal = typed.total! + sen;
+    }
     final desc = _desc.text.trim();
     final g = guessBusiness(desc, _dir, sen);
-    await ref
-        .read(stallRepoProvider)
-        .addQr(
-          at: _at,
-          sen: sen,
-          moneyIn: _dir == Direction.moneyIn,
-          source: 'hand',
-          description: desc,
-          guess: g.guess.name,
-          guessReason: g.reason,
-          decision: _decision,
-        );
+    final repo = ref.read(stallRepoProvider);
+    await repo.addQr(
+      at: _at,
+      sen: sen,
+      moneyIn: _dir == Direction.moneyIn,
+      source: 'hand',
+      description: desc,
+      guess: g.guess.name,
+      guessReason: g.reason,
+      decision: _decision,
+    );
+    if (newTotal > 0) await repo.setQrTotal(nightKey(night), newTotal);
     if (mounted) Navigator.of(context).pop();
   }
 

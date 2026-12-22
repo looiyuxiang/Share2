@@ -32,10 +32,6 @@ class WordsMs implements WordsEn {
   @override
   String get edit => 'Ubah';
   @override
-  String get more => 'Butiran lagi';
-  @override
-  String get less => 'Kurangkan butiran';
-  @override
   String get enterAmount => 'Isi jumlah';
   @override
   String get amountHint => 'Taip jumlah seperti 12.50';
@@ -117,40 +113,25 @@ class WordsMs implements WordsEn {
   @override
   String paymentsToCheck(int n) => '$n bayaran untuk disemak';
   @override
-  String get paymentsToCheckHint =>
-      'Perniagaan atau peribadi? Semak supaya kiraan untung betul.';
-  @override
   String get clearSample => 'Kosongkan gerai contoh';
-  @override
-  String get sampleCleared => 'Gerai contoh dikosongkan';
-  @override
-  String get sampleLoaded =>
-      'Gerai contoh ditambah. Boleh dikosongkan bila-bila masa.';
   @override
   String get sampleNote => 'Anda sedang melihat gerai contoh.';
 
-  // Start sheet
-  @override
-  String get startTitle => 'Mula berniaga';
+  // Start selling
   @override
   String get wherePlace => 'Anda berniaga di mana?';
   @override
   String get noPlace => 'Tempat lain';
   @override
-  String get floatStart => 'Duit dalam kotak sekarang (duit pecahan)';
+  String get floatStart => 'Duit pecahan';
   @override
   String get floatStartHelp => 'Kira duit sebelum jualan pertama.';
   @override
   String get runBy => 'Siapa yang jaga gerai?';
   @override
   String get runByHint => 'Biarkan kosong jika anda sendiri';
-  @override
-  String get selamatBerniaga =>
-      'Selamat berniaga! Kembali ke sini apabila anda tutup gerai.';
 
-  // Pack up sheet
-  @override
-  String get packUpTitle => 'Tutup gerai';
+  // Fix a stall
   @override
   String get editStallTitle => 'Betulkan gerai ini';
   @override
@@ -163,10 +144,9 @@ class WordsMs implements WordsEn {
   String get soldHelp =>
       'Tidak wajib. Untuk lihat harga dan untung bagi setiap satu.';
   @override
-  String get cashForSupplies => 'Tunai dibayar untuk bekalan malam ini';
+  String get cashForSupplies => 'Dibayar dari kotak malam ini';
   @override
-  String get cashForSuppliesHelp =>
-      'Ais, gas dan sebagainya, dibayar dari kotak.';
+  String get cashForSuppliesHelp => 'Ais, gas dan sebagainya.';
   @override
   String get cashTaken => 'Tunai yang anda ambil untuk diri sendiri';
   @override
@@ -175,6 +155,94 @@ class WordsMs implements WordsEn {
   String get deleteStall => 'Padam gerai ini';
   @override
   String get deleteStallAsk => 'Padam gerai ini dan semua angkanya?';
+
+  // Easy stall night: one question on each screen
+  @override
+  String get back => 'Kembali';
+  @override
+  String get next => 'Seterusnya';
+  @override
+  String get done => 'Siap';
+  @override
+  String get fix => 'Betulkan';
+  @override
+  String get numberPoint => 'Titik';
+  @override
+  String lastNightOut(String day, String result) =>
+      'Kali terakhir berniaga: $day, $result';
+  @override
+  String feeLine(String fee) => 'Sewa tapak $fee';
+  @override
+  String get newPlace => 'Tempat baharu';
+  @override
+  String startWith(String amount) => 'Duit pecahan $amount';
+  @override
+  String get floatSame => 'Duit dalam kotak, sama seperti kali lepas';
+  @override
+  String get floatSet => 'Duit dalam kotak';
+  @override
+  String get floatAsk => 'Berapa duit pecahan?';
+  @override
+  String get stallMore => 'Malam lepas, laporan dan stok';
+  @override
+  String get whichStall => 'Gerai yang mana?';
+  @override
+  String packUpStep(int n) => 'Tutup gerai, $n daripada 3';
+  @override
+  String cashAskHelp(String start) =>
+      'Kira semua, termasuk duit pecahan $start.';
+  @override
+  String cashLow(String start) =>
+      'Ini kurang daripada duit pecahan $start. Sudah kira semua?';
+  @override
+  String get qrAsk => 'Berapa duit QR malam ini?';
+  @override
+  String get qrAskHelp =>
+      'Lihat jumlahnya dalam e-dompet atau aplikasi bank anda.';
+  @override
+  String qrAskHave(int n, String sum) =>
+      'Anda sudah tambah $n bayaran, $sum. Taip jumlah untuk seluruh malam, termasuk bayaran itu.';
+  @override
+  String qrAskAgain(String sum) =>
+      'Tadi anda taip $sum untuk malam ini. Taip jumlah untuk semua gerai anda.';
+  @override
+  String qrTooLow(String sum) =>
+      'Anda sudah tambah bayaran QR $sum, jadi jumlahnya tidak boleh kurang.';
+  @override
+  String get noQrTonight => 'Tiada QR malam ini';
+  @override
+  String get paidAsk => 'Ada bayar apa-apa dari kotak?';
+  @override
+  String get paidAskHelp => 'Ais, gas, beg plastik. Ia dikira sebagai kos.';
+  @override
+  String get nothingPaid => 'Tiada bayaran';
+  @override
+  String get seeResult => 'Lihat hasil';
+  @override
+  String tonightIs(bool loss) => loss ? 'Rugi malam ini' : 'Untung malam ini';
+  @override
+  String resultIs(String word) => '$word = jualan − kos';
+  @override
+  String get nightSaved => 'Sudah disimpan. Ada dalam kalendar juga.';
+  @override
+  String get addDetails => 'Tambah bilangan terjual atau butiran lain';
+  @override
+  String get qrTotalLabel => 'Duit QR masuk, seluruh malam';
+  @override
+  String get qrTotalHelp => 'Semua gerai anda sekali.';
+  @override
+  String qrUsesTotal(String total, String sum, int n) =>
+      'QR $total = jumlah yang anda taip. $n bayaran di bawah ($sum) sudah termasuk, jadi tidak ditambah lagi.';
+  @override
+  String qrUsesPayments(String total, String sum, int n) =>
+      'QR $sum = $n bayaran di bawah. Ini lebih daripada jumlah yang anda taip ($total), jadi jumlah itu tidak digunakan.';
+  @override
+  String inTotalAsk(String total) =>
+      'Anda taip jumlah QR $total untuk malam ini. Bayaran ini sudah termasuk?';
+  @override
+  String get inTotalYes => 'Sudah termasuk';
+  @override
+  String get inTotalNo => 'Tambah lagi';
 
   // Night detail
   @override
@@ -198,7 +266,7 @@ class WordsMs implements WordsEn {
   @override
   String get stallFees => 'Sewa tapak';
   @override
-  String get suppliesCash => 'Bekalan dibayar tunai';
+  String get suppliesCash => 'Dibayar dari kotak';
   @override
   String get qrOut => 'Dibayar melalui QR';
   @override
@@ -1092,8 +1160,8 @@ class WordsMs implements WordsEn {
     String supplies,
     String taken,
   ) =>
-      'Jualan tunai $sales = duit akhir $end − duit awal $start '
-      '+ tunai untuk bekalan $supplies + tunai diambil $taken';
+      'Jualan tunai $sales = duit akhir $end − duit pecahan $start '
+      '+ dibayar dari kotak $supplies + diambil untuk diri sendiri $taken';
   @override
   String get notPackedUp => 'Gerai belum ditutup';
   @override
@@ -1113,8 +1181,8 @@ class WordsMs implements WordsEn {
     String qrOut,
     String stock,
   ) =>
-      'Kos $costs = sewa tapak $fees + tunai untuk bekalan $supplies '
-      '+ QR keluar $qrOut + stok $stock';
+      'Kos $costs = sewa tapak $fees + dibayar dari kotak $supplies '
+      '+ dibayar melalui QR $qrOut + stok $stock';
   @override
   String eachNightWorking(int sold) =>
       'Setiap satu = jumlah malam ÷ $sold terjual';

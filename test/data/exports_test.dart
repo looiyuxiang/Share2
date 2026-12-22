@@ -85,17 +85,18 @@ void main() {
     await repo.packUp(
       stallId: id,
       floatEndSen: 32050,
-      sold: 40,
-      feeSen: 1500,
+      qrTotalSen: 840,
       cashForSuppliesSen: 0,
-      cashTakenSen: 0,
       now: DateTime(2026, 12, 15, 23),
+    );
+    await repo.updateStall(
+      (await repo.load()).stalls.single.copyWith(sold: 40),
     );
     final csv = stallNightsCsv(StallBook.from(await repo.load()));
     final lines = csv.split('\r\n');
     expect(
       lines[1],
-      '2026-12-15,Taman Melati,40,270.50,0.00,15.00,0.00,0.00,0.00,15.00,255.50,',
+      '2026-12-15,Taman Melati,40,270.50,8.40,15.00,0.00,0.00,0.00,15.00,263.90,',
     );
   });
 }

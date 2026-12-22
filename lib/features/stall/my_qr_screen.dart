@@ -67,6 +67,65 @@ final qrPicturePickerProvider = Provider<Future<Uint8List?> Function()>(
   },
 );
 
+/// The seller's QR for customers to scan, on white in dark mode too, so it
+/// scans.
+class QrPanel extends StatelessWidget {
+  const QrPanel({super.key, required this.picture, this.onTap});
+  final Uint8List picture;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Text(S.scanToPay, textAlign: TextAlign.center, style: text.titleMedium),
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 420,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+          ),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: QrImage(picture: picture),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class QrImage extends StatelessWidget {
+  const QrImage({super.key, required this.picture});
+  final Uint8List picture;
+
+  @override
+  Widget build(BuildContext context) => Image.memory(
+    picture,
+    fit: BoxFit.contain,
+    gaplessPlayback: true,
+    semanticLabel: S.myQrTitle,
+    errorBuilder: (context, error, stack) => Padding(
+      padding: const EdgeInsets.all(20),
+      child: Text(
+        S.pictureBroken,
+        style: Theme.of(
+          context,
+        ).textTheme.bodyLarge?.copyWith(color: Colors.black),
+      ),
+    ),
+  );
+}
+
 /// Stall → Show my QR, and Me → My QR: the seller's payment QR, big, for
 /// customers to scan.
 class MyQrScreen extends ConsumerStatefulWidget {
@@ -190,21 +249,7 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Image.memory(
-                            pictureAsync.requireValue!,
-                            fit: BoxFit.contain,
-                            gaplessPlayback: true,
-                            semanticLabel: S.myQrTitle,
-                            errorBuilder: (context, error, stack) => Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Text(
-                                S.pictureBroken,
-                                style: text.bodyLarge?.copyWith(
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
+                          child: QrImage(picture: pictureAsync.requireValue!),
                         ),
                       ),
                       const SizedBox(height: 16),

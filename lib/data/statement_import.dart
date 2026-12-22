@@ -6,6 +6,7 @@ import '../money/dates.dart';
 import '../money/duplicates.dart';
 import 'database.dart';
 import 'money_repo.dart';
+import 'qr_rules.dart';
 
 /// What a statement row also is, for the stall.
 enum QrTag {
@@ -64,9 +65,15 @@ class StatementImporter {
     ];
     if (qrRows.isEmpty || !await _stallSetUp()) return (<int, int>{}, <int>[]);
     final saved = [
-      for (final q in await (db.select(
-        db.qrPayments,
-      )..where((q) => q.txId.isNull() & q.sample.not())).get())
+      for (final q
+          in await (db.select(db.qrPayments)..where(
+                // A typed total is a whole night, never one payment.
+                (q) =>
+                    q.txId.isNull() &
+                    q.sample.not() &
+                    q.source.equals(qrTotalSource).not(),
+              ))
+              .get())
         QrSeen(
           id: '${q.id}',
           at: q.at,

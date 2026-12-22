@@ -18,7 +18,7 @@ Tabs are fixed as in `Claude.md`: **Stall · Money · + · Calendar · Me**. The
 
 Every money result shows a one-line working right under it, for example `Untung RM84.50 = cash RM120.00 + QR RM60.00 − costs RM95.50`. The full breakdown opens on tap.
 
-- **Stall.** Main: the Tonight card. Start (place, float) → Pack up (cash now, number sold) → Untung or Rugi. On tap: stall fee, ice money and cash taken; another stall tonight; payments to check; last nights; a night's full working; Report (best spots, 4-week trend, stock in use); show my QR to customers.
+- **Stall.** Main: tonight only. Start (place and starting cash remembered) → Selling (your QR) → Pack up (cash now, QR total, paid from the box; one question on each page) → Profit or Loss. On tap: number sold, stall fee and cash taken; another stall tonight; payments to check; last nights; a night's full working; Report (best spots, 4-week trend, stock in use); show my QR to customers.
 - **Money.** Main: this month's net flow, money in and money out. On tap: where it went; recent and all transactions (search, change category, leave out, delete); statement upload; "The numbers" insights; friends owe you.
 - **+.** One sheet: Start selling or Done for tonight, Add TNG screenshots, Bought stock, Add spending, Upload statement, Split a bill.
 - **Calendar.** Main: a Stall / Money switch over one month. Stall: green untung, red rugi, grey rest day, with the month conclusion below. Money: green salary day, orange normal, red over the daily limit. On tap: a day's detail; the full month breakdown.
@@ -62,6 +62,7 @@ Every schema change gets a version bump, a migration and a migration test.
 ### Copied as is
 
 - Cash sales = float at end − float at start + cash for supplies + cash taken
+- Business QR in for a night = the bigger of the QR total typed at pack up and the single payments, never both added
 - Night profit = cash sales + business QR in − (stall fee + cash for supplies + business QR out + stock share)
 - Bought stock: cost ÷ nights, charged to the next selling nights from the day it was bought
 - Two or more stalls in one night: QR money and shared costs are split by number sold if every stall entered it, otherwise by cash sales

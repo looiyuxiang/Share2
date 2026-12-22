@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/saved_text.dart';
 import '../../app/strings.dart';
@@ -8,6 +9,7 @@ import '../../money/dates.dart';
 import '../../money/sen.dart';
 import '../../money/stall.dart';
 import '../common/fields.dart';
+import 'night_lines.dart';
 import 'stall_book.dart';
 import 'qr_screen.dart';
 import 'stall_sheets.dart';
@@ -45,6 +47,7 @@ class _Body extends ConsumerWidget {
     final resting = book.isResting(date);
     final text = Theme.of(context).textTheme;
     final qr = book.qrOn(date);
+    final qrWorking = book.qrIn(date).working;
     final per = n.perItem;
 
     // With one stall the numbers are already in the night's card.
@@ -54,11 +57,6 @@ class _Body extends ConsumerWidget {
           ? ''
           : '\n${S.eachItem(s.entry.sold, rm(p.price), rm(p.cost), rm(p.profit))}';
     }
-
-    Widget line(String label, int sen, {bool bold = false}) => SizedBox(
-      width: double.infinity,
-      child: LabelValue(label, rm(sen), style: bold ? text.titleMedium : null),
-    );
 
     return SafeArea(
       child: ListView(
@@ -84,16 +82,7 @@ class _Body extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Working(n.working),
                     const Divider(height: 28),
-                    line(S.cashSalesLabel, n.cashSales),
-                    line(S.qrSalesLabel, n.qrIn),
-                    line(S.salesLabel, n.sales, bold: true),
-                    const SizedBox(height: 8),
-                    line(S.stallFees, n.fees),
-                    line(S.suppliesCash, n.cashForSupplies),
-                    line(S.qrOut, n.qrOut),
-                    for (final c in n.stock)
-                      line('${S.stockUsed}: ${c.working}', c.sen),
-                    line(S.costsLabel, n.costs, bold: true),
+                    NightLines(night: n),
                     const SizedBox(height: 4),
                     Working(n.costsWorking),
                     if (per != null) ...[
@@ -102,9 +91,22 @@ class _Body extends ConsumerWidget {
                         width: double.infinity,
                         child: LabelValue(S.soldItems, '${n.sold}'),
                       ),
-                      line(S.avgPrice, per.price),
-                      line(S.costEach, per.cost),
-                      line(S.profitEach, per.profit, bold: true),
+                      SizedBox(
+                        width: double.infinity,
+                        child: LabelValue(S.avgPrice, rm(per.price)),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: LabelValue(S.costEach, rm(per.cost)),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: LabelValue(
+                          S.profitEach,
+                          rm(per.profit),
+                          style: text.titleMedium,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Working(n.perItemWorking),
                     ],
@@ -125,12 +127,7 @@ class _Body extends ConsumerWidget {
           for (final (i, row) in rows.indexed)
             Card(
               child: ListTile(
-                title: Text(
-                  [
-                    book.placeName(row.placeId?.toString()),
-                    row.runBy,
-                  ].where((s) => s.isNotEmpty).join(' · ').ifEmpty(S.tabStall),
-                ),
+                title: Text(book.stallName(row)),
                 subtitle: Text(
                   !resting && i < n.stalls.length
                       ? '${n.stalls[i].working}${eachLine(n.stalls[i])}\n${StallBook.entryOf(row).cashWorking}'
@@ -138,9 +135,15 @@ class _Body extends ConsumerWidget {
                 ),
                 isThreeLine: true,
                 trailing: const Icon(Icons.edit_outlined),
-                onTap: () => showPackUpSheet(context, row),
+                onTap: () => row.floatEndSen == null
+                    ? context.push('/packup/${row.id}')
+                    : showStallSheet(context, row),
               ),
             ),
+          if (qrWorking != null) ...[
+            const SizedBox(height: 8),
+            Working(qrWorking),
+          ],
           if (qr.isNotEmpty)
             Card(
               child: ExpansionTile(
@@ -176,8 +179,4 @@ class _Body extends ConsumerWidget {
       ),
     );
   }
-}
-
-extension on String {
-  String ifEmpty(String other) => isEmpty ? other : this;
 }

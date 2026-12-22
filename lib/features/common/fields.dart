@@ -32,12 +32,16 @@ class MoneyField extends StatelessWidget {
     this.positive = false,
     this.autofocus = false,
     this.onChanged,
+    this.check,
   });
 
   final TextEditingController controller;
   final String label;
   final String? helper;
   final bool required;
+
+  /// One more rule: the message to show, or null when the amount is fine.
+  final String? Function(int sen)? check;
 
   /// RM0.00 is not allowed (a spending, a stock buy). A float can be 0.
   final bool positive;
@@ -60,10 +64,13 @@ class MoneyField extends StatelessWidget {
     ),
     autovalidateMode: recheckAfterError,
     validator: (v) {
-      if (v == null || v.trim().isEmpty) return required ? S.enterAmount : null;
+      if (v == null || v.trim().isEmpty) {
+        return required ? S.enterAmount : check?.call(0);
+      }
       final sen = parseSen(v);
       if (sen == null) return S.amountHint;
-      return positive && sen <= 0 ? S.moreThanZero : null;
+      if (positive && sen <= 0) return S.moreThanZero;
+      return check?.call(sen);
     },
   );
 }
