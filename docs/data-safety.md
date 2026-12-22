@@ -1,10 +1,12 @@
 # Google Play Data safety: answers for Share2 Money
 
-_Last updated: 17 December 2026. Keep this in step with the app and with docs/privacy-policy.md. Update it whenever the app starts sending anything off the phone._
+_Last updated: 22 December 2026. Keep this in step with the app and with docs/privacy-policy.md. Update it whenever the app starts sending anything off the phone._
 
 Play counts data as "collected" only when it leaves the phone (to us or a third party). Records that stay on the phone, and files the user saves themselves, are not "collected".
 
-## Version 1 as built now (no Crashlytics yet)
+## Version 1 as built now: use this for the closed test
+
+The form and a privacy policy link are needed for a closed test, even when nothing is collected ([Google's page](https://support.google.com/googleplay/android-developer/answer/10787469)). The answers must be true for every version on Play at the same time.
 
 | Question | Answer |
 |---|---|
@@ -37,7 +39,17 @@ If crash reports are later made optional (a switch in Me), change "Optional?" to
 
 ## Other Play forms
 
-- Ads: **No ads**.
-- Target audience: 18 and over.
-- Financial features declaration: the app is a personal record keeper. It does not move money, give loans or give financial advice.
-- Privacy policy URL: host docs/privacy-policy.md (filled in) on a public page. [TO FILL]
+| Form | Answer |
+|---|---|
+| Privacy policy | The public page address (steps in `docs/play/README.md`) |
+| Ads | **No**, the app has no ads |
+| App access | All functions work without special access. No sign-in. The PIN lock is off until the user turns it on. |
+| Target audience | **18 and over** |
+| Content rating | Not a game. Answer **No** to violence, sex, bad language, drugs, gambling, user chat, location sharing and buying digital goods. |
+| Financial features | **My app doesn't provide any financial features** |
+| Advertising ID | **No**, not used |
+| Health, news, government | **No** / none of these |
+
+**About the financial form:** every app must fill it in, also for a closed test. Google's list has loans, payments, banking, trading and advice. It has nothing for record keeping or bill splitting, and the app does not move money, so "doesn't provide any" is our reading of the list, not Google's own answer. Read the list again when you fill it in: https://support.google.com/googleplay/android-developer/answer/13849271
+
+The advertising ID, health, news and government rows come from general knowledge of Play Console. Read each question there before you answer.
