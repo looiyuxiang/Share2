@@ -25,6 +25,7 @@ part 'database.g.dart';
 /// 9: this phone's language
 /// 10: the weekly jadual (place weekdays and closing time), why you rested,
 ///     and the closing-time reminder switch
+/// 11: this phone's answer to "may the app count how it is used"
 @DriftDatabase(
   tables: [
     Profiles,
@@ -47,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +107,10 @@ class AppDatabase extends _$AppDatabase {
       // Versions 7 to 9 made device_settings without the reminder switch.
       if (from >= 7 && from < 10) {
         await m.addColumn(deviceSettings, deviceSettings.closingReminder);
+      }
+      // Versions 7 to 10 made device_settings without the usage choice.
+      if (from >= 7 && from < 11) {
+        await m.addColumn(deviceSettings, deviceSettings.usageChoice);
       }
     },
     beforeOpen: (details) async {

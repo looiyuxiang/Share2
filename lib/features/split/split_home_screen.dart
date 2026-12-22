@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/bill_repo.dart';
 import '../../money/sen.dart';
 import '../common/fields.dart';
@@ -121,7 +122,11 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
             const SizedBox(height: 4),
             Center(
               child: TextButton.icon(
-                onPressed: () => context.push('/split/quick'),
+                onPressed: () {
+                  // Counted here: from a new bill it is counted already.
+                  ref.read(usageProvider).count(UsageEvent.billStarted);
+                  context.push('/split/quick');
+                },
                 icon: const Icon(Icons.local_drink_outlined),
                 label: Text(S.quickSplit),
               ),
