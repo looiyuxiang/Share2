@@ -14,6 +14,7 @@ import '../features/money/numbers_screen.dart';
 import '../features/money/upload_screen.dart';
 import '../features/split/bill_editor_screen.dart';
 import '../features/split/bill_screen.dart';
+import '../features/split/quick_split_screen.dart';
 import '../features/split/split_home_screen.dart';
 import '../features/stall/my_qr_screen.dart';
 import '../features/stall/night_screen.dart';
@@ -39,6 +40,10 @@ GoRouter buildRouter() => GoRouter(
         GoRoute(
           path: 'new',
           builder: (context, state) => const BillEditorScreen(),
+        ),
+        GoRoute(
+          path: 'quick',
+          builder: (context, state) => const QuickSplitScreen(),
         ),
         GoRoute(
           path: 'bill/:id',

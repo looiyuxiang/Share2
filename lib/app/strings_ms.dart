@@ -736,6 +736,36 @@ class WordsMs implements WordsEn {
   String sharedBy(int n) =>
       n == 0 ? 'hidangan kongsi · tekan untuk ikut' : 'dikongsi $n orang';
   @override
+  String get shareItem => 'Kami kongsi ini';
+  @override
+  String get changeSharers => 'Ubah siapa yang kongsi';
+  @override
+  String whoShared(String item) => 'Siapa kongsi $item?';
+  @override
+  String get tickWhoShared => 'Tandakan sekurang-kurangnya seorang.';
+  @override
+  String equalShare(String total, int n, String each) =>
+      '$total ÷ $n orang = $each seorang';
+  @override
+  String amountRange(String low, String high) => '$low hingga $high';
+  @override
+  String get chargesAfter => 'Caj perkhidmatan dan SST ditambah selepas ini.';
+  @override
+  String onlyOneShares(String name, String item) =>
+      'Hanya 1 orang untuk $item ($name), jadi orang itu bayar semuanya.';
+  @override
+  String get quickSplit => 'Bahagi satu minuman atau hidangan';
+  @override
+  String get quickPrice => 'Jumlah harga';
+  @override
+  String get quickName => 'Apa yang dikongsi? (tidak wajib)';
+  @override
+  String get quickItem => 'Minuman kongsi';
+  @override
+  String get whoSharedIt => 'Siapa yang kongsi?';
+  @override
+  String get quickNeeds => 'Taip harga dan tandakan siapa yang kongsi.';
+  @override
   String get chargesTitle => 'Caj perkhidmatan dan SST';
   @override
   String get chargesAmounts => 'Jumlah pada resit';

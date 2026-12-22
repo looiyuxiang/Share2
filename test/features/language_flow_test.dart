@@ -114,8 +114,20 @@ Future<void> tour(
   await tapTab(tester, S.tabAdd);
   await look('+');
   await tapText(tester, S.addSplitBill);
+  await tapText(tester, S.quickSplit);
+  await tester.enterText(field(S.quickPrice), '20');
+  await tapText(tester, S.addFriend);
+  await tester.enterText(find.byType(TextField).last, 'Ali');
+  await tapText(tester, S.save);
+  await look('Quick split');
+  await pressBack(tester);
+  await tapTab(tester, S.tabAdd);
+  await tapText(tester, S.addSplitBill);
   await tapText(tester, S.trySampleReceipt);
   await look('Split bill');
+  await tapText(tester, S.shareItem);
+  await look('Who shared');
+  await tapText(tester, S.done);
   await pressBack(tester);
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/features/split/bill_draft.dart';
+import 'package:share2_money/features/split/share_sheet.dart';
 import 'package:share2_money/import/receipt_parser.dart';
 
 void main() {
@@ -52,6 +53,80 @@ void main() {
       expect(d.items.first.taps, [ali(d)]);
       expect(d.untap(kopi).items.first.taps, [ali(d)]); // you have none left
     });
+  });
+
+  group('share an item with ticked people', () {
+    BillDraft four() => BillDraft.fresh('')
+        .addPerson('Ali')
+        .addPerson('Siti')
+        .addPerson('Abu')
+        .addItem(name: 'Jug', priceSen: 2000);
+
+    Set<String> ids(BillDraft d, List<String> names) => {
+      for (final p in d.people)
+        if (names.contains(p.name)) p.id,
+    };
+
+    Map<String, int> amounts(BillDraft d) => {
+      for (final s in d.split.shares) d.person(s.personId).name: s.sen,
+    };
+
+    test('RM20.00 by three: friends 6.67, payer 6.66, Abu nothing', () {
+      var d = four();
+      d = d.shareItem(id(d, 'Jug'), ids(d, ['Me', 'Ali', 'Siti']));
+      expect(amounts(d), {'Me': 666, 'Ali': 667, 'Siti': 667});
+      expect(d.split.sharesTotal, 2000);
+      expect(d.canSave, isTrue);
+      for (final s in d.split.shares) {
+        expect(s.lines.fold(0, (a, l) => a + l.sen), s.sen);
+      }
+    });
+
+    test('replaces earlier dots, and can be changed again', () {
+      var d = four();
+      final jug = id(d, 'Jug');
+      d = d.tap(jug); // Abu, one unit
+      d = d.shareItem(jug, ids(d, ['Siti', 'Ali']));
+      expect(d.items.single.shared, isTrue);
+      expect(d.items.single.taps.map((t) => d.person(t).name), ['Ali', 'Siti']);
+      d = d.shareItem(jug, ids(d, ['Me', 'Abu']));
+      expect(amounts(d), {'Me': 1000, 'Abu': 1000});
+    });
+
+    test('a payer who did not drink pays nothing', () {
+      var d = four();
+      d = d.shareItem(id(d, 'Jug'), ids(d, ['Ali', 'Siti', 'Abu']));
+      // RM20.00 ÷ 3: 667 + 667 + 666, nothing lost.
+      expect(amounts(d), {'Ali': 667, 'Siti': 667, 'Abu': 666});
+      expect(d.split.sharesTotal, 2000);
+    });
+
+    test('charges follow what each person had', () {
+      var d = four().addItem(name: 'Nasi', priceSen: 1000);
+      d = d.copyWith(serviceSen: 300); // 10% of RM30.00
+      d = d.shareItem(id(d, 'Jug'), ids(d, ['Me', 'Ali']));
+      d = d.tap(id(d, 'Nasi')); // Abu
+      expect(amounts(d), {'Me': 1100, 'Ali': 1100, 'Abu': 1100});
+    });
+
+    test('a shared dish with only one person is pointed out', () {
+      var d = four();
+      final jug = id(d, 'Jug');
+      expect(d.sharedByOne, isEmpty);
+      d = d.shareItem(jug, ids(d, ['Ali']));
+      expect(d.sharedByOne.single.name, 'Jug');
+      d = d.shareItem(jug, ids(d, ['Ali', 'Siti']));
+      expect(d.sharedByOne, isEmpty);
+    });
+  });
+
+  test('equal share working', () {
+    expect(equalShareWorking(1800, 3), 'RM18.00 ÷ 3 people = RM6.00 each');
+    expect(
+      equalShareWorking(2000, 3),
+      'RM20.00 ÷ 3 people = RM6.66 to RM6.67 each',
+    );
+    expect(equalShareWorking(500, 1), 'RM5.00 ÷ 1 person = RM5.00 each');
   });
 
   group('people', () {

@@ -9,7 +9,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 0 Set up | Done |
 | 1 Money core | Done |
 | 2 Stall | Done |
-| 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos |
+| 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos. Sharing one item: tick who shared it, on a bill or on its own with no receipt (23 Dec) |
 | 4 Money | Done, plus every REVIEW.md fix |
 | 5 QR payments | Done. TNG screenshot reading built; to tune with real screenshots |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |

@@ -413,6 +413,22 @@ class WordsEn {
   String unitsLeft(int n) => n == 0 ? 'all taken' : '$n left';
   String sharedBy(int n) =>
       n == 0 ? 'shared dish · tap to join' : 'shared by $n';
+  String get shareItem => 'We shared this';
+  String get changeSharers => 'Change who shared';
+  String whoShared(String item) => 'Who shared $item?';
+  String get tickWhoShared => 'Tick at least one person.';
+  String equalShare(String total, int n, String each) =>
+      '$total ÷ $n ${n == 1 ? 'person' : 'people'} = $each each';
+  String amountRange(String low, String high) => '$low to $high';
+  String get chargesAfter => 'Service charge and SST are added after this.';
+  String onlyOneShares(String name, String item) =>
+      'Only 1 person is on $item ($name), so they pay for all of it.';
+  String get quickSplit => 'Split one drink or dish';
+  String get quickPrice => 'Total price';
+  String get quickName => 'What was it? (optional)';
+  String get quickItem => 'Shared drink';
+  String get whoSharedIt => 'Who shared it?';
+  String get quickNeeds => 'Type the price and tick who shared it.';
   String get chargesTitle => 'Service charge and SST';
   String get chargesAmounts => 'Printed amounts';
   String get chargesRates => 'Rates';
