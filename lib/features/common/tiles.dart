@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Big choices, two in a row; one in a row at large text.
+/// Big choices, two in a row; one in a row at large text, or when the longest
+/// word would be cut in two.
 class TileGrid extends StatelessWidget {
   const TileGrid({super.key, required this.tiles, this.oneInARow = false});
   final List<BigTile> tiles;
@@ -8,9 +9,33 @@ class TileGrid extends StatelessWidget {
   /// For long words.
   final bool oneInARow;
 
+  static const _gap = 8.0;
+
+  /// Whether every word fits in half a row. Pages and sheets have 20 on each
+  /// side. A LayoutBuilder can't be used inside the pages that size to fit.
+  bool _wordsFit(BuildContext context) {
+    final half = (MediaQuery.sizeOf(context).width - 40 - _gap) / 2;
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(Theme.of(context).textTheme.titleSmall);
+    return tiles.every((t) {
+      final words = TextPainter(
+        text: TextSpan(text: t.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final widest = words.minIntrinsicWidth;
+      words.dispose();
+      return widest <= half - BigTile.besideText;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final n = oneInARow || MediaQuery.textScalerOf(context).scale(16) > 21
+    final n =
+        oneInARow ||
+            MediaQuery.textScalerOf(context).scale(16) > 21 ||
+            !_wordsFit(context)
         ? 1
         : 2;
     return Column(
@@ -23,7 +48,7 @@ class TileGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var j = i; j < i + n; j++) ...[
-                    if (j > i) const SizedBox(width: 8),
+                    if (j > i) const SizedBox(width: _gap),
                     Expanded(
                       child: j < tiles.length ? tiles[j] : const SizedBox(),
                     ),
@@ -49,13 +74,18 @@ class BigTile extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
+  static const _side = 12.0, _icon = 24.0, _space = 8.0;
+
+  /// The room a tile needs next to its word, with a little to spare.
+  static const besideText = _side * 2 + _icon + _space + 2;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 56),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: _side, vertical: 8),
         backgroundColor: scheme.surfaceContainer,
         foregroundColor: scheme.onSurface,
         side: BorderSide(color: scheme.outline),
@@ -65,8 +95,8 @@ class BigTile extends StatelessWidget {
       onPressed: onTap,
       child: Row(
         children: [
-          Icon(icon, color: scheme.primary),
-          const SizedBox(width: 12),
+          Icon(icon, size: _icon, color: scheme.primary),
+          const SizedBox(width: _space),
           Expanded(child: Text(label)),
         ],
       ),

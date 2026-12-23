@@ -98,6 +98,7 @@ class _WhereItWent extends StatelessWidget {
                 LabelValue(
                   c.category.label,
                   '${rm(c.sen)} · ${percent(c.sen, total)}%',
+                  longValue: true,
                 ),
                 LinearProgressIndicator(
                   value: c.sen / cats.first.sen,

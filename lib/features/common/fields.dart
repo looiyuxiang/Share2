@@ -245,9 +245,13 @@ class LabelValue extends StatelessWidget {
     super.key,
     this.style,
     this.colour,
+    this.longValue = false,
   });
   final String label;
   final String value;
+
+  /// The value takes half the line, so it goes under the label from 120% text.
+  final bool longValue;
   final TextStyle? style;
   final Color? colour;
 
@@ -265,7 +269,9 @@ class LabelValue extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: isBigText(context)
+      child:
+          isBigText(context) ||
+              longValue && MediaQuery.textScalerOf(context).scale(16) > 19
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

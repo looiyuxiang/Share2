@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-
 /// Any page with its main button always at the bottom, where the thumb is.
 class PinnedAction extends StatelessWidget {
   const PinnedAction({super.key, required this.child, required this.action});
