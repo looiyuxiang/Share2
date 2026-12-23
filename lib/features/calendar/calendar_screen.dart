@@ -68,6 +68,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         error: (_, _) => const LoadError(),
         data: (v) => BottomActionPage(
           side: 12, // so each day is wide enough for a thumb
+          spread: false,
           action: v.day,
           groups: [
             [

@@ -91,6 +91,25 @@ class _StallFormState extends ConsumerState<_StallForm> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    // Cash sales below zero can't be right: show the working and keep the
+    // sheet open to fix it.
+    final entry = _entry;
+    if (entry.packedUp && entry.cashSales < 0) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(S.cashBelowZeroTitle),
+          content: Text(S.cashBelowZero(entry.cashWorking)),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(S.checkAgain),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     await ref
         .read(stallRepoProvider)
         .updateStall(
