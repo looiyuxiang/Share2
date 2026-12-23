@@ -85,13 +85,7 @@ class MoneyCalendar extends ConsumerWidget {
               icon: const Icon(Icons.chevron_left),
               onPressed: () => onShift(-1),
             ),
-            Expanded(
-              child: Text(
-                monthLabel(y, m),
-                textAlign: TextAlign.center,
-                style: text.titleLarge,
-              ),
-            ),
+            Expanded(child: MonthTitle(y, m)),
             IconButton(
               tooltip: S.nextMonth,
               icon: const Icon(Icons.chevron_right),

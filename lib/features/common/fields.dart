@@ -196,6 +196,23 @@ class MainButton extends StatelessWidget {
   );
 }
 
+/// "December 2026" between two arrows. Smaller at very large text, so the
+/// month is never cut in two.
+class MonthTitle extends StatelessWidget {
+  const MonthTitle(this.year, this.month, {super.key});
+  final int year;
+  final int month;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      monthLabel(year, month),
+      style: Theme.of(context).textTheme.titleLarge,
+    ),
+  );
+}
+
 /// A label with its amount on the right; at large text sizes the amount
 /// moves under the label instead of overflowing.
 class LabelValue extends StatelessWidget {
@@ -222,9 +239,13 @@ class LabelValue extends StatelessWidget {
         spacing: 12,
         children: [
           Text(label, style: style == null ? text.bodyLarge : text.titleMedium),
-          Text(
-            value,
-            style: (style ?? text.bodyLarge)?.copyWith(color: colour),
+          // Smaller at very large text, so an amount is never cut in two.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: (style ?? text.bodyLarge)?.copyWith(color: colour),
+            ),
           ),
         ],
       ),

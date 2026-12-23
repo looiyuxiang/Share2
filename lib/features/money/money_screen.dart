@@ -179,10 +179,13 @@ class _MonthCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(S.netFlow, style: text.titleMedium),
-                  Text(
-                    rm(t.net, sign: true),
-                    style: text.displaySmall?.copyWith(
-                      color: profitColour(context, t.net),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      rm(t.net, sign: true),
+                      style: text.displaySmall?.copyWith(
+                        color: profitColour(context, t.net),
+                      ),
                     ),
                   ),
                   Working(
@@ -223,13 +226,7 @@ class MonthSwitch extends ConsumerWidget {
           icon: const Icon(Icons.chevron_left),
           onPressed: () => shift(-1),
         ),
-        Expanded(
-          child: Text(
-            monthLabel(month.year, month.month),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
+        Expanded(child: MonthTitle(month.year, month.month)),
         IconButton(
           tooltip: S.nextMonth,
           icon: const Icon(Icons.chevron_right),
