@@ -283,13 +283,15 @@ class _Keys extends StatelessWidget {
   }
 }
 
-/// Asks for one amount on its own page. Null when the seller goes back.
+/// Asks for one amount on its own page, more than RM0.00 when [positive].
+/// Null when the seller goes back.
 Future<int?> askMoney(
   BuildContext context, {
   required String title,
   required String help,
   required String typed,
   required String nextLabel,
+  bool positive = false,
 }) => Navigator.of(context, rootNavigator: true).push<int>(
   MaterialPageRoute(
     builder: (context) => MoneyPad(
@@ -298,6 +300,8 @@ Future<int?> askMoney(
       typed: typed,
       onTyped: (_) {},
       nextLabel: (_) => nextLabel,
+      warning: (sen) => positive && sen == 0 ? S.moreThanZero : null,
+      mustFix: true,
       onBack: () => Navigator.of(context).pop(),
       onNext: (sen) => Navigator.of(context).pop(sen),
     ),

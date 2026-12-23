@@ -42,6 +42,31 @@ void main() {
     expect(field(S.amount), findsOneWidget);
   });
 
+  testWidgets('deleting a QR payment asks first', (tester) async {
+    await pumpApp(tester);
+    await tapText(tester, S.setUpStall);
+    await tester.enterText(field(S.stallNameLabel), 'Kuih Ani');
+    await tapText(tester, S.save);
+    await openAdd(tester, S.addQrPayment);
+    await tester.enterText(field(S.amount), '8');
+    await tapText(tester, S.save);
+    await openMore(tester, S.qrPayments);
+    await tapText(tester, '${S.qrChecked} (1)');
+    Future<void> pressDelete() async {
+      await tapText(tester, '+RM8.00');
+      await tapText(tester, S.deleteQr);
+      expect(find.text(S.deleteQrAsk), findsOneWidget);
+    }
+
+    await pressDelete();
+    await tapText(tester, S.cancel);
+    await pressBack(tester);
+    expect(find.text('+RM8.00'), findsOneWidget);
+    await pressDelete();
+    await tapText(tester, S.delete);
+    expect(find.text('+RM8.00'), findsNothing);
+  });
+
   testWidgets('a statement upload tags stall QR rows', (tester) async {
     const csv =
         'Date,Description,Debit,Credit\n'

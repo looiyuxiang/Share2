@@ -74,6 +74,40 @@ void main() {
     expect(await repo.load(), isEmpty);
   });
 
+  test(
+    'fix a row typed by hand: amount, note and day; the rest stays',
+    () async {
+      final [id] = await repo.add(
+        [
+          NewTx(
+            date: day(2026, 12, 2),
+            description: '',
+            sen: 1250,
+            dir: Direction.moneyOut,
+            category: Category.food,
+          ),
+        ],
+        source: TxSource.hand,
+        now: now,
+      );
+      await repo.change(id, sen: 2100, date: day(2026, 12, 3));
+      await repo.change(id, description: ' Nasi lemak ');
+      final tx = (await repo.load()).single.tx;
+      expect(
+        (tx.sen, tx.date, tx.description, tx.category, tx.dir),
+        (
+          2100,
+          day(2026, 12, 3),
+          'Nasi lemak',
+          Category.food,
+          Direction.moneyOut,
+        ),
+      );
+      expect(() => repo.change(id, sen: 0), throwsArgumentError);
+      expect((await repo.load()).single.tx.sen, 2100);
+    },
+  );
+
   test('remove a bank takes only its uploaded rows', () async {
     NewTx row(String bank) => NewTx(
       date: day(2026, 12, 2),

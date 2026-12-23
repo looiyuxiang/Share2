@@ -122,6 +122,6 @@ void main() {
     expect(groupMessage(b), contains('I paid. Please pay back:'));
     expect(groupMessage(b), contains('• Ali: RM25.66'));
     final uri = whatsAppUri('Hi & bye');
-    expect(uri.toString(), 'https://wa.me/?text=Hi+%26+bye');
+    expect(uri.toString(), 'whatsapp://send?text=Hi%20%26%20bye');
   });
 }

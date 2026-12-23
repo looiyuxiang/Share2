@@ -9,6 +9,7 @@ import 'package:share2_money/data/money_repo.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/features/money/sample_money.dart';
 import 'package:share2_money/features/stall/sample_stall.dart';
+import 'package:share2_money/features/split/bill_draft.dart';
 import 'package:share2_money/main.dart';
 
 import '../helpers.dart';
@@ -89,16 +90,19 @@ Future<void> tour(
   await tapTab(tester, S.tabMoney);
   await look('Money');
   await visit(S.seeAll);
-  await visit(S.theNumbers);
+  await tapText(tester, S.moneyMore);
+  await look('Money, more');
+  await visit(S.whereItWent);
+  await tapText(tester, S.moneyMore);
   await visit(S.uploadTitle);
   await tapTab(tester, S.tabCalendar);
   await look('Calendar');
-  await tapText(tester, S.fullBreakdown);
-  await look('Month');
+  await visit(S.fullBreakdown);
   await scrollToTop(tester);
   await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
   await settle(tester);
   await look('Money calendar');
+  await visit(S.colourMeaning);
   await tapTab(tester, S.tabMe);
   await look('Me');
   for (final t in [
@@ -113,22 +117,54 @@ Future<void> tour(
   }
   await tapTab(tester, S.tabAdd);
   await look('+');
-  await tapText(tester, S.addSplitBill);
+  await tapText(tester, S.addRead);
+  await look('+, read');
+  await pressBack(tester);
+  await openAdd(tester, S.addSpending);
+  await look('Add spending');
+  await typeKeys(tester, '20');
+  await tapText(tester, S.next);
+  await look('Add spending, what for');
+  await tapText(tester, S.isMoneyIn);
+  await look('Add spending, money in');
+  await pressBack(tester);
+  await pressBack(tester);
+  await openAdd(tester, S.addSplitBill);
+  await look('Split bill, start');
   await tapText(tester, S.quickSplit);
-  await tester.enterText(field(S.quickPrice), '20');
-  await tapText(tester, S.addFriend);
-  await tester.enterText(find.byType(TextField).last, 'Ali');
-  await tapText(tester, S.save);
+  await look('Quick split, price');
+  await typeKeys(tester, '20');
+  await tapText(tester, S.next);
+  await look('Quick split, nobody');
+  await addFriend(tester, 'Ali');
   await look('Quick split');
+  await pressBack(tester);
   await pressBack(tester);
   await tapTab(tester, S.tabAdd);
   await tapText(tester, S.addSplitBill);
   await tapText(tester, S.trySampleReceipt);
   await look('Split bill');
+  await scrollTo(tester, find.byTooltip(S.editItem));
+  await tester.tap(find.byTooltip(S.editItem).last);
+  await settle(tester);
+  await look('Item');
   await tapText(tester, S.shareItem);
   await look('Who shared');
   await tapText(tester, S.done);
+  await addFriend(tester, 'Ali');
+  await pickPerson(tester, S.everyone);
+  for (final (name, _, _) in sampleItems) {
+    await tapText(tester, name);
+  }
+  await look('Split bill, everyone');
+  await tapText(tester, S.seeShares);
+  await look('Shares');
+  await tapText(tester, S.saveBill);
+  await look('Bill');
+  await letSnackBarGo(tester);
   await pressBack(tester);
+  await tapTab(tester, S.tabMoney);
+  await visit(S.splitTitle);
 }
 
 void main() {
@@ -200,6 +236,8 @@ void main() {
     await pickLanguage(tester, Language.chinese);
     await tapTab(tester, S.tabAdd);
     await tapText(tester, S.addSpending);
+    await typeKeys(tester, '5');
+    await tapText(tester, S.next);
     await scrollTo(tester, find.byIcon(Icons.event));
     await tester.tap(find.byIcon(Icons.event));
     await settle(tester);

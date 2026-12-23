@@ -9,7 +9,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 | 0 Set up | Done |
 | 1 Money core | Done |
 | 2 Stall | Done |
-| 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos. Sharing one item: tick who shared it, on a bill or on its own with no receipt (23 Dec) |
+| 3 Split bill | Done. Receipt scanning built; to tune with real receipt photos. Sharing one item: two people tap it, or Everyone, or one drink on its own with no receipt (23 Dec) |
 | 4 Money | Done, plus every REVIEW.md fix |
 | 5 QR payments | Done. TNG screenshot reading built; to tune with real screenshots |
 | 6 Release must-haves | Done, except Crashlytics (needs your Firebase project) and the filled-in privacy policy |
@@ -35,6 +35,17 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 12. **Firebase Analytics (usage counts for your dashboard).** The question, the switch in Me and the counting are built but asleep: with no Firebase project, nobody is asked and nothing is sent. When the project exists, follow the steps in `lib/app/usage.dart`. The Android app id for Firebase is `my.share2.money` (decided 23 Dec).
 
 ## Done
+
+### Easier Money, Calendar and Split bill (23 Dec)
+
+- **Money** shows one number, what you spent this month. The gold button is Add spending: type the amount on big number keys, then one tap on what it was for saves it, with Undo. A note, another day and "It is money in" are optional.
+- **Calendar** has bigger days, at least 48dp on a small phone. A tap shows the day at the bottom, and tapping that opens it. The full breakdown and what the colours mean are one tap away.
+- **Split bill** goes one page at a time: the receipt, tap who had what, who pays what. Two people tapping one item share it. "Everyone" shares an item in one tap. Every share shows its working and a total.
+- **+ menu** has 4 choices and one link for reading files. Start and Pack up are not there: they are the gold button on Stall.
+- **From the phone test (`REPORT.md`):** 4 a half-done bill is kept and offered again, 5 amounts line up and have a total, 6 "You paid" instead of "Me paid", 9 fix the amount, day and note of a spending typed by hand, 10 deleting a QR payment asks first, 11 phone Back goes to Stall before leaving the app, 12 the green day is "big money in", 14 no Income or Top-up when typing a spending, 16 no number twice on Where it went, 17 with no WhatsApp the text is copied.
+- The bars on Where it went all looked full, because the empty part was gold too. Fixed.
+- No database change.
+- To check: a real phone, a phone without WhatsApp, and the new words with a BM and a Chinese speaker.
 
 ### Ready for new sellers (23 Dec)
 
@@ -66,7 +77,6 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 - **QR total.** The seller can type one QR total for the night. It already has the single payments inside it, so they are never added together: the bigger one counts, and the working says which (`NightQr` in `lib/money/stall.dart`). It is saved as a QR payment with the source `total`, so there is no database change.
 - **Less used things moved** to "Nights, report and stock" on the Stall tab: last nights, report, QR payments, my QR, bought stock, another stall. Number sold, fee and cash taken for yourself are under "Add number sold or other details" on the result, or by opening the night later.
 - Known limit: statements have no time. A QR payment made after midnight that is inside the typed total, and is also on a statement under the next day, lands on the next day.
-- Money, Calendar, Split bill, the + menu and Me keep the old layout until the stall night has been tried.
 - To check: try it on a real phone, and have a BM and a Chinese speaker read the new words.
 
 ### English, Bahasa Melayu and Chinese (23 Dec)

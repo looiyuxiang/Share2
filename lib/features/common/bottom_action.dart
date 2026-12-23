@@ -2,15 +2,50 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-/// A page whose main button is always at the bottom, where the thumb is.
-/// The [groups] are spread over the page, the last one just above the button.
-/// When they don't fit, they scroll.
+/// Any page with its main button always at the bottom, where the thumb is.
+class PinnedAction extends StatelessWidget {
+  const PinnedAction({super.key, required this.child, required this.action});
+  final Widget child;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Column(
+      children: [
+        Expanded(child: child),
+        Padding(padding: _barPadding, child: action),
+      ],
+    ),
+  );
+}
+
+const _barPadding = EdgeInsets.fromLTRB(20, 8, 20, 16);
+
+/// The same bar for a page's bottomNavigationBar, so a message at the bottom
+/// ("Bill saved") shows above the button instead of over it.
+class PinnedBar extends StatelessWidget {
+  const PinnedBar({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: _barPadding,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    ),
+  );
+}
+
+/// A [PinnedAction] page made of a few [groups], spread over the page, the
+/// last one just above the button. When they don't fit, they scroll.
 class BottomActionPage extends StatelessWidget {
   const BottomActionPage({
     super.key,
     required this.groups,
     required this.action,
     this.fromBottom = false,
+    this.side = 20,
   });
   final List<List<Widget>> groups;
   final Widget action;
@@ -18,42 +53,37 @@ class BottomActionPage extends StatelessWidget {
   /// When it doesn't fit, show the last group first instead of the top.
   final bool fromBottom;
 
-  static const _padding = EdgeInsets.fromLTRB(20, 12, 20, 8);
+  /// The space left and right of the groups.
+  final double side;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Column(
-      children: [
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              padding: _padding,
-              reverse: fromBottom,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: max(0, box.maxHeight - _padding.vertical),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (final g in groups)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: g,
-                      ),
-                  ],
-                ),
-              ),
+  Widget build(BuildContext context) {
+    final padding = EdgeInsets.fromLTRB(side, 12, side, 8);
+    return PinnedAction(
+      action: action,
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          padding: padding,
+          reverse: fromBottom,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: max(0, box.maxHeight - padding.vertical),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final g in groups)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: g,
+                  ),
+              ],
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: action,
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// A small choice on the left and the main button on the right. From 120% text

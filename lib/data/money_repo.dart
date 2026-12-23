@@ -148,15 +148,29 @@ class MoneyRepo {
     });
   }
 
-  Future<void> change(int id, {Category? category, bool? leftOut}) =>
-      (db.update(db.transactions)..where((t) => t.id.equals(id))).write(
-        TransactionsCompanion(
-          category: category == null
-              ? const Value.absent()
-              : Value(category.name),
-          leftOut: leftOut == null ? const Value.absent() : Value(leftOut),
-        ),
-      );
+  /// Changes only what is given. The amount, words and date are for rows
+  /// typed by hand: a statement row stays as the bank printed it.
+  Future<void> change(
+    int id, {
+    Category? category,
+    bool? leftOut,
+    int? sen,
+    String? description,
+    DateTime? date,
+  }) {
+    if (sen != null && sen <= 0) {
+      throw ArgumentError('Amounts are always more than RM0.00');
+    }
+    return (db.update(db.transactions)..where((t) => t.id.equals(id))).write(
+      TransactionsCompanion(
+        category: Value.absentIfNull(category?.name),
+        leftOut: Value.absentIfNull(leftOut),
+        sen: Value.absentIfNull(sen),
+        description: Value.absentIfNull(description?.trim()),
+        date: Value.absentIfNull(date == null ? null : nightKey(date)),
+      ),
+    );
+  }
 
   Future<void> delete(int id) => _deleteTxs([id]);
 

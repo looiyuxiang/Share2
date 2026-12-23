@@ -38,11 +38,50 @@ void main() {
       var d = withItems();
       final satay = id(d, 'Satay');
       d = d.tap(satay);
-      // One person in, but others can still join: not dimmed as full.
-      expect(d.items[1].full, isFalse);
-      d = d.tap(satay).copyWith(tapperId: meId).tap(satay);
+      expect(d.items[1].shared, isFalse); // only Ali so far
+      d = d.copyWith(tapperId: meId).tap(satay);
       expect(d.items[1].taps, [ali(d), meId]);
-      expect(d.items[1].full, isFalse);
+      expect(d.items[1].shared, isTrue);
+      expect(d.items[1].full, isFalse); // others can still join
+      // Tapped again: off.
+      d = d.tap(satay);
+      expect(d.items[1].taps, [ali(d)]);
+      expect(d.tap(satay).copyWith(tapperId: ali(d)).tap(satay).items[1].taps, [
+        meId,
+      ]);
+    });
+
+    test('2 of an item: taps count units and never turn it into sharing', () {
+      var d = withItems();
+      final kopi = id(d, 'Kopi');
+      d = d.tap(kopi).copyWith(tapperId: meId).tap(kopi);
+      expect(d.items.first.shared, isFalse);
+      expect(d.tapsLeft, 1); // the satay
+      expect(d.tap(kopi).items.first.taps, [ali(d), meId]); // none left
+    });
+
+    test('everyone: shared by all, and tapped again by nobody', () {
+      var d = withItems().copyWith(tapperId: everyoneId);
+      final kopi = id(d, 'Kopi');
+      expect(d.tapsLeft, 3); // 2 kopi + 1 satay
+      d = d.tap(kopi);
+      expect(d.items.first.shared, isTrue);
+      expect(d.items.first.taps, [meId, ali(d)]);
+      expect(d.tapsLeft, 1);
+      d = d.tap(kopi);
+      expect(d.items.first.shared, isFalse);
+      expect(d.items.first.taps, isEmpty);
+    });
+
+    test('one leaves a shared item of 1: it is theirs alone again', () {
+      var d = withItems();
+      final satay = id(d, 'Satay');
+      d = d.copyWith(tapperId: everyoneId).tap(satay);
+      final a = ali(d);
+      d = d.removePerson(a);
+      expect(d.tapperId, meId); // nobody left to share with
+      expect(d.items[1].shared, isFalse);
+      expect(d.items[1].taps, [meId]);
     });
 
     test('take one off removes only your latest dot', () {

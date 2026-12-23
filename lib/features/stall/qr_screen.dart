@@ -197,7 +197,11 @@ Future<void> showQrSheet(BuildContext context, QrPayment q) => showFormSheet(
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(ctx).extension<MoneyColors>()!.rugi,
               ),
-              onPressed: () => then(repo.deleteQr(q.id)),
+              onPressed: () async {
+                if (await askDelete(ctx, S.deleteQrAsk)) {
+                  await then(repo.deleteQr(q.id));
+                }
+              },
               child: Text(S.deleteQr),
             ),
           ],

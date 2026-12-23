@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
@@ -47,12 +48,12 @@ void main() {
     await tester.tap(find.text(S.addSpending));
     await settle(tester);
     expect(find.text(S.addTitle), findsNothing);
-    expect(find.text(S.addByHand), findsOneWidget); // its own sheet
+    expect(find.text(S.spendAsk), findsOneWidget); // its own page
 
-    // Close it: still on Stall underneath.
-    await tester.tapAt(const Offset(10, 10));
+    // Go back: still on Stall underneath.
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await settle(tester);
-    expect(find.text(S.addByHand), findsNothing);
+    expect(find.text(S.spendAsk), findsNothing);
     expect(find.text(S.stallEmpty), findsOneWidget);
 
     // A stall choice before the stall is set up says what to do first.

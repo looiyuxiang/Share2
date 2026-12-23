@@ -6,10 +6,12 @@ import '../../app/strings.dart';
 import '../../app/usage.dart';
 import '../../data/bill_repo.dart';
 import '../../money/sen.dart';
+import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import 'bill_draft.dart';
+import 'bill_messages.dart';
 
-/// Friends owe you, and you owe, from saved bills. Tap to open bills.
+/// Friends owe you, and you owe, from saved bills.
 class OweCard extends ConsumerWidget {
   const OweCard({super.key});
 
@@ -21,28 +23,25 @@ class OweCard extends ConsumerWidget {
     }
     final text = Theme.of(context).textTheme;
     return Card(
-      child: InkWell(
-        onTap: () => context.push('/split'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (o.owedToYou > 0) ...[
-                LabelValue(
-                  S.friendsOweYou,
-                  rm(o.owedToYou),
-                  style: text.titleMedium,
-                ),
-                Working(S.acrossPeople(o.peopleOweYou)),
-              ],
-              if (o.owedToYou > 0 && o.youOwe > 0) const Divider(height: 20),
-              if (o.youOwe > 0) ...[
-                LabelValue(S.youOwe, rm(o.youOwe), style: text.titleMedium),
-                Working(S.acrossBills(o.billsYouOwe)),
-              ],
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (o.owedToYou > 0) ...[
+              LabelValue(
+                S.friendsOweYou,
+                rm(o.owedToYou),
+                style: text.titleMedium,
+              ),
+              Working(S.acrossPeople(o.peopleOweYou)),
             ],
-          ),
+            if (o.owedToYou > 0 && o.youOwe > 0) const Divider(height: 20),
+            if (o.youOwe > 0) ...[
+              LabelValue(S.youOwe, rm(o.youOwe), style: text.titleMedium),
+              Working(S.acrossBills(o.billsYouOwe)),
+            ],
+          ],
         ),
       ),
     );
@@ -71,6 +70,7 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
     final text = Theme.of(context).textTheme;
     final q = _q.trim().toLowerCase();
     final shown = bills.where((b) {
+      if (bills.length <= 5) return true; // no search and filter shown
       if (_filter == _Filter.owed && b.settled) return false;
       if (_filter == _Filter.paid && !b.settled) return false;
       if (q.isEmpty) return true;
@@ -98,7 +98,7 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
           child: ListTile(
             title: LabelValue(b.bill.title, rm(b.total)),
             subtitle: Text(
-              '${S.billLine(dayLabel(b.date), b.payerName, b.people.length)}\n'
+              '${S.billLine(dayLabel(b.date), whoPaidText(b), b.people.length)}\n'
               '${b.settled ? S.allPaidPill : S.paidPill(b.paidBack, n)}',
             ),
             isThreeLine: true,
@@ -108,65 +108,84 @@ class _SplitHomeScreenState extends ConsumerState<SplitHomeScreen> {
       );
     }
 
+    // A bill started and not saved yet.
+    final draft = ref.watch(billDraftProvider);
+    final started = draft.items.isNotEmpty;
+
     return Scaffold(
       appBar: AppBar(title: Text(S.splitTitle)),
+      bottomNavigationBar: PinnedBar(
+        children: [
+          TextButton.icon(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () {
+              // Counted here: from a new bill it is counted already.
+              ref.read(usageProvider).count(UsageEvent.billStarted);
+              context.push('/split/quick');
+            },
+            icon: const Icon(Icons.local_drink_outlined),
+            label: Text(S.quickSplit),
+          ),
+          const SizedBox(height: 4),
+          MainButton(
+            label: started
+                ? S.continueBill(
+                    draft.title.trim().isEmpty
+                        ? draft.items.first.name
+                        : draft.title.trim(),
+                  )
+                : S.splitNew,
+            icon: Icons.call_split,
+            onPressed: () => context.push('/split/new'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
           children: [
-            MainButton(
-              label: S.splitNew,
-              icon: Icons.call_split,
-              onPressed: () => context.push('/split/new'),
-            ),
-            const SizedBox(height: 4),
-            Center(
-              child: TextButton.icon(
-                onPressed: () {
-                  // Counted here: from a new bill it is counted already.
-                  ref.read(usageProvider).count(UsageEvent.billStarted);
-                  context.push('/split/quick');
-                },
-                icon: const Icon(Icons.local_drink_outlined),
-                label: Text(S.quickSplit),
-              ),
-            ),
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  final n = ref.read(billDraftProvider.notifier);
-                  n.set(withSample(ref.read(billDraftProvider)));
-                  context.push('/split/new');
-                },
-                child: Text(S.trySampleReceipt),
-              ),
-            ),
-            const SizedBox(height: 8),
             const OweCard(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             Text(S.yourBills, style: text.headlineSmall),
             const SizedBox(height: 8),
-            if (bills.isEmpty)
-              Text(S.noBills)
-            else ...[
-              TextField(
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: S.searchBills,
-                  border: const OutlineInputBorder(),
+            if (bills.isEmpty) ...[
+              Text(S.noBills),
+              if (!started)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () {
+                      ref.read(billDraftProvider.notifier).update(withSample);
+                      context.push('/split/new');
+                    },
+                    child: Text(S.trySampleReceipt),
+                  ),
                 ),
-                onChanged: (v) => setState(() => _q = v),
-              ),
-              const SizedBox(height: 8),
-              ChoiceWrap<_Filter>(
-                options: [
-                  (_Filter.all, S.filterAll),
-                  (_Filter.owed, S.filterOwed),
-                  (_Filter.paid, S.filterPaid),
-                ],
-                selected: _filter,
-                onSelected: (f) => setState(() => _filter = f),
-              ),
+            ] else ...[
+              // A few bills need no search.
+              if (bills.length > 5) ...[
+                TextField(
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    hintText: S.searchBills,
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (v) => setState(() => _q = v),
+                ),
+                const SizedBox(height: 8),
+                ChoiceWrap<_Filter>(
+                  options: [
+                    (_Filter.all, S.filterAll),
+                    (_Filter.owed, S.filterOwed),
+                    (_Filter.paid, S.filterPaid),
+                  ],
+                  selected: _filter,
+                  onSelected: (f) => setState(() => _filter = f),
+                ),
+              ],
               if (shown.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(16),

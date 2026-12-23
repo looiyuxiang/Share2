@@ -36,12 +36,31 @@ void main() {
     await meetsAndroidRules(tester);
     await pressBack(tester);
 
+    // + and Add spending
+    await tapTab(tester, S.tabAdd);
+    await meetsAndroidRules(tester);
+    await tapText(tester, S.addSpending);
+    await typeKeys(tester, '5');
+    await meetsAndroidRules(tester);
+    await tapText(tester, S.next);
+    await meetsAndroidRules(tester);
+    await pressBack(tester);
+    await pressBack(tester);
+
     // Money
     await tapTab(tester, S.tabMoney);
     await meetsAndroidRules(tester);
+    await tapText(tester, S.moneyMore);
+    await meetsAndroidRules(tester);
+    await tapText(tester, S.whereItWent);
+    await meetsAndroidRules(tester);
+    await pressBack(tester);
 
     // Calendar
     await tapTab(tester, S.tabCalendar);
+    await meetsAndroidRules(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, S.calendarMoney));
+    await settle(tester);
     await meetsAndroidRules(tester);
 
     // Me
@@ -59,6 +78,20 @@ void main() {
     await settle(tester);
     await tapText(tester, S.addSplitBill);
     await tapText(tester, S.trySampleReceipt);
+    await meetsAndroidRules(tester);
+    semantics.dispose();
+  });
+
+  testWidgets('every day of the calendar is big enough on a 360dp phone', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      narrow: true,
+      seed: (repo) => loadSampleStall(repo, testNow),
+    );
+    await tapTab(tester, S.tabCalendar);
     await meetsAndroidRules(tester);
     semantics.dispose();
   });

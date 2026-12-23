@@ -8,6 +8,7 @@ import 'package:share2_money/app/strings.dart';
 import 'package:share2_money/data/lock_repo.dart';
 import 'package:share2_money/features/money/upload_screen.dart';
 import 'package:share2_money/features/stall/sample_stall.dart';
+import 'package:share2_money/money/categories.dart';
 
 import '../helpers.dart';
 import 'lock_backup_flow_test.dart' show enterPin, openMe;
@@ -69,13 +70,15 @@ void main() {
     expect(find.text(S.itemPrice), findsOneWidget);
     await pressBack(tester); // close the item form
 
+    await tapText(tester, S.seeShares);
+    await scrollTo(tester, find.text(S.billTitleLabel));
     await tapText(tester, S.saveBill);
     await letSnackBarGo(tester);
     await pressBack(tester);
     await tapTab(tester, S.tabMoney);
     await tapText(tester, S.splitTitle);
-    await scrollTo(tester, find.text(S.filterOwed));
-    expect(find.text(S.filterOwed), findsOneWidget);
+    await tapText(tester, 'Restoran Ali Maju');
+    await tapText(tester, S.whatTheyHad('Ali'));
     expect(tester.takeException(), isNull);
   });
 
@@ -100,8 +103,10 @@ void main() {
     await tester.tap(find.text(S.tabAdd));
     await settle(tester);
     await tapText(tester, S.addSpending);
-    expect(find.text(S.addByHand), findsOneWidget);
-    await scrollTo(tester, find.byType(ChoiceChip).first);
+    await typeKeys(tester, '1234.5');
+    await tapText(tester, S.next);
+    await scrollTo(tester, find.text(Category.others.label));
+    await pressBack(tester);
     await pressBack(tester);
 
     await tapTab(tester, S.tabMoney);

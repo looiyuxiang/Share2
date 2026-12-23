@@ -41,8 +41,8 @@ class DraftItem {
   int get totalSen => priceSen * qty;
   int tapsBy(String personId) => taps.where((t) => t == personId).length;
 
-  /// Every unit taken, so the card dims. A shared dish never fills up:
-  /// anyone else can still tap to join it.
+  /// Every unit taken. A shared dish never fills up: anyone else can still
+  /// tap to join it.
   bool get full => !shared && taps.length >= qty;
 
   DraftItem copyWith({
@@ -73,6 +73,9 @@ class DraftItem {
 enum ChargeMode { amounts, rates }
 
 const meId = 'me';
+
+/// Tapping for everyone at once: the item is shared by all on the bill.
+const everyoneId = 'everyone';
 
 /// A bill being split. Immutable: every change returns a new draft.
 class BillDraft {
@@ -115,7 +118,7 @@ class BillDraft {
   /// Who paid the whole bill.
   final String payerId;
 
-  /// Whose taps the item dots are adding right now.
+  /// Whose taps are added right now: a person, or [everyoneId].
   final String tapperId;
   final int? receiptTotalSen;
   final bool sampleReceipt;
@@ -158,8 +161,6 @@ class BillDraft {
     nextId: nextId ?? this.nextId,
   );
 
-  bool get isEmpty => items.isEmpty && people.length == 1 && title.isEmpty;
-
   DraftPerson person(String id) => people.firstWhere((p) => p.id == id);
 
   BillCharges get charges => mode == ChargeMode.amounts
@@ -174,6 +175,10 @@ class BillDraft {
   );
 
   bool get canSave => split.complete;
+
+  /// How many taps are missing: one for each unit nobody has.
+  int get tapsLeft =>
+      split.untapped.fold(0, (a, u) => a + (u.shared ? 1 : u.unitsLeft));
 
   // ---- people
 
@@ -200,31 +205,47 @@ class BillDraft {
       people: people.where((p) => p.id != id).toList(),
       items: [
         for (final i in items)
-          i.copyWith(taps: i.taps.where((t) => t != id).toList()),
+          _withTaps(i, i.taps.where((t) => t != id).toList()),
       ],
       payerId: payerId == id ? meId : payerId,
-      tapperId: tapperId == id ? meId : tapperId,
+      tapperId: tapperId == id || people.length < 3 ? meId : tapperId,
     );
   }
 
-  // ---- tapping: one dot per unit
+  // ---- tapping: who had what
 
-  /// Adds a dot for the current person. A normal item takes one unit if any
-  /// are left. A shared dish adds the person once.
+  /// Tapping an item for the current person.
+  ///
+  /// One of it, or a shared dish: on, and tapped again off. A second person
+  /// on one item shares it. Two or more of it: each tap takes one more, until
+  /// none are left. Everyone: shared by all, and tapped again by nobody.
   BillDraft tap(String itemId) => _onItem(itemId, (i) {
-    if (i.shared) {
-      return i.taps.contains(tapperId)
-          ? i
-          : i.copyWith(taps: [...i.taps, tapperId]);
+    if (tapperId == everyoneId) {
+      final all = [for (final p in people) p.id];
+      return i.shared && i.taps.length == all.length
+          ? i.copyWith(shared: false, taps: const [])
+          : i.copyWith(shared: true, taps: all);
     }
-    return i.taps.length >= i.qty ? i : i.copyWith(taps: [...i.taps, tapperId]);
+    if (i.shared || i.qty == 1) {
+      return _withTaps(i, [
+        ...i.taps.where((t) => t != tapperId),
+        if (!i.taps.contains(tapperId)) tapperId,
+      ]);
+    }
+    return i.full ? i : i.copyWith(taps: [...i.taps, tapperId]);
   });
 
-  /// Takes one of the current person's dots off.
+  /// One item is shared as soon as two people have it. A dish of more units
+  /// stays shared until nobody has it.
+  static DraftItem _withTaps(DraftItem i, List<String> taps) => i.copyWith(
+    taps: taps,
+    shared: i.qty == 1 ? taps.length > 1 : i.shared && taps.isNotEmpty,
+  );
+
+  /// Takes one of the current person's units off.
   BillDraft untap(String itemId) => _onItem(itemId, (i) {
     final at = i.taps.lastIndexOf(tapperId);
-    if (at < 0) return i;
-    return i.copyWith(taps: [...i.taps]..removeAt(at));
+    return at < 0 ? i : _withTaps(i, [...i.taps]..removeAt(at));
   });
 
   /// Makes the item a shared dish, split by exactly these people.

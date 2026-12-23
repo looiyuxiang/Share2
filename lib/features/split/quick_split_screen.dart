@@ -8,12 +8,16 @@ import '../../data/bill_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
+import '../common/bottom_action.dart';
 import '../common/fields.dart';
+import '../common/money_pad.dart';
+import '../common/step_slide.dart';
 import 'bill_draft.dart';
-import 'bill_editor_screen.dart' show askFriendName;
+import 'bill_editor_screen.dart' show ShareCard;
+import 'bill_people.dart';
 import 'share_sheet.dart';
 
-/// One shared drink or dish, no receipt: price, who shared, done.
+/// One shared drink or dish, no receipt: the price, who shared, done.
 ///
 /// It keeps its own draft, so a half-done full bill is never touched.
 class QuickSplitScreen extends ConsumerStatefulWidget {
@@ -24,26 +28,22 @@ class QuickSplitScreen extends ConsumerStatefulWidget {
 }
 
 class _QuickSplitScreenState extends ConsumerState<QuickSplitScreen> {
-  final _price = TextEditingController();
-  final _name = TextEditingController();
+  String _typed = '';
+
+  /// The price, once Next is pressed. Null: still asking.
+  int? _priceSen;
+  String _name = '';
   BillDraft _people = BillDraft.fresh('');
   final _ticked = {meId};
   bool _saving = false;
 
-  @override
-  void dispose() {
-    _price.dispose();
-    _name.dispose();
-    super.dispose();
-  }
-
   /// The whole thing as a normal bill with one shared item, so saving,
   /// messages and "paid back" work the same as any other bill.
-  BillDraft get _bill {
-    final name = _name.text.trim().isEmpty ? S.quickItem : _name.text.trim();
+  BillDraft _bill(int priceSen) {
+    final name = _name.trim().isEmpty ? S.quickItem : _name.trim();
     final d = _people
         .copyWith(title: name)
-        .addItem(name: name, priceSen: senOf(_price), shared: true);
+        .addItem(name: name, priceSen: priceSen);
     return d.shareItem(d.items.single.id, _ticked);
   }
 
@@ -55,6 +55,17 @@ class _QuickSplitScreenState extends ConsumerState<QuickSplitScreen> {
   Future<void> _addFriend() async {
     final name = await askFriendName(context, ref, _people);
     if (name != null && mounted) _add(name);
+  }
+
+  Future<void> _addName() async {
+    final name = await askText(
+      context,
+      title: S.quickName,
+      label: S.note,
+      initial: _name,
+      hint: S.quickItem,
+    );
+    if (name != null && mounted) setState(() => _name = name);
   }
 
   Future<void> _save(BillDraft bill) async {
@@ -72,7 +83,33 @@ class _QuickSplitScreenState extends ConsumerState<QuickSplitScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bill = _bill;
+    final price = _priceSen;
+    return PopScope(
+      canPop: price == null,
+      onPopInvokedWithResult: (left, _) {
+        if (!left) setState(() => _priceSen = null);
+      },
+      child: StepSlide(
+        step: price == null ? 0 : 1,
+        child: price == null
+            ? MoneyPad(
+                title: S.spendAsk,
+                help: S.quickAskHelp,
+                typed: _typed,
+                onTyped: (v) => _typed = v,
+                nextLabel: (_) => S.next,
+                warning: (sen) => sen == 0 ? S.moreThanZero : null,
+                mustFix: true,
+                onBack: () => context.pop(),
+                onNext: (sen) => setState(() => _priceSen = sen),
+              )
+            : _who(context, price),
+      ),
+    );
+  }
+
+  Widget _who(BuildContext context, int price) {
+    final bill = _bill(price);
     final split = bill.split;
     final text = Theme.of(context).textTheme;
     final onBill = _people.people.map((p) => p.name.toLowerCase()).toSet();
@@ -86,34 +123,32 @@ class _QuickSplitScreenState extends ConsumerState<QuickSplitScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(S.quickSplit)),
-      body: SafeArea(
+      body: PinnedAction(
+        action: SideAndMain(
+          side: OutlinedButton(
+            style: bigOutlined(context),
+            onPressed: () => setState(() => _priceSen = null),
+            child: Text(S.back),
+          ),
+          main: MainButton(
+            label: S.saveBill,
+            onPressed: ready && !_saving ? () => _save(bill) : null,
+          ),
+        ),
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
           children: [
-            Form(
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              child: MoneyField(
-                controller: _price,
-                label: S.quickPrice,
-                positive: true,
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-              ),
+            Semantics(
+              header: true,
+              child: Text(S.whoSharedIt, style: text.headlineSmall),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _name,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: S.quickName,
-                hintText: S.quickItem,
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
+            const SizedBox(height: 4),
+            Working(
+              ready
+                  ? equalShareWorking(split.billTotal, split.shares.length)
+                  : '${rm(price)} · ${S.quickNeeds}',
             ),
-            const SizedBox(height: 20),
-            Text(S.whoSharedIt, style: text.titleMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             SharerChips(
               draft: _people,
               ticked: _ticked,
@@ -125,49 +160,29 @@ class _QuickSplitScreenState extends ConsumerState<QuickSplitScreen> {
               onSuggestion: _add,
               onAddFriend: _addFriend,
             ),
+            const SizedBox(height: 16),
             if (_people.people.length > 1) ...[
-              const SizedBox(height: 20),
-              DropdownButtonFormField<String>(
-                key: ValueKey('payer${_people.people.length}'),
-                initialValue: _people.payerId,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: S.whoPaid,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  for (final p in _people.people)
-                    DropdownMenuItem(value: p.id, child: Text(p.shownName)),
-                ],
-                onChanged: (v) =>
-                    setState(() => _people = _people.copyWith(payerId: v)),
+              PayerChoice(
+                draft: _people,
+                onPicked: (id) =>
+                    setState(() => _people = _people.copyWith(payerId: id)),
               ),
-            ],
-            const SizedBox(height: 24),
-            if (ready) ...[
-              Text(S.sharesTitle, style: text.headlineSmall),
-              const SizedBox(height: 4),
-              Working(equalShareWorking(split.billTotal, split.shares.length)),
-              for (final s in split.shares)
-                AmountTile(
-                  title: bill.person(s.personId).shownName,
-                  subtitle: s.isPayer
-                      ? S.paidTheBill
-                      : S.pays(bill.person(bill.payerId).shownName),
-                  amount: rm(s.sen),
-                ),
-              if (split.billTotal % split.shares.length != 0)
-                Working(S.roundingNote),
               const SizedBox(height: 16),
             ],
-            MainButton(
-              label: S.saveBill,
-              onPressed: ready && !_saving ? () => _save(bill) : null,
-            ),
-            if (!ready) ...[
-              const SizedBox(height: 6),
-              Center(child: Working(S.quickNeeds)),
+            if (ready) ...[
+              for (final s in split.payerLast) ShareCard(draft: bill, share: s),
+              if (split.billTotal % split.shares.length != 0)
+                Working(S.roundingNote),
             ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: _addName,
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(_name.trim().isEmpty ? S.quickName : _name.trim()),
+              ),
+            ),
           ],
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/strings.dart';
 import '../../app/theme.dart';
+import '../../money/dates.dart';
 import '../../money/sen.dart';
 
 export '../../money/stall.dart' show profitText;
@@ -149,6 +150,45 @@ String shortDay(DateTime d) =>
 String monthLabel(int y, int m) => _fmt(S.monthPattern).format(DateTime(y, m));
 String timeLabel(DateTime t) => _fmt(S.timePattern).format(t.toLocal());
 
+/// ‹ December 2026 ›
+class MonthRow extends StatelessWidget {
+  const MonthRow({
+    super.key,
+    required this.month,
+    required this.onShift,
+    this.canGoForward = true,
+  });
+  final DateTime month;
+  final ValueChanged<int> onShift;
+  final bool canGoForward;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      IconButton(
+        tooltip: S.prevMonth,
+        icon: const Icon(Icons.chevron_left),
+        onPressed: () => onShift(-1),
+      ),
+      Expanded(
+        // Large text gets a little smaller instead of breaking a word.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            monthLabel(month.year, month.month),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: S.nextMonth,
+        icon: const Icon(Icons.chevron_right),
+        onPressed: canGoForward ? () => onShift(1) : null,
+      ),
+    ],
+  );
+}
+
 /// A bottom sheet with a scrollable form that moves above the keyboard.
 Future<T?> showFormSheet<T>(
   BuildContext context,
@@ -196,25 +236,8 @@ class MainButton extends StatelessWidget {
   );
 }
 
-/// "December 2026" between two arrows. Smaller at very large text, so the
-/// month is never cut in two.
-class MonthTitle extends StatelessWidget {
-  const MonthTitle(this.year, this.month, {super.key});
-  final int year;
-  final int month;
-
-  @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(
-      monthLabel(year, month),
-      style: Theme.of(context).textTheme.titleLarge,
-    ),
-  );
-}
-
-/// A label with its amount on the right; at large text sizes the amount
-/// moves under the label instead of overflowing.
+/// A label with its amount on the right. A long label wraps next to it. At
+/// large text sizes the amount goes under the label, still on the right.
 class LabelValue extends StatelessWidget {
   const LabelValue(
     this.label,
@@ -222,35 +245,244 @@ class LabelValue extends StatelessWidget {
     super.key,
     this.style,
     this.colour,
+    this.longValue = false,
   });
   final String label;
   final String value;
+
+  /// The value takes half the line, so it goes under the label from 120% text.
+  final bool longValue;
   final TextStyle? style;
   final Color? colour;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final name = Text(
+      label,
+      style: style == null ? text.bodyLarge : text.titleMedium,
+    );
+    final amount = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: (style ?? text.bodyLarge)?.copyWith(color: colour),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        children: [
-          Text(label, style: style == null ? text.bodyLarge : text.titleMedium),
-          // Smaller at very large text, so an amount is never cut in two.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: (style ?? text.bodyLarge)?.copyWith(color: colour),
+      child:
+          isBigText(context) ||
+              longValue && MediaQuery.textScalerOf(context).scale(16) > 19
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                name,
+                // Smaller at very large text, so an amount is never cut in two.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: amount,
+                ),
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: name),
+                const SizedBox(width: 12),
+                amount,
+              ],
+            ),
+    );
+  }
+}
+
+/// The one number of a page, with its working right under it.
+class BigAmount extends StatelessWidget {
+  const BigAmount({
+    super.key,
+    required this.label,
+    required this.amount,
+    this.working,
+    this.colour,
+  });
+  final String label;
+  final String amount;
+  final String? working;
+  final Color? colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: text.titleMedium),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            amount,
+            style: text.displaySmall?.copyWith(
+              fontFamily: 'PlusJakartaSans',
+              fontWeight: FontWeight.w800,
+              color: colour,
             ),
           ),
-        ],
+        ),
+        if (working != null) Working(working!),
+      ],
+    );
+  }
+}
+
+/// Text so large that things side by side have to stack.
+bool isBigText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) > 22;
+
+/// A remembered answer. The whole row is the button that changes it.
+class ChangeRow extends StatelessWidget {
+  const ChangeRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.note,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String note;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final change = Text(
+      S.change,
+      style: text.labelLarge?.copyWith(color: scheme.primary),
+    );
+    final big = isBigText(context);
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 80),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, color: scheme.primary),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title, style: text.titleMedium),
+                      Working(note),
+                      if (big) change,
+                    ],
+                  ),
+                ),
+                if (!big) ...[const SizedBox(width: 12), change],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Asks for one line of text, with [suggestions] to tap instead. Null when
+/// the seller cancels.
+Future<String?> askText(
+  BuildContext context, {
+  required String title,
+  required String label,
+  String initial = '',
+  String? hint,
+  TextCapitalization capitals = TextCapitalization.sentences,
+  List<String> suggestions = const [],
+}) {
+  final c = TextEditingController(text: initial);
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: c,
+              autofocus: true,
+              textCapitalization: capitals,
+              inputFormatters: [LengthLimitingTextInputFormatter(80)],
+              decoration: InputDecoration(labelText: label, hintText: hint),
+              onSubmitted: (v) => Navigator.pop(ctx, v),
+            ),
+            if (suggestions.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in suggestions)
+                    ActionChip(
+                      label: Text(s),
+                      onPressed: () => Navigator.pop(ctx, s),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(S.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, c.text),
+          child: Text(S.save),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Asks [question] before something is deleted. True only for "Delete".
+Future<bool> askDelete(BuildContext context, String question) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(question),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(S.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(S.delete),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// Pick a day up to [today], in the last 5 years. Null when cancelled.
+Future<DateTime?> askDay(
+  BuildContext context, {
+  required DateTime now,
+  required DateTime today,
+}) async {
+  final d = await showDatePicker(
+    context: context,
+    initialDate: DateTime(now.year, now.month, now.day),
+    firstDate: DateTime(today.year - 5),
+    lastDate: DateTime(today.year, today.month, today.day),
+  );
+  return d == null ? null : day(d.year, d.month, d.day);
 }
 
 /// Pick one of a few choices. Chips wrap onto a new line at large text
