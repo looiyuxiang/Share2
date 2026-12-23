@@ -36,6 +36,11 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Says why before "Alarms & reminders" (24 Dec)
+
+- Turning the closing reminder on now explains why Android's page opens, with Not now and Open settings. Not now keeps the reminder, but Android may ring it late.
+- The privacy policy, Data safety notes and Play steps cover the exact alarm permission. The Play pictures are made again from the new screens.
+
 ### Stall costs from Add spending, and Play pictures (23 Dec)
 
 - **Add spending → For my stall:** the cost comes off your first selling night from that day, and is not counted in Money too. For goods paid with your own money, not from the cash box. Saved as bought stock for 1 night, so there is no database change.

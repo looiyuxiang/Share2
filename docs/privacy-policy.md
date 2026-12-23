@@ -33,6 +33,8 @@ All of this is kept in the app's own storage on your phone. We cannot see it.
 
 If you turn on the closing-time reminder, the app asks Android to show a notification before each closing time on your jadual days. It is set on your phone only; nothing is sent anywhere.
 
+The app may also ask for Android's "Alarms & reminders" permission. It is used only so this reminder rings on time. You can say no, and the reminder still works, but it may come late. You can change it anytime in your phone's settings.
+
 ## Android's own backup
 
 Android may copy app data to your Google account's backup, if you turned that on in your phone's settings, so it comes back on a new phone. Google runs that backup, not us. You can turn it off in your phone's settings.

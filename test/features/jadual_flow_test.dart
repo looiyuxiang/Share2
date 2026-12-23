@@ -88,6 +88,33 @@ void main() {
     expect(reminders.slots, isEmpty);
   });
 
+  testWidgets('says why before the alarm page; Not now still reminds', (
+    tester,
+  ) async {
+    final reminders = FakeReminders(onTime: false);
+    await pumpApp(tester, seed: _twoPlaces, reminders: reminders);
+    await _openStallDetails(tester);
+    await tapText(tester, S.closingReminder);
+    expect(find.text(S.onTimeWhy), findsOneWidget);
+    expect(reminders.alarmPages, 0);
+    expect(reminders.slots, isEmpty); // set after the answer
+    await tapText(tester, S.notNow);
+    expect(reminders.alarmPages, 0);
+    expect(reminders.slots, hasLength(1));
+
+    // Off and on again, and this time the page opens.
+    await tapText(tester, S.closingReminder);
+    await tapText(tester, S.closingReminder);
+    await tapText(tester, S.openSettings);
+    expect(reminders.alarmPages, 1);
+    expect(reminders.slots, hasLength(1));
+
+    // Allowed now, so it is not asked again.
+    await tapText(tester, S.closingReminder);
+    await tapText(tester, S.closingReminder);
+    expect(find.text(S.onTimeWhy), findsNothing);
+  });
+
   testWidgets('setting a closing time turns the reminder on and asks', (
     tester,
   ) async {

@@ -168,12 +168,23 @@ Future<void> pressBack(WidgetTester tester) async {
 
 /// Records reminders instead of setting them on a phone.
 class FakeReminders implements ReminderScheduler {
-  FakeReminders({this.allowed = true});
+  FakeReminders({this.allowed = true, this.onTime = true});
   bool allowed;
+  bool onTime;
+  int alarmPages = 0;
   int asked = 0;
   List<ReminderSlot> slots = const [];
   int scheduled = 0;
   DateTime? notBefore;
+
+  @override
+  Future<bool> ringsOnTime() async => onTime;
+
+  @override
+  Future<void> openAlarmPage() async {
+    alarmPages++;
+    onTime = true;
+  }
 
   @override
   Future<bool> askPermission() async {
