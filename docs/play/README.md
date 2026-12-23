@@ -14,7 +14,7 @@ The rule: a new personal account needs **at least 12 testers, opted in for 14 da
 
 ## A. Before you pay or upload
 
-1. Fix the profit bugs from the 23 December pretend-seller test (ingredient money, stall fee paid from the box). Testers will stop using an app that shows a wrong profit.
+1. Done on 23 December: the profit bugs from the pretend-seller test (ingredient money, stall fee paid from the box).
 2. Make a new Gmail for the app, for example for support. **Your developer email is public on Google Play.**
 3. Know this: for a personal account, Google Play also shows **your legal name and country** in public. If you earn money on Play, it shows your **full address** ([Google's page](https://support.google.com/googleplay/android-developer/answer/13628312)).
 4. Share the sign-up form now (see [testers.md](testers.md)). Do not send the test link yet.
@@ -24,7 +24,6 @@ The rule: a new personal account needs **at least 12 testers, opted in for 14 da
 Google needs a policy even when the app collects nothing. It must be a public web page, not a PDF.
 
 1. Fill in the 2 [TO FILL] parts in `docs/privacy-policy.md`: developer name and support email. Search the file for `[TO FILL`: none may be left.
-   If the file has a "Usage counts" section (from PR 4) and Firebase is still off, move that whole section to `when-firebase-is-on.md`. The first test build counts nothing.
 2. On GitHub: repo Settings → Pages → Deploy from a branch → `main`, folder `/docs` → Save.
 3. Wait a few minutes, then open `https://looiyuxiang.github.io/share2/privacy-policy.html` on a phone that is not signed in to GitHub.
 4. Put that address in `privacyPolicyUrl` (`lib/features/me/your_data_screen.dart`). Google wants the policy inside the app too. Do this **before** you build.
@@ -41,7 +40,7 @@ This puts every file in `docs/` on the web. The repo is already public, so nothi
 
 ## D. Fill in the forms
 
-1. Store listing: copy from `store-listing.md`. You also need a 512 × 512 icon, a 1024 × 500 feature graphic and at least 2 phone screenshots. Make the screenshots after the screens stop changing.
+1. Store listing: copy from `store-listing.md`. The icon, banner and 6 screenshots in each language are in [pictures/](pictures/). If a screen changed since, make them again first (the command is in `store-listing.md`).
 2. App content: copy from `data-safety.md`.
 
 ## E. Start the test

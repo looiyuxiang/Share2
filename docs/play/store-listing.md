@@ -36,7 +36,7 @@ Night market stall records: see profit or loss each night, with the working.
 ```
 Share2 Money is a simple record book for night market (pasar malam) sellers in Malaysia.
 
-Start your stall with one tap. When you pack up, answer three short questions: cash in the box, QR money, and anything you paid from the box. The app shows profit or loss for the night, and the full working, so you can check every number yourself.
+Start your stall with one tap. When you pack up, answer four short questions: cash in the box, QR money, anything you paid from the box, and what the goods cost. The app shows profit or loss for the night, and the full working, so you can check every number yourself.
 
 FOR YOUR STALL
 - Save your places and their stall fees once
@@ -93,7 +93,7 @@ Rekod gerai pasar malam: lihat untung atau rugi setiap malam, dengan kiraannya.
 ```
 Share2 Money ialah buku rekod yang mudah untuk peniaga pasar malam di Malaysia.
 
-Mula berniaga dengan satu tekan. Semasa tutup gerai, jawab tiga soalan pendek: tunai dalam kotak, duit QR, dan apa-apa yang dibayar dari kotak. Aplikasi menunjukkan untung atau rugi malam itu bersama kiraan penuh, supaya anda boleh semak setiap nombor sendiri.
+Mula berniaga dengan satu tekan. Semasa tutup gerai, jawab empat soalan pendek: tunai dalam kotak, duit QR, apa-apa yang dibayar dari kotak, dan modal barang. Aplikasi menunjukkan untung atau rugi malam itu bersama kiraan penuh, supaya anda boleh semak setiap nombor sendiri.
 
 UNTUK GERAI ANDA
 - Simpan tempat berniaga dan sewa tapak sekali sahaja
@@ -150,7 +150,7 @@ Share2 Money：夜市摊位记账
 ```
 Share2 Money 是给马来西亚夜市摊主用的简单记账本。
 
-点一下就开摊。收摊时回答三个简短的问题：钱箱里有多少现金、QR 收了多少、有没有从钱箱拿钱付东西。应用会显示当晚是赚还是亏，并列出完整算法，每个数字你都可以自己核对。
+点一下就开摊。收摊时回答四个简短的问题：钱箱里有多少现金、QR 收了多少、有没有从钱箱拿钱付东西、货的成本多少。应用会显示当晚是赚还是亏，并列出完整算法，每个数字你都可以自己核对。
 
 摊位
 - 摆摊地点和摊位费只需填一次
@@ -188,14 +188,22 @@ Share2 Money 是给马来西亚夜市摊主用的简单记账本。
 Share2 Money 只是记账工具，不转账、不提供贷款，也不提供理财建议。结果取决于你输入的数字。读取照片可能会出错，保存前请逐行检查。Share2 Money 与任何银行、电子钱包或通讯应用都没有关联。
 ```
 
-## Pictures to make later
+## Pictures
 
-Make these when the screens stop changing. Use the sample stall, never a real seller's numbers.
+Ready in [pictures/](pictures/): `en`, `ms` and `zh`. The stall and its numbers are made up.
 
-1. Tonight, ready to start
-2. Pack up, one question
-3. The result with its working
-4. Calendar
-5. Split bill, who had what
+| Play asks for | File |
+|---|---|
+| App icon, 512 × 512 | `icon-512.png` (placeholder logo) |
+| Feature graphic, 1024 × 500 | `en/banner.png`, `ms/banner.png`, `zh/banner.png` |
+| Phone screenshots, 1080 × 1920 | `1.png` to `6.png` in each language folder, in that order |
 
-Phone screenshots: 2 to 8, PNG or JPEG. The long side can't be more than 2.3 times the short side, so crop very tall phone screens. No bank or e-wallet logos. No words like "best" or "free".
+When a screen changes, make them all again:
+
+```
+flutter test tool/play_pictures.dart --dart-define=CHINESE_FONTS=<folder>
+```
+
+The folder holds `NotoSansSC-Regular.otf` and `NotoSansSC-Bold.otf` (free, from Google's Noto CJK fonts). Without it, the Chinese pictures are skipped.
+
+Rules for pictures: no bank or e-wallet logos, no "best" or "free", no promise of earnings, never a real seller's numbers.

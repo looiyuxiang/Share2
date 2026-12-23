@@ -108,6 +108,9 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: bg,
     fontFamily: 'Inter',
+    // Chinese comes from the phone's own font. This name only matters to
+    // tool/play_pictures.dart, which loads one: tests have no phone fonts.
+    fontFamilyFallback: const ['ChineseForPictures'],
   );
 
   final text = base.textTheme.copyWith(

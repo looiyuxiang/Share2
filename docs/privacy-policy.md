@@ -1,6 +1,6 @@
 # Share2 Money: Privacy Policy
 
-_Last updated: 22 December 2026_
+_Last updated: 23 December 2026_
 
 Share2 Money helps pasar malam sellers track their stall, their own money and split bills. This policy says what the app does with your information.
 
@@ -44,12 +44,6 @@ If you turn on fingerprint unlock, Android checks your fingerprint or face. The 
 ## Internet and crash reports
 
 This version of the app has no internet permission. It sends us no crash reports and no usage reports. If a later version does, we will update this policy first.
-
-## Usage counts
-
-[TO FILL when Firebase Analytics is added: remove this line. Until then the app does not ask and counts nothing.] The first time you open the app, it asks if we may count how the app is used. If you say "Yes", Firebase Analytics (a Google service) receives the names of things that happened, such as "night started" or "bill saved", with the time, a random ID for this app install, your phone model, Android and app version, and your rough area (worked out from a shortened internet address). It never receives your RM amounts, profit or loss, names, places, photos or statements. We use the counts only to see which parts of the app are hard to use.
-
-If you say "No", nothing is counted and the app works the same. You can change your answer anytime in Me. Turning it off stops new counts and gives the app a new random ID.
 
 ## Friends' names
 
