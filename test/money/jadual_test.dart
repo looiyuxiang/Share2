@@ -134,6 +134,23 @@ void main() {
       expect(nextAt(now, wedLater), tz.TZDateTime(kl, 2026, 12, 16, 22));
     });
 
+    test('set ahead week by week, tonight skipped once packed up', () {
+      final kl = tz.getLocation('Asia/Kuala_Lumpur');
+      final now = tz.TZDateTime(kl, 2026, 12, 16, 19);
+      const wed = ReminderSlot(weekday: 3, minutes: 22 * 60, places: []);
+      final times = reminderTimes(now, wed);
+      expect(times, hasLength(reminderWeeks));
+      expect(times.first, tz.TZDateTime(kl, 2026, 12, 16, 22));
+      expect(times[1], tz.TZDateTime(kl, 2026, 12, 23, 22));
+      expect(times.last, tz.TZDateTime(kl, 2027, 1, 20, 22));
+      final skipped = reminderTimes(
+        now,
+        wed,
+        notBefore: tz.TZDateTime(kl, 2026, 12, 17, 4),
+      );
+      expect(skipped.first, tz.TZDateTime(kl, 2026, 12, 23, 22));
+    });
+
     test('tonight packed up: tonight\'s reminder waits a week', () {
       final kl = tz.getLocation('Asia/Kuala_Lumpur');
       final now = tz.TZDateTime(kl, 2026, 12, 16, 19);

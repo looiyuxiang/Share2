@@ -93,29 +93,57 @@ class PhoneReminders implements ReminderScheduler {
       final exact = await android?.canScheduleExactNotifications() ?? false;
       for (final s in slots) {
         final text = reminderText(s);
-        await _plugin.zonedSchedule(
-          id: s.id,
-          title: text.title,
-          body: text.body,
-          scheduledDate: nextAt(now, s, notBefore: from),
-          notificationDetails: NotificationDetails(
-            android: AndroidNotificationDetails(
-              'closing',
-              S.reminderChannel,
-              channelDescription: S.reminderChannelHelp,
+        for (final (k, at) in reminderTimes(now, s, notBefore: from).indexed) {
+          await _plugin.zonedSchedule(
+            id: s.id * 10 + k,
+            title: text.title,
+            body: text.body,
+            scheduledDate: at,
+            notificationDetails: NotificationDetails(
+              android: AndroidNotificationDetails(
+                'closing',
+                S.reminderChannel,
+                channelDescription: S.reminderChannelHelp,
+              ),
             ),
-          ),
-          androidScheduleMode: exact
-              ? AndroidScheduleMode.exactAllowWhileIdle
-              : AndroidScheduleMode.inexactAllowWhileIdle,
-          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-        );
+            androidScheduleMode: exact
+                ? AndroidScheduleMode.exactAllowWhileIdle
+                : AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        }
       }
     } catch (e) {
       // A reminder that fails to set must never stop the app.
       debugPrint('Reminders failed: $e');
     }
   }
+}
+
+/// How many weeks of reminders are set ahead. They are set again each time
+/// the app opens, so they only stop after this many weeks without opening it.
+const reminderWeeks = 6;
+
+/// The times [s] rings over the next [reminderWeeks] weeks, the first not
+/// before [notBefore]. One-off alarms, not a weekly repeat: Android's weekly
+/// repeat always starts this week, so a night already packed up would still
+/// ring.
+List<tz.TZDateTime> reminderTimes(
+  tz.TZDateTime now,
+  ReminderSlot s, {
+  tz.TZDateTime? notBefore,
+}) {
+  final first = nextAt(now, s, notBefore: notBefore);
+  return [
+    for (var k = 0; k < reminderWeeks; k++)
+      tz.TZDateTime(
+        first.location,
+        first.year,
+        first.month,
+        first.day + 7 * k,
+        first.hour,
+        first.minute,
+      ),
+  ];
 }
 
 /// The next time after [now] (and not before [notBefore]) that falls on
