@@ -18,6 +18,14 @@ abstract class ReminderScheduler {
   /// True if allowed.
   Future<bool> askPermission();
 
+  /// Whether reminders ring on time. Without "Alarms and reminders" Android
+  /// may ring up to an hour late.
+  Future<bool> ringsOnTime();
+
+  /// Opens Android's "Alarms and reminders" page, and waits for the seller to
+  /// come back. Say why first: the page itself does not.
+  Future<void> openAlarmPage();
+
   /// Replaces every reminder with [slots]. An empty list cancels them all.
   /// A slot due before [notBefore] starts a week later instead: tonight is
   /// already packed up, so its reminder must not ring.
@@ -65,15 +73,39 @@ class PhoneReminders implements ReminderScheduler {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
-      final allowed = await android?.requestNotificationsPermission() ?? true;
-      if (allowed && android != null) {
-        final exact = await android.canScheduleExactNotifications() ?? true;
-        if (!exact) await android.requestExactAlarmsPermission();
-      }
-      return allowed;
+      return await android?.requestNotificationsPermission() ?? true;
     } catch (e) {
       debugPrint('Reminder permission failed: $e');
       return false;
+    }
+  }
+
+  @override
+  Future<bool> ringsOnTime() async {
+    try {
+      await _initOnce;
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.canScheduleExactNotifications() ??
+          true;
+    } catch (e) {
+      debugPrint('Alarm check failed: $e');
+      return true;
+    }
+  }
+
+  @override
+  Future<void> openAlarmPage() async {
+    try {
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('Alarm page failed: $e');
     }
   }
 

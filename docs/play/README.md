@@ -42,6 +42,7 @@ This puts every file in `docs/` on the web. The repo is already public, so nothi
 
 1. Store listing: copy from `store-listing.md`. The icon, banner and 6 screenshots in each language are in [pictures/](pictures/). If a screen changed since, make them again first (the command is in `store-listing.md`).
 2. App content: copy from `data-safety.md`.
+3. Look in App content for a question about **exact alarms**. We have not seen this page ourselves, so it may not be there. If it asks, the app uses `SCHEDULE_EXACT_ALARM` only, for a closing-time reminder the seller turns on. It does not use `USE_EXACT_ALARM`. Do not say it is an alarm clock or calendar app.
 
 ## E. Start the test
 

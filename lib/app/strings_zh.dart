@@ -95,6 +95,15 @@ class WordsZh implements WordsEn {
   @override
   String get closingReminderNeedsJadual => '请先为一个地点选好营业日和收市时间。';
   @override
+  String get onTimeAsk => '要准时响吗？';
+  @override
+  String get onTimeWhy =>
+      '安卓可能会晚响，最多晚 1 小时，那时你可能已经收摊。想准时响，请在下一页打开 Share2 Money 的开关。';
+  @override
+  String get notNow => '以后再说';
+  @override
+  String get openSettings => '打开设置';
+  @override
   String get reminderOff => 'Share2 Money 的通知已关闭。请在手机设置里打开，才能收到提醒。';
   @override
   String get reminderTitle => '快收市了？';

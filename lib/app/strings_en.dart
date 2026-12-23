@@ -63,6 +63,11 @@ class WordsEn {
       'this phone.';
   String get closingReminderNeedsJadual =>
       'Pick the days and closing time of a place first.';
+  String get onTimeAsk => 'Ring on time?';
+  String get onTimeWhy =>
+      'Android may ring this reminder up to 1 hour late, after you close. To ring on time, turn on the switch for Share2 Money on the next page.';
+  String get notNow => 'Not now';
+  String get openSettings => 'Open settings';
   String get reminderOff =>
       'Notifications are off for Share2 Money. Turn them on in your phone '
       'settings to get reminders.';

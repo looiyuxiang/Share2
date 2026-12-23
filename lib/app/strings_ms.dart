@@ -101,6 +101,15 @@ class WordsMs implements WordsEn {
   String get closingReminderNeedsJadual =>
       'Pilih hari dan masa tutup untuk satu tempat dahulu.';
   @override
+  String get onTimeAsk => 'Bunyi tepat pada masanya?';
+  @override
+  String get onTimeWhy =>
+      'Android mungkin membunyikan peringatan ini lewat sehingga 1 jam, selepas anda tutup. Supaya ia berbunyi tepat, hidupkan suis untuk Share2 Money di halaman seterusnya.';
+  @override
+  String get notNow => 'Bukan sekarang';
+  @override
+  String get openSettings => 'Buka tetapan';
+  @override
   String get reminderOff =>
       'Pemberitahuan Share2 Money dimatikan. Hidupkan dalam tetapan telefon '
       'untuk dapat peringatan.';

@@ -36,6 +36,11 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Says why before "Alarms & reminders" (24 Dec)
+
+- Turning the closing reminder on now explains why Android's page opens, with Not now and Open settings. Not now keeps the reminder, but Android may ring it late.
+- The Play steps say to look for an exact alarm question. The Play pictures are made again from the new screens.
+
 ### Eight fixes from the emulator test (23 Dec)
 
 - **Closing reminder** rings on time when the seller allows "Alarms and reminders", and skips a night already packed up. It is set 6 weeks ahead each time the app opens. Trap: after 6 weeks without opening the app, it stops.

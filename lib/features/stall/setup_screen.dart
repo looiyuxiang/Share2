@@ -159,9 +159,37 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         messenger.showSnackBar(SnackBar(content: Text(S.reminderOff)));
         return;
       }
+      // The reminder works either way; this only makes it ring on time. Asked
+      // before it is set, so it is set with the answer.
+      if (!await reminders.ringsOnTime() &&
+          mounted &&
+          await _askOnTime(context)) {
+        await reminders.openAlarmPage();
+      }
     }
     await settings.setClosingReminder(on);
   }
+
+  /// Says why, before Android's own page opens.
+  Future<bool> _askOnTime(BuildContext context) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(S.onTimeAsk),
+          content: Text(S.onTimeWhy),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(S.notNow),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(S.openSettings),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 
   @override
   Widget build(BuildContext context) {
