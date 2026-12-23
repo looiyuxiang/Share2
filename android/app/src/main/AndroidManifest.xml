@@ -2,9 +2,11 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Fingerprint or face unlock, only when the seller turns it on. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
-    <!-- Closing-time reminder, only when the seller turns it on. Inexact
-         alarms, so no "Alarms and reminders" permission is needed. -->
+    <!-- Closing-time reminder, only when the seller turns it on. Exact
+         alarms when the seller allows "Alarms and reminders" (asked once),
+         so it rings on time and not after closing; inexact otherwise. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- No internet: the app works offline, and ML Kit's usage reports to
          Google (added by its datatransport library) can't leave the phone.

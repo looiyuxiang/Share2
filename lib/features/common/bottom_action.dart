@@ -46,6 +46,7 @@ class BottomActionPage extends StatelessWidget {
     required this.action,
     this.fromBottom = false,
     this.side = 20,
+    this.spread = true,
   });
   final List<List<Widget>> groups;
   final Widget action;
@@ -55,6 +56,10 @@ class BottomActionPage extends StatelessWidget {
 
   /// The space left and right of the groups.
   final double side;
+
+  /// Spread the groups over the page. Off: they sit one under the other
+  /// from the top, with no empty gap between them.
+  final bool spread;
 
   @override
   Widget build(BuildContext context) {
@@ -70,13 +75,17 @@ class BottomActionPage extends StatelessWidget {
               minHeight: max(0, box.maxHeight - padding.vertical),
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: spread
+                  ? MainAxisAlignment.spaceBetween
+                  : MainAxisAlignment.start,
               children: [
-                for (final g in groups)
+                for (final (i, g) in groups.indexed) ...[
+                  if (!spread && i > 0) const SizedBox(height: 16),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: g,
                   ),
+                ],
               ],
             ),
           ),

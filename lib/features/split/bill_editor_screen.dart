@@ -67,13 +67,22 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
   }
 
   Future<void> _scan(PhotoFrom from) async {
-    final messenger = ScaffoldMessenger.of(context);
     ref.read(usageProvider).count(UsageEvent.scanStarted);
     final rows = await readPhotoRows(context, ref, from);
     if (rows == null || !mounted) return;
     final scan = parseReceipt(rows);
     if (scan.items.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(S.noItemsFound)));
+      // A box, not a note at the bottom: right after the camera it was easy
+      // to miss, and the seller thought nothing happened.
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(S.noItemsFound),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(S.ok)),
+          ],
+        ),
+      );
       return;
     }
     ref.read(usageProvider).count(UsageEvent.scanFinished);

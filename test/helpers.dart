@@ -173,6 +173,7 @@ class FakeReminders implements ReminderScheduler {
   int asked = 0;
   List<ReminderSlot> slots = const [];
   int scheduled = 0;
+  DateTime? notBefore;
 
   @override
   Future<bool> askPermission() async {
@@ -181,9 +182,10 @@ class FakeReminders implements ReminderScheduler {
   }
 
   @override
-  Future<void> schedule(List<ReminderSlot> slots) async {
+  Future<void> schedule(List<ReminderSlot> slots, {DateTime? notBefore}) async {
     scheduled++;
     this.slots = slots;
+    this.notBefore = notBefore;
   }
 }
 
