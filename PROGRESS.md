@@ -39,7 +39,15 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 ### Says why before "Alarms & reminders" (24 Dec)
 
 - Turning the closing reminder on now explains why Android's page opens, with Not now and Open settings. Not now keeps the reminder, but Android may ring it late.
-- The privacy policy, Data safety notes and Play steps cover the exact alarm permission. The Play pictures are made again from the new screens.
+- The Play steps say to look for an exact alarm question. The Play pictures are made again from the new screens.
+
+### Eight fixes from the emulator test (23 Dec)
+
+- **Closing reminder** rings on time when the seller allows "Alarms and reminders", and skips a night already packed up. It is set 6 weeks ahead each time the app opens. Trap: after 6 weeks without opening the app, it stops.
+- **Pack up:** with two stalls it asks for the QR total of all stalls; cash sales below zero can't be saved, and the working shows why; Back from the first question asks before leaving.
+- **Start:** a missed night says "Add this night", and a new place needs only its name and fee.
+- **Receipt photo** with nothing readable shows a box that says so. The empty gap on Stall and Calendar is gone.
+- Checked on the emulator, on Android's own alarm list too. Not on a real phone yet. No database change.
 
 ### Stall costs from Add spending, and Play pictures (23 Dec)
 
