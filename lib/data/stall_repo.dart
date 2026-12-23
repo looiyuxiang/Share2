@@ -212,6 +212,11 @@ class StallRepo {
     );
   });
 
+  /// One more place, added from Start without opening the whole setup.
+  Future<int> addPlace({required String name, required int feeSen}) => db
+      .into(db.places)
+      .insert(PlacesCompanion.insert(name: name.trim(), feeSen: Value(feeSen)));
+
   // ---- tonight
 
   Future<int> startStall({

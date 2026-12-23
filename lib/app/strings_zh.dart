@@ -1474,4 +1474,31 @@ class WordsZh implements WordsEn {
   String get csvNo => '否';
   @override
   String get csvNoStall => '否（摊位）';
+
+  // Fixes from the 23 Dec test
+  @override
+  String get qrAskAll => '今晚所有摊位的 QR 收了多少？';
+  @override
+  String get qrAskAllHelp =>
+      '请填今晚所有摊位的总数，不只是这一个。总数按各摊位的现金销售来分，'
+      '所以在最后一个摊位收摊前，这一摊的份额可能会变。';
+  @override
+  String get cashBelowZeroTitle => '请检查现金';
+  @override
+  String cashBelowZero(String working) =>
+      '$working。\n\n现金销售不能少于零。请检查盒子里的钱、开摊的钱，以及从盒子里付出的钱。';
+  @override
+  String get checkAgain => '重新检查';
+  @override
+  String get changeStart => '修改开摊的钱';
+  @override
+  String get leavePackUpAsk => '要离开收摊吗？还没有保存。这个摊位会一直开着，直到你收摊。';
+  @override
+  String get leave => '离开';
+  @override
+  String get keepPackingUp => '继续收摊';
+  @override
+  String get addThisNight => '添加这一晚';
+  @override
+  String get needPlaceName => '请填地点名称';
 }

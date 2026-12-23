@@ -133,6 +133,29 @@ void main() {
       const wedLater = ReminderSlot(weekday: 3, minutes: 22 * 60, places: []);
       expect(nextAt(now, wedLater), tz.TZDateTime(kl, 2026, 12, 16, 22));
     });
+
+    test('tonight packed up: tonight\'s reminder waits a week', () {
+      final kl = tz.getLocation('Asia/Kuala_Lumpur');
+      final now = tz.TZDateTime(kl, 2026, 12, 16, 19);
+      final endOfTonight = tz.TZDateTime(kl, 2026, 12, 17, 4);
+      const wedLater = ReminderSlot(weekday: 3, minutes: 22 * 60, places: []);
+      expect(
+        nextAt(now, wedLater, notBefore: endOfTonight),
+        tz.TZDateTime(kl, 2026, 12, 23, 22),
+      );
+      // A stall closing after midnight: its reminder is on Thursday 0:30.
+      const thuEarly = ReminderSlot(weekday: 4, minutes: 30, places: []);
+      expect(
+        nextAt(now, thuEarly, notBefore: endOfTonight),
+        tz.TZDateTime(kl, 2026, 12, 24, 0, 30),
+      );
+      // Tomorrow night is not touched.
+      const thursday = ReminderSlot(weekday: 4, minutes: 1350, places: []);
+      expect(
+        nextAt(now, thursday, notBefore: endOfTonight),
+        tz.TZDateTime(kl, 2026, 12, 17, 22, 30),
+      );
+    });
   });
 
   test('rest reasons round-trip, unknown is none', () {

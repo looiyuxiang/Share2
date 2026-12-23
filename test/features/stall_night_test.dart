@@ -116,11 +116,26 @@ void main() {
     await tapText(tester, S.next);
     await tapText(tester, S.next); // QR as before
     await tapText(tester, S.next); // paid from the box as before
+    // 40.00 − 50.00 + 6.20 is below zero: it shows the working and goes
+    // back to the box count, nothing saved.
+    expect(find.text(S.cashBelowZeroTitle), findsOneWidget);
+    expect(
+      find.textContaining('RM3.80 = box at the end RM40.00'),
+      findsOneWidget,
+    );
+    await tapText(tester, S.checkAgain);
+    expect(find.text(S.packUpStep(1)), findsOneWidget);
+    expect(await saved(), [18650, 840, 620]);
+    await typeKeys(tester, '45');
+    await tapText(tester, S.next);
+    await tapText(tester, S.next);
+    await tapText(tester, S.next); // QR as before
+    await tapText(tester, S.next); // paid from the box as before
     await tapText(tester, S.noGoods);
-    // 40.00 − 50.00 + 6.20 + 8.40 − 26.20
+    // 45.00 − 50.00 + 6.20 + 8.40 − 26.20
     expect(find.text('Loss tonight'), findsOneWidget);
-    expect(find.text('RM21.60'), findsOneWidget);
-    expect(await saved(), [4000, 840, 620]);
+    expect(find.text('RM16.60'), findsOneWidget);
+    expect(await saved(), [4500, 840, 620]);
   });
 
   testWidgets('a double tap on Next does not skip the QR question', (
@@ -141,7 +156,13 @@ void main() {
     await pressBack(tester);
     expect(find.text(S.packUpStep(1)), findsOneWidget);
     expect(find.text('RM 100'), findsOneWidget);
+    // From the first question it asks before leaving a half-done pack up.
     await pressBack(tester);
+    expect(find.text(S.leavePackUpAsk), findsOneWidget);
+    await tapText(tester, S.keepPackingUp);
+    expect(find.text(S.packUpStep(1)), findsOneWidget);
+    await pressBack(tester);
+    await tapText(tester, S.leave);
     expect(find.text(S.packUp), findsOneWidget);
   });
 
@@ -316,8 +337,7 @@ void main() {
     await check('more');
     await pressBack(tester);
     await tapText(tester, S.packUp);
-    await typeKeys(tester, '20');
-    await tapText(tester, S.next);
+    await typeKeys(tester, '60');
     await check('cash');
     await tapText(tester, S.next);
     await check('QR');

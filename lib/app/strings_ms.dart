@@ -1619,4 +1619,35 @@ class WordsMs implements WordsEn {
   String get csvNo => 'Tidak';
   @override
   String get csvNoStall => 'Tidak (gerai)';
+
+  // Fixes from the 23 Dec test
+  @override
+  String get qrAskAll => 'Duit QR malam ini, semua gerai?';
+  @override
+  String get qrAskAllHelp =>
+      'Taip jumlah untuk semua gerai anda malam ini, bukan gerai ini sahaja. '
+      'Jumlah ini dibahagi antara gerai mengikut jualan tunai, jadi bahagian '
+      'gerai ini boleh berubah sehingga gerai terakhir ditutup.';
+  @override
+  String get cashBelowZeroTitle => 'Sila semak duit tunai';
+  @override
+  String cashBelowZero(String working) =>
+      '$working.\n\nJualan tunai tidak boleh kurang daripada sifar. Semak duit '
+      'dalam kotak, duit pecahan, dan apa yang dibayar dari kotak.';
+  @override
+  String get checkAgain => 'Semak semula';
+  @override
+  String get changeStart => 'Tukar duit pecahan';
+  @override
+  String get leavePackUpAsk =>
+      'Keluar dari tutup gerai? Belum ada yang disimpan. Gerai ini kekal '
+      'dibuka sehingga anda tutup.';
+  @override
+  String get leave => 'Keluar';
+  @override
+  String get keepPackingUp => 'Teruskan tutup gerai';
+  @override
+  String get addThisNight => 'Tambah malam tersebut';
+  @override
+  String get needPlaceName => 'Beri nama tempat ini';
 }
