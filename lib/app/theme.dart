@@ -143,6 +143,8 @@ ThemeData buildTheme(Brightness brightness) {
     cardTheme: CardThemeData(
       color: card,
       elevation: 0,
+      // In line with the text and buttons around it.
+      margin: const EdgeInsets.symmetric(vertical: 4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: line),
@@ -151,6 +153,11 @@ ThemeData buildTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: card,
       indicatorColor: AppColors.gold.withValues(alpha: 0.35),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected) ? scheme.primary : ink,
+        ),
+      ),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColors.gold,

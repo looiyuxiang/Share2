@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
@@ -59,14 +58,6 @@ void main() {
     expect(asked, [PhotoFrom.camera]);
 
     expect(find.text(S.scannedTitle), findsOneWidget);
-    // The bill's title, from the shop name.
-    expect(
-      tester
-          .widget<EditableText>(find.byType(EditableText).first)
-          .controller
-          .text,
-      'Restoran Ali Maju',
-    );
     expect(find.textContaining('rounding'), findsOneWidget);
     // The items add up to the subtotal, so no warning.
     expect(find.textContaining('subtotal is'), findsNothing);
@@ -78,11 +69,25 @@ void main() {
       expect(find.text(item), findsOneWidget);
     }
 
-    await scrollTo(tester, find.text(S.tapToSeeShares));
-    expect(
+    // One person had it all: straight to the shares.
+    await addFriend(tester, 'Ali');
+    await pickPerson(tester, S.everyone);
+    for (final item in [
+      'Nasi Lemak Ayam',
+      'Ice Lemon Tea',
+      'Roti Canai',
+      'Teh Tarik',
+      'Maggi Goreng',
+    ]) {
+      await tapText(tester, item);
+    }
+    await tapText(tester, S.seeShares);
+    await scrollTo(
+      tester,
       find.text('Receipt total RM87.45 matches the bill.'),
-      findsOneWidget,
     );
+    // The bill's title, from the shop name.
+    await scrollTo(tester, find.text('Restoran Ali Maju'));
   });
 
   testWidgets('a photo with no items, a cancelled photo, a failed read', (
@@ -104,28 +109,29 @@ void main() {
 
     await tapText(tester, S.receiptFromGallery);
     expect(find.text(S.noItemsFound), findsOneWidget);
-    expect(find.text(S.noItems), findsOneWidget);
+    expect(find.text(S.splitStart), findsOneWidget);
     await letSnackBarGo(tester);
 
     path = null;
     await tapText(tester, S.receiptFromGallery);
     expect(find.text(S.readingPhoto), findsNothing);
-    expect(find.text(S.noItems), findsOneWidget);
+    expect(find.text(S.splitStart), findsOneWidget);
 
     path = 'broken.jpg';
     await tapText(tester, S.receiptFromGallery);
     expect(find.text(S.photoFailed), findsOneWidget);
     expect(find.text(S.readingPhoto), findsNothing);
-    expect(find.text(S.noItems), findsOneWidget);
+    expect(find.text(S.splitStart), findsOneWidget);
     await letSnackBarGo(tester);
 
-    // From the menu once there are items: the scan replaces them.
+    // Start over once there are items, then scan.
     path = 'receipt.jpg';
     lines = mamak;
     await tapText(tester, S.trySampleReceipt);
     expect(find.text(S.sampleReceipt), findsOneWidget);
     await tester.tap(find.byTooltip('Show menu'));
     await settle(tester);
+    await tapText(tester, S.startOver);
     await tapText(tester, S.scanReceipt);
     expect(find.text(S.sampleReceipt), findsNothing);
     expect(find.text(S.scannedTitle), findsOneWidget);
@@ -144,7 +150,7 @@ void main() {
     await openSplit(tester);
     await tapText(tester, S.scanReceipt);
     await tapText(tester, S.notReadRows(1));
-    await scrollTo(tester, find.text(S.saveBill));
+    await scrollTo(tester, find.text(S.chargesTitle));
     expect(tester.takeException(), isNull);
   });
 }

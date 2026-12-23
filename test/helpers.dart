@@ -9,6 +9,7 @@ import 'package:share2_money/data/database.dart';
 import 'package:share2_money/money/jadual.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/main.dart';
+import 'package:share2_money/money/categories.dart';
 
 /// Wednesday 16 Dec 2026, 7pm.
 final testNow = DateTime(2026, 12, 16, 19);
@@ -184,4 +185,63 @@ class FakeReminders implements ReminderScheduler {
     scheduled++;
     this.slots = slots;
   }
+}
+
+/// + → [choice].
+Future<void> openAdd(WidgetTester tester, String choice) async {
+  await tester.tap(find.text(S.tabAdd));
+  await settle(tester);
+  await tapText(tester, choice);
+}
+
+/// + → Add spending → the amount → one tap on what it was for.
+Future<void> addSpending(
+  WidgetTester tester,
+  String amount,
+  Category category,
+) async {
+  await openAdd(tester, S.addSpending);
+  await typeKeys(tester, amount);
+  await tapText(tester, S.next);
+  await tapText(tester, category.label);
+}
+
+/// Adds a friend to the bill. They become the one tapping.
+Future<void> addFriend(WidgetTester tester, String name) async {
+  await tapText(tester, S.addFriend);
+  await tester.enterText(find.byType(TextField).last, name);
+  await tapText(tester, S.save);
+}
+
+/// Picks who is tapping on a bill: a name, or Everyone.
+Future<void> pickPerson(WidgetTester tester, String name) async {
+  final chip = find.widgetWithText(ChoiceChip, name);
+  await tester.ensureVisible(chip);
+  await tester.tap(chip);
+  await settle(tester);
+}
+
+/// + → Split a bill → the first item, typed by hand.
+Future<void> typeFirstItem(
+  WidgetTester tester,
+  String name,
+  String price, {
+  int qty = 1,
+}) async {
+  await openAdd(tester, S.addSplitBill);
+  await tapText(tester, S.typeItems);
+  await fillItem(tester, name, price, qty: qty);
+}
+
+/// Fills the item sheet and saves it.
+Future<void> fillItem(
+  WidgetTester tester,
+  String name,
+  String price, {
+  int qty = 1,
+}) async {
+  await tester.enterText(field(S.itemName), name);
+  await tester.enterText(field(S.itemPrice), price);
+  await tester.enterText(field(S.itemQty), '$qty');
+  await tapText(tester, S.save);
 }

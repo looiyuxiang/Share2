@@ -408,6 +408,8 @@ class WordsMs implements WordsEn {
   @override
   String get deleteQr => 'Padam bayaran ini';
   @override
+  String get deleteQrAsk => 'Padam bayaran ini?';
+  @override
   String get fromStatement => 'dari penyata';
   @override
   String maybeSame(String what) =>
@@ -487,8 +489,6 @@ class WordsMs implements WordsEn {
       'Mula sedikit demi sedikit. Tambah belanja hari ini sendiri, atau muat '
       'naik satu penyata bank.';
   @override
-  String get addByHand => 'Tambah belanja sendiri';
-  @override
   String get trySampleMoney => 'atau cuba dengan penyata contoh';
   @override
   String get sampleMoneyLoaded =>
@@ -498,7 +498,29 @@ class WordsMs implements WordsEn {
   @override
   String get clearSampleMoney => 'Kosongkan contoh';
   @override
-  String get netFlow => 'Aliran bersih';
+  String get spent => 'Belanja';
+  @override
+  String get moneyMore => 'Ke mana duit pergi, penyata';
+  @override
+  String get spendAsk => 'Berapa?';
+  @override
+  String get spendAskHelp => 'Belanja anda sendiri, bukan belanja gerai.';
+  @override
+  String spendWhat(String amount) => '$amount untuk apa?';
+  @override
+  String incomeWhat(String amount) => '$amount dari mana?';
+  @override
+  String oneTapSaves(String day) => 'Satu tekan terus simpan untuk $day.';
+  @override
+  String get addNote => 'Tambah nota';
+  @override
+  String get note => 'Nota';
+  @override
+  String get isMoneyIn => 'Ini duit masuk';
+  @override
+  String savedAs(String what, String amount) => 'Disimpan: $what $amount';
+  @override
+  String get undo => 'Buat asal';
   @override
   String get moneyIn => 'Duit masuk';
   @override
@@ -555,15 +577,11 @@ class WordsMs implements WordsEn {
   @override
   String get deleteTxAsk => 'Padam transaksi ini?';
   @override
-  String get whatFor => 'Untuk apa?';
-  @override
   String get whatForHint => 'Nasi lemak, Grab, petrol…';
   @override
   String get date => 'Tarikh';
   @override
   String get amount => 'Jumlah';
-  @override
-  String get enterWhatFor => 'Tulis untuk apa';
   @override
   String get savedTx => 'Disimpan';
 
@@ -660,14 +678,13 @@ class WordsMs implements WordsEn {
   @override
   String get fixedNotCounted => 'Sewa dan bil tidak dikira dalam had ini.';
   @override
-  String get moneyLegend =>
-      '\$ hari gaji · • biasa · ! lebih had · tekan satu hari';
+  String get moneyLegend => '+ duit masuk besar · • biasa · ! lebih had';
   @override
   String get change => 'Ubah';
   @override
   String get noTxDay => 'Tiada transaksi pada hari ini.';
   @override
-  String get salaryDay => 'Hari gaji.';
+  String get salaryDay => 'Duit masuk besar.';
   @override
   String overBy(String over, String spent, String limit) =>
       'Lebih had sebanyak $over = $spent − $limit.';
@@ -685,7 +702,8 @@ class WordsMs implements WordsEn {
   @override
   String get moneySettings => 'Warna kalendar';
   @override
-  String get moneySettingsHint => 'Had belanja harian dan hari gaji';
+  String get moneySettingsHint =>
+      'Had belanja harian dan hari duit masuk besar';
   @override
   String get ownLimit => 'Had belanja harian · merah jika lebih';
   @override
@@ -695,8 +713,6 @@ class WordsMs implements WordsEn {
   String get salaryThreshold => 'Hijau apabila pendapatan sekurang-kurangnya';
 
   // Calendar
-  @override
-  String get calendarTitle => 'Kalendar';
   @override
   String get calendarStall => 'Gerai';
   @override
@@ -710,7 +726,13 @@ class WordsMs implements WordsEn {
       'berniaga.';
   @override
   String get calendarLegend =>
-      '+ untung · − rugi · – hari rehat · • hari jadual · tekan satu hari';
+      '+ untung · − rugi · – hari rehat · • hari jadual';
+  @override
+  String get sellingDay => 'Hari jadual';
+  @override
+  String get tapADay => 'Tekan satu hari untuk lihat di sini.';
+  @override
+  String get colourMeaning => 'Maksud setiap warna';
   @override
   String get prevMonth => 'Bulan sebelum';
   @override
@@ -762,8 +784,6 @@ class WordsMs implements WordsEn {
   @override
   String get addTitle => 'Anda mahu tambah apa?';
   @override
-  String get addStartSelling => 'Mula berniaga';
-  @override
   String get addDoneTonight => 'Selesai malam ini';
   @override
   String get addQrPayment => 'Tambah bayaran QR';
@@ -771,6 +791,8 @@ class WordsMs implements WordsEn {
   String get addBoughtStock => 'Beli stok';
   @override
   String get addSpending => 'Tambah belanja';
+  @override
+  String get addRead => 'Baca penyata atau tangkapan skrin TNG';
   @override
   String get addStatement => 'Muat naik penyata';
   @override
@@ -799,15 +821,59 @@ class WordsMs implements WordsEn {
   @override
   String get billTitleHint => 'Nama kedai, contohnya Restoran Ali';
   @override
-  String get tappingFor => 'Tekan apa yang orang ini makan atau minum';
+  String get splitStart => 'Ada resit?';
+  @override
+  String get splitStartHelp =>
+      'Ambil gambar. Aplikasi baca item dan harga pada telefon ini.';
+  @override
+  String get typeItems => 'Tiada resit: taip item';
+  @override
+  String get tapWhatYouHad => 'Tekan apa yang anda makan';
+  @override
+  String tapWhatHad(String name) => 'Tekan apa yang $name makan';
+  @override
+  String get tapHelp =>
+      'Dua orang boleh tekan item yang sama. Aplikasi bahagi harganya.';
+  @override
+  String get nobodyYet => 'Belum ada sesiapa';
+  @override
+  String itemsLeft(int n) => '$n item lagi';
+  @override
+  String get seeShares => 'Lihat bahagian';
+  @override
+  String allTaken(int n) =>
+      'Semua $n sudah diambil. Buang satu dahulu, atau pilih "$everyone" '
+      'kalau dikongsi.';
+  @override
+  String get everyone => 'Semua orang';
+  @override
+  String get tapWhatShared => 'Tekan apa yang semua orang kongsi';
+  @override
+  String get billKept =>
+      'Belum siap. Bil ini disimpan sehingga anda tutup aplikasi.';
+  @override
+  String continueBill(String title) => 'Sambung: $title';
+  @override
+  String get whoPaysWhat => 'Siapa bayar berapa';
+  @override
+  String get youPaid => 'Anda bayar';
+  @override
+  String get youPaidTheBill => 'Anda yang bayar bil';
+  @override
+  String get paysYou => 'Bayar kepada anda';
+  @override
+  String stillOwedToYou(String amount) =>
+      '$amount masih belum dibayar kepada anda';
+  @override
+  String get total => 'Jumlah';
+  @override
+  String get quickAskHelp => 'Harga minuman atau hidangan yang dikongsi.';
   @override
   String get addFriend => 'Tambah kawan';
   @override
   String get friendName => 'Nama';
   @override
   String get rename => 'Tukar nama';
-  @override
-  String get noItems => 'Belum ada item. Tambah apa yang ada pada resit.';
   @override
   String get addItem => 'Tambah item';
   @override
@@ -819,16 +885,13 @@ class WordsMs implements WordsEn {
   @override
   String get itemQty => 'Berapa banyak';
   @override
-  String get sharedDish => 'Hidangan kongsi, dibahagi sama rata';
-  @override
   String get removeItem => 'Buang item';
   @override
   String get untapOne => 'Tolak satu';
   @override
   String unitsLeft(int n) => n == 0 ? 'semua sudah diambil' : 'tinggal $n';
   @override
-  String sharedBy(int n) =>
-      n == 0 ? 'hidangan kongsi · tekan untuk ikut' : 'dikongsi $n orang';
+  String sharedBy(int n) => 'dikongsi $n orang';
   @override
   String get shareItem => 'Kami kongsi ini';
   @override
@@ -850,15 +913,13 @@ class WordsMs implements WordsEn {
   @override
   String get quickSplit => 'Bahagi satu minuman atau hidangan';
   @override
-  String get quickPrice => 'Jumlah harga';
-  @override
   String get quickName => 'Apa yang dikongsi? (tidak wajib)';
   @override
   String get quickItem => 'Minuman kongsi';
   @override
   String get whoSharedIt => 'Siapa yang kongsi?';
   @override
-  String get quickNeeds => 'Taip harga dan tandakan siapa yang kongsi.';
+  String get quickNeeds => 'Tandakan siapa yang kongsi, atau tambah kawan.';
   @override
   String get chargesTitle => 'Caj perkhidmatan dan SST';
   @override
@@ -887,14 +948,6 @@ class WordsMs implements WordsEn {
   @override
   String get whoPaid => 'Siapa yang bayar bil?';
   @override
-  String get sharesTitle => 'Bahagian';
-  @override
-  String get tapToSeeShares => 'Tekan item untuk lihat bahagian setiap orang.';
-  @override
-  String notTappedYet(String items) => 'Belum ditekan: $items';
-  @override
-  String get everythingTapped => 'Semua item sudah ditekan.';
-  @override
   String receiptMatches(String total) => 'Jumlah resit $total sama dengan bil.';
   @override
   String receiptDiffers(String printed, String bill) =>
@@ -910,8 +963,6 @@ class WordsMs implements WordsEn {
       'RM0.01.';
   @override
   String get saveBill => 'Simpan bil';
-  @override
-  String get tapAllFirst => 'Tekan semua item sebelum simpan.';
   @override
   String get startOver => 'Mula semula';
   @override
@@ -944,7 +995,9 @@ class WordsMs implements WordsEn {
   @override
   String get deleteBillAsk => 'Padam bil ini? Ia tidak boleh dikembalikan.';
   @override
-  String ownShare(String amount) => 'bahagian sendiri $amount';
+  String ownShare(String amount) => 'Bahagian sendiri $amount';
+  @override
+  String get whatYouHad => 'Apa yang anda makan';
   @override
   String get yourBills => 'Bil anda';
   @override
@@ -970,8 +1023,8 @@ class WordsMs implements WordsEn {
   @override
   String acrossBills(int n) => 'pada $n bil';
   @override
-  String billLine(String date, String payer, int n) =>
-      '$date · $payer bayar · $n orang';
+  String billLine(String date, String paidBy, int n) =>
+      '$date · $paidBy · $n orang';
   @override
   String get allPaidPill => 'Semua sudah bayar';
   @override
@@ -1402,11 +1455,6 @@ class WordsMs implements WordsEn {
       'Anda belanja lebih daripada duit masuk: bersih $net ÷ pendapatan '
       '$income = −$rate%.';
   @override
-  String get biggestCategory => 'Kategori terbesar';
-  @override
-  String biggestWorking(String name, String sen, int percent, String spent) =>
-      '$name sebanyak $sen, iaitu $percent% daripada belanja $spent.';
-  @override
   String get weekendVsWeekday => 'Hujung minggu dan hari biasa';
   @override
   String weekendWorking({
@@ -1421,11 +1469,6 @@ class WordsMs implements WordsEn {
       'Hujung minggu anda belanja $weekendAverage sehari ($weekend ÷ '
       '$weekendDays hari), berbanding $weekdayAverage pada hari biasa '
       '($weekday ÷ $weekdayDays hari): $times×.';
-  @override
-  String get eatingOut => 'Makan di luar';
-  @override
-  String eatingWorking(String food, int percent, String spent) =>
-      'Makanan dan minuman $food, iaitu $percent% daripada belanja $spent.';
   @override
   String get fixedCommitments => 'Komitmen tetap';
   @override

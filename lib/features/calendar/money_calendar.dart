@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
-import '../../money/dates.dart';
 import '../../money/sen.dart';
 import '../../money/spending.dart';
+import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import '../money/money_book.dart';
 import '../money/tx_widgets.dart';
+import 'calendar_screen.dart';
+import 'month_grid.dart';
 
 /// The mark a day cell shows, so colour is never the only signal.
 String moneyDayMark(DayColour c) => switch (c) {
-  DayColour.salary => '\$',
+  DayColour.salary => '+',
   DayColour.normal => '•',
   DayColour.over => '!',
   DayColour.none => '',
@@ -30,28 +31,95 @@ String dayVerdict(DayMoney d, int limit) {
   return '${S.noDailySpending}$fixed';
 }
 
-class MoneyCalendar extends ConsumerWidget {
-  const MoneyCalendar({super.key, required this.month, required this.onShift});
-  final DateTime month;
-  final void Function(int) onShift;
+/// Your own month: what you spent, and one sign for each day.
+AsyncValue<MonthView> moneyMonthView(
+  BuildContext context,
+  WidgetRef ref,
+  DateTime month,
+  DateTime? picked,
+  ValueChanged<DateTime> onPick,
+) {
+  final colours = Theme.of(context).extension<MoneyColors>()!;
+  return ref.watch(moneyBookProvider).whenData((book) {
+    final days = book.daysOf(month);
+    final limit = book.limit.sen;
+    final t = book.totalsOf(month);
+    final day =
+        picked ??
+        days.keys.fold<DateTime?>(
+          null,
+          (a, d) => a == null || d.isAfter(a) ? d : a,
+        );
+
+    DayLook look(DateTime d) {
+      final money = days[d];
+      final colour = dayColour(money, limit);
+      return DayLook(
+        fill: dayFill(colour, colours),
+        sign: moneyDayMark(colour),
+        say: [
+          dayLabel(d),
+          if (money != null) S.spentAmount(rm(money.spent)),
+          if (colour == DayColour.salary) S.salaryDay,
+          if (colour == DayColour.over) S.redMeans(rm(limit)),
+        ].join(', '),
+      );
+    }
+
+    final money = days[day];
+    return MonthView(
+      total: BigAmount(
+        label: S.spent,
+        amount: rm(t.moneyOut),
+        working: t.moneyIn > 0 ? t.working : null,
+      ),
+      grid: MonthGrid(
+        month: month,
+        today: book.today,
+        picked: day,
+        look: look,
+        onPick: onPick,
+      ),
+      legend: S.moneyLegend,
+      more: TextButton(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        onPressed: () => showFormSheet<void>(
+          context,
+          (_) => _Colours(book: book, days: days.values, outer: context),
+        ),
+        child: Text(S.colourMeaning),
+      ),
+      day: day == null
+          ? DayCard(title: S.tapADay, onTap: null)
+          : DayCard(
+              title: dayLabel(day),
+              amount: money == null || money.moneyOut == 0
+                  ? null
+                  : S.outAmount(rm(money.moneyOut)),
+              note: money == null ? S.noTxDay : dayVerdict(money, limit),
+              onTap: money == null
+                  ? null
+                  : () => showMoneyDay(context, day, money, limit),
+            ),
+    );
+  });
+}
+
+/// What green, orange and red mean, how many days of each, and the limit
+/// with its working.
+class _Colours extends StatelessWidget {
+  const _Colours({required this.book, required this.days, required this.outer});
+  final MoneyBook book;
+  final Iterable<DayMoney> days;
+  final BuildContext outer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bookAsync = ref.watch(moneyBookProvider);
-    final problem = loadProblem(bookAsync);
-    if (problem != null) return problem;
-    final book = bookAsync.value;
-    if (book == null) return const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final colours = Theme.of(context).extension<MoneyColors>()!;
-    final y = month.year, m = month.month;
-    final days = book.daysOf(month);
     final limit = book.limit;
-    final count = <DayColour, int>{};
-    for (final d in days.values) {
-      final c = dayColour(d, limit.sen);
-      count[c] = (count[c] ?? 0) + 1;
-    }
+    int count(DayColour c) =>
+        days.where((d) => dayColour(d, limit.sen) == c).length;
 
     Widget legend(Color c, String name, int n, String means) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -78,79 +146,38 @@ class MoneyCalendar extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: S.prevMonth,
-              icon: const Icon(Icons.chevron_left),
-              onPressed: () => onShift(-1),
-            ),
-            Expanded(child: MonthTitle(y, m)),
-            IconButton(
-              tooltip: S.nextMonth,
-              icon: const Icon(Icons.chevron_right),
-              onPressed: () => onShift(1),
-            ),
-          ],
-        ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              children: [
-                _Grid(
-                  year: y,
-                  month: m,
-                  days: days,
-                  limit: limit.sen,
-                  today: book.today,
-                ),
-                const SizedBox(height: 8),
-                Working(S.moneyLegend),
-              ],
-            ),
-          ),
-        ),
+        Text(S.colourMeaning, style: text.titleLarge),
         const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                legend(
-                  colours.untung,
-                  S.greenDays,
-                  count[DayColour.salary] ?? 0,
-                  S.greenMeans(rm(book.settings.salaryThresholdSen)),
-                ),
-                legend(
-                  AppColors.gold,
-                  S.orangeDays,
-                  count[DayColour.normal] ?? 0,
-                  S.orangeMeans(rm(limit.sen)),
-                ),
-                legend(
-                  colours.rugi,
-                  S.redDays,
-                  count[DayColour.over] ?? 0,
-                  S.redMeans(rm(limit.sen)),
-                ),
-                const SizedBox(height: 8),
-                Working(
-                  '${S.limitIs(rm(limit.sen), limit.working)} '
-                  '${S.fixedNotCounted}',
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => context.push('/me/money'),
-                    child: Text(S.change),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        legend(
+          colours.untung,
+          S.greenDays,
+          count(DayColour.salary),
+          S.greenMeans(rm(book.settings.salaryThresholdSen)),
+        ),
+        legend(
+          AppColors.gold,
+          S.orangeDays,
+          count(DayColour.normal),
+          S.orangeMeans(rm(limit.sen)),
+        ),
+        legend(
+          colours.rugi,
+          S.redDays,
+          count(DayColour.over),
+          S.redMeans(rm(limit.sen)),
+        ),
+        const SizedBox(height: 8),
+        Working(
+          '${S.limitIs(rm(limit.sen), limit.working)} ${S.fixedNotCounted}',
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          style: bigOutlined(context),
+          onPressed: () {
+            Navigator.of(context).pop();
+            outer.push('/me/money');
+          },
+          child: Text(S.change),
         ),
       ],
     );
@@ -163,120 +190,6 @@ Color? dayFill(DayColour c, MoneyColors colours) => switch (c) {
   DayColour.over => colours.rugi.withValues(alpha: 0.22),
   DayColour.none => null,
 };
-
-class _Grid extends StatelessWidget {
-  const _Grid({
-    required this.year,
-    required this.month,
-    required this.days,
-    required this.limit,
-    required this.today,
-  });
-  final int year;
-  final int month;
-  final Map<DateTime, DayMoney> days;
-  final int limit;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final colours = Theme.of(context).extension<MoneyColors>()!;
-    final first = DateTime.utc(year, month).weekday - 1; // Monday first
-    final n = daysInMonth(year, month);
-    final cells = <Widget>[
-      for (var i = 0; i < first; i++) const SizedBox.shrink(),
-      for (var d = 1; d <= n; d++) _cell(context, colours, day(year, month, d)),
-    ];
-    while (cells.length % 7 != 0) {
-      cells.add(const SizedBox.shrink());
-    }
-    final heads = S.weekdayHeads;
-    return Column(
-      children: [
-        Row(
-          children: [
-            for (final h in heads)
-              Expanded(
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: Text(
-                      h,
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        for (var r = 0; r < cells.length; r += 7)
-          Row(
-            children: [
-              for (final c in cells.sublist(r, r + 7))
-                Expanded(child: AspectRatio(aspectRatio: 0.9, child: c)),
-            ],
-          ),
-      ],
-    );
-  }
-
-  Widget _cell(BuildContext context, MoneyColors c, DateTime d) {
-    final money = days[d];
-    final colour = dayColour(money, limit);
-    final label = StringBuffer(dayLabel(d));
-    if (money != null) {
-      label.write(', ${S.spentAmount(rm(money.spent))}');
-      switch (colour) {
-        case DayColour.salary:
-          label.write(', ${S.salaryDay}');
-        case DayColour.over:
-          label.write(', ${S.redMeans(rm(limit))}');
-        case DayColour.normal || DayColour.none:
-          break;
-      }
-    }
-    return Padding(
-      padding: const EdgeInsets.all(2),
-      child: Semantics(
-        button: true,
-        label: label.toString(),
-        excludeSemantics: true,
-        child: Material(
-          color: dayFill(colour, c) ?? Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: d == today
-                ? const BorderSide(color: AppColors.gold, width: 2)
-                : BorderSide.none,
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => showMoneyDay(context, d, money, limit),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${d.day}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      moneyDayMark(colour),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// A day's money in and out, what it means against the limit, and its rows.
 Future<void> showMoneyDay(
@@ -302,8 +215,11 @@ Future<void> showMoneyDay(
         for (final t in money.txs)
           AmountTile(
             leading: Icon(categoryIcon(t.category)),
-            title: savedText(t.description),
-            subtitle: [t.category.label, if (t.leftOut) S.leftOut].join(' · '),
+            title: txName(t),
+            subtitle: [
+              if (t.description.isNotEmpty) t.category.label,
+              if (t.leftOut) S.leftOut,
+            ].join(' · '),
             amount: signedAmount(t.sen, t.dir),
             faded: !t.counts,
           ),

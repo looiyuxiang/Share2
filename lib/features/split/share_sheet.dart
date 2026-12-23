@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/saved_text.dart';
 import '../../app/strings.dart';
 import '../../money/allocate.dart';
 import '../../money/sen.dart';
+import '../../money/split_bill.dart';
 import '../common/fields.dart';
 import 'bill_draft.dart';
-import 'bill_editor_screen.dart' show askFriendName, personColour;
+import 'bill_people.dart';
 
 /// "RM20.00 ÷ 3 people = RM6.66 to RM6.67 each".
 String equalShareWorking(int totalSen, int people) {
@@ -15,6 +17,31 @@ String equalShareWorking(int totalSen, int people) {
       ? rm(parts.first)
       : S.amountRange(rm(parts.first), rm(parts.last));
   return S.equalShare(rm(totalSen), people, each);
+}
+
+/// The working of one share, line by line, with the total under it.
+class ShareLines extends StatelessWidget {
+  const ShareLines(this.lines, {super.key});
+  final List<WorkLine> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final l in lines) LabelValue(workingLabel(l.label), rm(l.sen)),
+        if (lines.length > 1) ...[
+          const Divider(height: 12),
+          LabelValue(
+            S.total,
+            rm(lines.fold(0, (a, l) => a + l.sen)),
+            style: text.titleMedium,
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// Name chips to tick, with a chip to add a friend at the end.

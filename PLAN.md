@@ -19,11 +19,11 @@ Tabs are fixed as in `Claude.md`: **Stall · Money · + · Calendar · Me**. The
 Every money result shows a one-line working right under it, for example `Untung RM84.50 = cash RM120.00 + QR RM60.00 − costs RM95.50`. The full breakdown opens on tap.
 
 - **Stall.** Main: tonight only. Start (place and starting cash remembered) → Selling (your QR) → Pack up (cash now, QR total, paid from the box; one question on each page) → Profit or Loss. On tap: number sold, stall fee and cash taken; another stall tonight; payments to check; last nights; a night's full working; Report (best spots, 4-week trend, stock in use); show my QR to customers.
-- **Money.** Main: this month's net flow, money in and money out. On tap: where it went; recent and all transactions (search, change category, leave out, delete); statement upload; "The numbers" insights; friends owe you.
-- **+.** One sheet: Start selling or Done for tonight, Add TNG screenshots, Bought stock, Add spending, Upload statement, Split a bill.
-- **Calendar.** Main: a Stall / Money switch over one month. Stall: green untung, red rugi, grey rest day, with the month conclusion below. Money: green salary day, orange normal, red over the daily limit. On tap: a day's detail; the full month breakdown.
+- **Money.** Main: what you spent this month, and Add spending (the amount, then one tap on what it was for). On tap: all transactions (search, change category, leave out, delete, fix one typed by hand); where it went and "The numbers"; statement upload; split bills and friends owe you.
+- **+.** One sheet: Add spending, Split a bill, QR payment, Bought stock, and one link for reading a statement or TNG screenshots. Start and Pack up are the gold button on Stall.
+- **Calendar.** Main: a Stall / Money switch over one month, with the month's one number on top and the day tapped at the bottom. Stall: green untung, red rugi, grey rest day. Money: green big money in, orange normal, red over the daily limit. On tap: a day's detail; the full month breakdown; what the colours mean.
 - **Me.** Main: name and stall details (name, product, places and stall fees, QR picture). On tap: daily limit, salary threshold, theme, backup and restore, PIN or fingerprint lock, privacy policy, delete data, Pro (later).
-- **Split bill** (from + or from Money). Main: tap what you ate, one dot per unit. On tap: scan receipt, sample receipt or type items; names; service charge and SST; who paid; send on WhatsApp; mark paid; history.
+- **Split bill** (from + or from Money). One page at a time: the receipt (scan, photo, type items, or one shared drink), tap who had what, who pays what with the working. On tap: names; service charge and SST; send on WhatsApp; mark paid; history.
 
 All text lives in one strings file, in the same BM-English mix as the HTML (untung, rugi, Selamat berniaga!), so a full BM version can come later.
 

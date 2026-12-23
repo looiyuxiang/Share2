@@ -33,5 +33,11 @@ String _payerAsObject(SavedBillView b) =>
 String _payerAsSubject(SavedBillView b) =>
     b.payer == null ? '' : (b.payer!.isMe ? S.meAsPayer : b.payer!.name);
 
-/// Opens WhatsApp with the text ready; the seller picks the chat.
-Uri whatsAppUri(String text) => Uri.https('wa.me', '/', {'text': text});
+/// Opens WhatsApp (or WhatsApp Business) with the text ready; the seller picks
+/// the chat. A web link would open the browser on a phone without WhatsApp.
+Uri whatsAppUri(String text) =>
+    Uri.parse('whatsapp://send?text=${Uri.encodeComponent(text)}');
+
+/// "You paid" or "Ali paid".
+String whoPaidText(SavedBillView b) =>
+    b.payer != null && b.payer!.isMe ? S.youPaid : S.namePaid(b.payerName);

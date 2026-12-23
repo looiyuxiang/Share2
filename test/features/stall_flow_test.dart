@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
+import 'package:share2_money/features/calendar/month_grid.dart';
 import 'package:share2_money/features/stall/sample_stall.dart';
 
 import '../helpers.dart';
@@ -125,14 +126,26 @@ void main() {
     await tester.tap(find.text(S.tabCalendar).last);
     await settle(tester);
     expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text(S.profitLabel), findsOneWidget);
+    expect(find.textContaining('= sales RM'), findsOneWidget);
+    // The newest night is at the bottom, ready to open.
+    expect(
+      find.descendant(
+        of: find.byType(DayCard),
+        matching: find.text('Tue 15 Dec'),
+      ),
+      findsOneWidget,
+    );
+    await tapText(tester, S.fullBreakdown);
     expect(find.text(S.monthConclusion), findsOneWidget);
     expect(find.text(S.stallMadeMoney), findsOneWidget);
     expect(
       find.textContaining(RegExp(r'^= RM[\d,.]+ ÷ \d+ nights')),
       findsOneWidget,
     );
-    await tapText(tester, S.fullBreakdown);
+    await scrollTo(tester, find.text(S.profitEach));
     expect(find.text(S.profitEach), findsOneWidget);
+    await pressBack(tester);
 
     await scrollToTop(tester);
     await tester.tap(find.byTooltip(S.prevMonth));
@@ -154,7 +167,14 @@ void main() {
       RegExp(r'^Tue 15 Dec, (Profit|Loss) RM'),
     );
     expect(cell, findsOneWidget);
+    // Another day first: one tap shows it at the bottom, and stays here.
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Mon 14 Dec')));
+    await settle(tester);
+    expect(find.text(S.nothingThisNight), findsOneWidget);
     await tester.tap(cell);
+    await settle(tester);
+    expect(find.text('Tue 15 Dec 2026'), findsNothing);
+    await tester.tap(find.byType(DayCard));
     await settle(tester);
     expect(find.text('Tue 15 Dec 2026'), findsOneWidget);
     await scrollTo(tester, find.text(S.notSelling));
@@ -182,7 +202,7 @@ void main() {
     expect(find.text(S.stockName), findsOneWidget);
   });
 
-  testWidgets('two stalls open: + asks which one to pack up', (tester) async {
+  testWidgets('two stalls open: Pack up asks which one', (tester) async {
     await pumpApp(tester);
     await tapText(tester, S.setUpStall);
     await tester.enterText(field(S.stallNameLabel), 'Matcha Kita');
@@ -197,9 +217,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text(S.tabAdd));
-    await settle(tester);
-    await tapText(tester, S.addDoneTonight);
+    await tapText(tester, S.packUp);
     expect(find.text(S.whichStall), findsOneWidget);
     await tapText(tester, 'Taman Melati · Adik');
     expect(find.text(S.floatEnd), findsOneWidget);
