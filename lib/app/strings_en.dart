@@ -601,6 +601,8 @@ class WordsEn {
   String get restoreBackup => 'Restore from a backup';
   String lastBackup(String when) => 'Last backup: $when';
   String get noBackupYet => 'No backup yet.';
+  String backupDue(int nights) =>
+      '$nights nights are only on this phone. Tap to make a backup.';
   String get backupSaved => 'Backup saved.';
   String get exportCsv => 'Export for Excel (CSV)';
   String get exportTxs => 'Transactions';

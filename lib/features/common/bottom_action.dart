@@ -56,8 +56,8 @@ class BottomActionPage extends StatelessWidget {
   );
 }
 
-/// A small choice on the left and the main button on the right. At large text
-/// they stack, the main button lowest.
+/// A small choice on the left and the main button on the right. From 120% text
+/// they stack, the main button lowest: "Betulkan" no longer fits beside it.
 class SideAndMain extends StatelessWidget {
   const SideAndMain({super.key, required this.side, required this.main});
   final Widget side;
@@ -65,7 +65,7 @@ class SideAndMain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(16) > 22
+      MediaQuery.textScalerOf(context).scale(16) > 19
       ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [side, const SizedBox(height: 8), main],

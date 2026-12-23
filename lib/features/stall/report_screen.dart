@@ -81,28 +81,13 @@ class _Body extends ConsumerWidget {
         section(S.bestSpots, S.bestSpotsSub, [
           if (ranks.isEmpty) Text(S.bestSpotsEmpty),
           for (final r in ranks) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        r.placeId == null
-                            ? S.noPlaceSet
-                            : book.placeName(r.placeId),
-                        style: text.titleMedium,
-                      ),
-                      Text(
-                        [
-                          S.nightsCount(r.nights),
-                          if (r.sold > 0) S.soldPerNight(r.soldPerNight),
-                        ].join(' · '),
-                      ),
-                      Working('${rm(r.average)} = ${r.working}'),
-                    ],
-                  ),
+                Text(
+                  r.placeId == null ? S.noPlaceSet : book.placeName(r.placeId),
+                  style: text.titleMedium,
                 ),
                 Text(
                   rm(r.average),
@@ -112,6 +97,13 @@ class _Body extends ConsumerWidget {
                 ),
               ],
             ),
+            Text(
+              [
+                S.nightsCount(r.nights),
+                if (r.sold > 0) S.soldPerNight(r.soldPerNight),
+              ].join(' · '),
+            ),
+            Working('${rm(r.average)} = ${r.working}'),
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(99),

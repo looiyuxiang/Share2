@@ -967,6 +967,8 @@ class WordsZh implements WordsEn {
   @override
   String get noBackupYet => '还没有备份。';
   @override
+  String backupDue(int nights) => '有 $nights 晚的记录只存在这部手机里。点这里备份。';
+  @override
   String get backupSaved => '备份已保存。';
   @override
   String get exportCsv => '导出到 Excel（CSV）';

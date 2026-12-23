@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../data/lock_repo.dart';
 import '../../data/qr_picture_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
@@ -52,8 +53,9 @@ class _SetupIntro extends ConsumerWidget {
         onPressed: () => context.push('/stall/setup'),
       ),
       groups: [
-        const [],
+        const [_LanguageChoice()],
         [
+          const SizedBox(height: 20),
           Text(S.stallEmpty, style: text.headlineMedium),
           const SizedBox(height: 8),
           Text(S.stallEmptyHint, style: text.bodyLarge),
@@ -72,6 +74,28 @@ class _SetupIntro extends ConsumerWidget {
   }
 }
 
+/// The first thing a new seller sees. After setup it lives in Me.
+class _LanguageChoice extends ConsumerWidget {
+  const _LanguageChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(languageProvider);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        for (final l in Language.values)
+          ChoiceChip(
+            label: Text(l.ownName),
+            selected: l == now,
+            onSelected: (_) => ref.read(lockRepoProvider).setLanguage(l),
+          ),
+      ],
+    );
+  }
+}
+
 class _Tonight extends ConsumerWidget {
   const _Tonight({required this.book});
   final StallBook book;
@@ -83,6 +107,11 @@ class _Tonight extends ConsumerWidget {
     if (book.openStalls.isNotEmpty) return _Selling(book: book);
 
     final toCheck = book.toCheck().length;
+    // Not until the settings are read, so it never flashes up.
+    final device = ref.watch(deviceSettingsProvider).value;
+    final unsaved = device == null
+        ? 0
+        : book.nightsSinceBackup(device.lastBackupAt);
     final notes = [
       if (book.snap.hasSample) const _SampleBanner(),
       if (toCheck > 0)
@@ -95,6 +124,18 @@ class _Tonight extends ConsumerWidget {
             title: Text(S.paymentsToCheck(toCheck)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/stall/qr'),
+          ),
+        ),
+      if (unsaved >= backupReminderNights)
+        Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            minTileHeight: 56,
+            leading: const Icon(Icons.save_alt),
+            title: Text(S.backupDue(unsaved)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/stall/backup'),
           ),
         ),
       const _MoreButton(),
