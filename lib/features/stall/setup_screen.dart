@@ -47,6 +47,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   bool _loaded = false;
   bool _saving = false;
 
+  /// The seller set a closing time this visit while the reminder was off
+  /// and they had not touched its switch: turn it on (asking Android) once
+  /// that place also has a day. Without this, the switch at the bottom was
+  /// easy to miss, so no reminder was ever set.
+  bool _remindWhenReady = false;
+  bool _switchTouched = false;
+
   @override
   void dispose() {
     _name.dispose();
@@ -100,19 +107,46 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Future<void> _pickClosing(_PlaceRow p) async {
+    // Otherwise the keyboard comes back on the last box after the picker.
+    FocusScope.of(context).unfocus();
     final now = p.closesAt ?? 23 * 60;
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: now ~/ 60 % 24, minute: now % 60),
       helpText: S.closesAt,
     );
-    if (t != null) setState(() => p.closesAt = t.hour * 60 + t.minute);
+    if (t == null || !mounted) return;
+    setState(() => p.closesAt = t.hour * 60 + t.minute);
+    if (!_switchTouched && !_reminderOn) _remindWhenReady = true;
+    await _remindIfReady();
   }
+
+  void _toggleDay(_PlaceRow p, int weekday) {
+    setState(() => p.days = toggleWeekday(p.days, weekday));
+    _remindIfReady();
+  }
+
+  Future<void> _remindIfReady() async {
+    if (!_remindWhenReady || !_hasJadual) return;
+    _remindWhenReady = false;
+    await _setReminder(true);
+  }
+
+  bool get _reminderOn =>
+      ref.read(deviceSettingsProvider).value?.closingReminder ?? false;
 
   bool get _hasJadual => _places.any((p) => p.days != 0 && p.closesAt != null);
 
+  void _onSwitch(bool on) {
+    _switchTouched = true;
+    _remindWhenReady = false;
+    _setReminder(on);
+  }
+
   Future<void> _setReminder(bool on) async {
     final messenger = ScaffoldMessenger.of(context);
+    final settings = ref.read(lockRepoProvider);
+    final reminders = ref.read(reminderSchedulerProvider);
     if (on) {
       if (!_hasJadual) {
         messenger.showSnackBar(
@@ -120,13 +154,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         );
         return;
       }
-      final allowed = await ref.read(reminderSchedulerProvider).askPermission();
+      final allowed = await reminders.askPermission();
       if (!allowed) {
         messenger.showSnackBar(SnackBar(content: Text(S.reminderOff)));
         return;
       }
     }
-    await ref.read(lockRepoProvider).setClosingReminder(on);
+    await settings.setClosingReminder(on);
   }
 
   @override
@@ -203,9 +237,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                     _JadualFields(
                                       days: p.days,
                                       closesAt: p.closesAt,
-                                      onDay: (w) => setState(
-                                        () => p.days = toggleWeekday(p.days, w),
-                                      ),
+                                      onDay: (w) => _toggleDay(p, w),
                                       onPickClosing: () => _pickClosing(p),
                                       onClearClosing: () =>
                                           setState(() => p.closesAt = null),
@@ -246,7 +278,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               .value
                               ?.closingReminder ??
                           false,
-                      onChanged: _setReminder,
+                      onChanged: _onSwitch,
                     ),
                   ],
                 ],

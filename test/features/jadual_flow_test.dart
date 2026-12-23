@@ -86,6 +86,86 @@ void main() {
     expect(reminders.slots, isEmpty);
   });
 
+  testWidgets('setting a closing time turns the reminder on and asks', (
+    tester,
+  ) async {
+    // The emulator test found the switch was easy to miss: a seller set
+    // "closes 11pm" and was never asked, so the reminder never rang.
+    final reminders = FakeReminders();
+    await pumpApp(tester, seed: _twoPlaces, reminders: reminders);
+    await _openStallDetails(tester);
+    // Taman Melati sells Tue and Sun: give it a closing time (picker's
+    // first time is 11pm).
+    await tapText(tester, S.setClosing);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    expect(reminders.asked, 1);
+    await tapText(tester, S.save);
+
+    expect(
+      reminders.slots,
+      unorderedEquals(const [
+        ReminderSlot(weekday: 2, minutes: 1350, places: ['Taman Melati']),
+        ReminderSlot(weekday: 3, minutes: 1350, places: ['Setia Jaya']),
+        ReminderSlot(weekday: 7, minutes: 1350, places: ['Taman Melati']),
+      ]),
+    );
+  });
+
+  testWidgets('closing time first, then a day: asks once the place is ready', (
+    tester,
+  ) async {
+    final reminders = FakeReminders(allowed: false);
+    await pumpApp(
+      tester,
+      reminders: reminders,
+      seed: (repo) => repo.saveSetup(
+        stallName: 'Kuih',
+        product: '',
+        places: const [PlaceDraft(name: 'Bazar', feeSen: 0)],
+      ),
+    );
+    await _openStallDetails(tester);
+    await tapText(tester, S.setClosing);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    // No day yet, so no reminder to set.
+    expect(reminders.asked, 0);
+    expect(find.text(S.closingReminderNeedsJadual), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Fri').first);
+    await settle(tester);
+    expect(reminders.asked, 1);
+    // Refused: it says how to turn notifications on, and stays off.
+    expect(find.text(S.reminderOff), findsOneWidget);
+    await letSnackBarGo(tester);
+
+    // Asked only once a visit.
+    await tester.tap(find.widgetWithText(FilterChip, 'Sat').first);
+    await settle(tester);
+    expect(reminders.asked, 1);
+    await tapText(tester, S.save);
+    expect(reminders.slots, isEmpty);
+  });
+
+  testWidgets('a seller who already chose the switch is not asked again', (
+    tester,
+  ) async {
+    final reminders = FakeReminders();
+    await pumpApp(tester, seed: _twoPlaces, reminders: reminders);
+    await _openStallDetails(tester);
+    // On, then off again: the seller has decided.
+    await tapText(tester, S.closingReminder);
+    await tapText(tester, S.closingReminder);
+    expect(reminders.asked, 1);
+    await tapText(tester, S.setClosing);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    expect(reminders.asked, 1);
+    await tapText(tester, S.save);
+    expect(reminders.slots, isEmpty);
+  });
+
   testWidgets('reminder needs a place with days and a closing time', (
     tester,
   ) async {

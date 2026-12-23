@@ -43,7 +43,10 @@ class PhoneReminders implements ReminderScheduler {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // A plain white coin. Android draws small notification icons from
+        // their shape only, so the full-colour launcher icon would show as a
+        // blank square. Kept from shrinking by res/raw/keep.xml.
+        android: AndroidInitializationSettings('@drawable/ic_stat_coin'),
       ),
     );
   }
