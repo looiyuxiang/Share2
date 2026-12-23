@@ -141,6 +141,25 @@ class _Body extends ConsumerWidget {
                     : showStallSheet(context, row),
               ),
             ),
+          // Bought stock counted here, so a wrong one can be taken out again.
+          for (final c in n.stock)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.inventory_2_outlined),
+                title: Text(c.label),
+                subtitle: Text(c.nights == 1 ? rm(c.sen) : c.working),
+                trailing: IconButton(
+                  tooltip: S.delete,
+                  icon: const Icon(Icons.close),
+                  onPressed: () async {
+                    final repo = ref.read(stallRepoProvider);
+                    if (await askDelete(context, S.removeCostAsk(c.label))) {
+                      await repo.deleteStock(int.parse(c.buyId));
+                    }
+                  },
+                ),
+              ),
+            ),
           if (qrWorking != null) ...[
             const SizedBox(height: 8),
             Working(qrWorking),

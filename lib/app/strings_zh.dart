@@ -475,6 +475,20 @@ class WordsZh implements WordsEn {
   String get isMoneyIn => '这是进账';
   @override
   String savedAs(String what, String amount) => '已保存：$what $amount';
+
+  // Add spending, for the stall
+  @override
+  String get forMyStall => '摊位用的';
+  @override
+  String get forMyStallHelp => '用自己的钱付，不是从钱箱拿。会从那晚的盈利里扣掉。';
+  @override
+  String stallCostSaved(String amount, String from) =>
+      '已保存为摊位成本：$amount。算在 $from 起的第一个营业夜。收摊时不用再写。';
+  @override
+  String get stallGoods => '摊位的货';
+  @override
+  String removeCostAsk(String what) => '$what：删除这笔成本吗？一起分摊的其他晚上也会改变。';
+
   @override
   String get undo => '撤销';
   @override
@@ -659,7 +673,7 @@ class WordsZh implements WordsEn {
   @override
   String get calendarStallEmpty => '开始摆摊后，每晚赚或亏会显示在这里。';
   @override
-  String get calendarLegend => '+ 赚 · − 亏 · – 休息日 · • 营业日';
+  String get calendarLegend => '+ 赚 · − 亏 · × 休息日 · • 营业日';
   @override
   String get sellingDay => '营业日';
   @override
@@ -1240,7 +1254,7 @@ class WordsZh implements WordsEn {
   String get notPackedUp => '还没收摊';
   @override
   String stockWorking(String name, String cost, int nights) =>
-      '$name：$cost ÷ $nights 晚';
+      nights == 1 ? '$name：$cost' : '$name：$cost ÷ $nights 晚';
   @override
   String stallWorking(String result, String sales, String costs) =>
       '$result = 销售 $sales − 成本 $costs';

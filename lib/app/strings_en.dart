@@ -301,6 +301,17 @@ class WordsEn {
   String get note => 'Note';
   String get isMoneyIn => 'It is money in';
   String savedAs(String what, String amount) => 'Saved: $what $amount';
+
+  // Add spending, for the stall
+  String get forMyStall => 'For my stall';
+  String get forMyStallHelp =>
+      'Paid with your own money, not from the cash box. It comes off the night\'s profit.';
+  String stallCostSaved(String amount, String from) =>
+      'Saved as a stall cost: $amount. It counts on your first selling night from $from. Leave it out at pack up.';
+  String get stallGoods => 'Goods for the stall';
+  String removeCostAsk(String what) =>
+      '$what: remove this cost? If other nights share it, they change too.';
+
   String get undo => 'Undo';
   String get moneyIn => 'Money in';
   String get moneyOut => 'Money out';
@@ -417,7 +428,7 @@ class WordsEn {
   String get calendarEmptyHint => 'Your nights and spending show here by day.';
   String get calendarStallEmpty =>
       'Your profit and loss nights show here once you start selling.';
-  String get calendarLegend => '+ profit · − loss · – rest day · • selling day';
+  String get calendarLegend => '+ profit · − loss · × rest day · • selling day';
   String get sellingDay => 'Selling day';
   String get tapADay => 'Tap a day to see it here.';
   String get colourMeaning => 'What the colours mean';
@@ -798,7 +809,7 @@ class WordsEn {
       '${fee == null ? '' : ' + stall fee from the box $fee'}';
   String get notPackedUp => 'Not packed up yet';
   String stockWorking(String name, String cost, int nights) =>
-      '$name: $cost ÷ $nights nights';
+      nights == 1 ? '$name: $cost' : '$name: $cost ÷ $nights nights';
   String stallWorking(String result, String sales, String costs) =>
       '$result = sales $sales − costs $costs';
   String nightWorking(String result, String cash, String qr, String costs) =>

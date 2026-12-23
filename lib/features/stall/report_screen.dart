@@ -139,7 +139,10 @@ class _Body extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.name, style: text.titleMedium),
+                      Text(
+                        s.name.isEmpty ? S.stallGoods : s.name,
+                        style: text.titleMedium,
+                      ),
                       Working(
                         '${S.stockPreview(rm(roundDiv(s.costSen, s.nights)), rm(s.costSen), s.nights)}'
                         ' · ${S.stockUsedOf(book.spread.nightsUsed['${s.id}'] ?? 0, s.nights)}',
