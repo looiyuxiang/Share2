@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../data/lock_repo.dart';
 import '../data/stall_repo.dart';
+import '../money/dates.dart';
 import '../money/jadual.dart';
 import 'strings.dart';
 
@@ -18,16 +19,19 @@ abstract class ReminderScheduler {
   Future<bool> askPermission();
 
   /// Replaces every reminder with [slots]. An empty list cancels them all.
-  Future<void> schedule(List<ReminderSlot> slots);
+  /// A slot due before [notBefore] starts a week later instead: tonight is
+  /// already packed up, so its reminder must not ring.
+  Future<void> schedule(List<ReminderSlot> slots, {DateTime? notBefore});
 }
 
 /// The text of a reminder.
 ({String title, String body}) reminderText(ReminderSlot s) =>
     (title: S.reminderTitle, body: S.reminderBody(s.places));
 
-/// The real one, on the phone. Uses inexact alarms, so the app never needs
-/// the "Alarms and reminders" permission; the reminder may come a few
-/// minutes late, which is fine for packing up.
+/// The real one, on the phone. Uses exact alarms when the seller allows
+/// "Alarms and reminders": an inexact alarm may ring up to an hour late,
+/// after the stall has closed. Without that permission it falls back to
+/// inexact, so a reminder still comes.
 class PhoneReminders implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
@@ -61,7 +65,12 @@ class PhoneReminders implements ReminderScheduler {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
-      return await android?.requestNotificationsPermission() ?? true;
+      final allowed = await android?.requestNotificationsPermission() ?? true;
+      if (allowed && android != null) {
+        final exact = await android.canScheduleExactNotifications() ?? true;
+        if (!exact) await android.requestExactAlarmsPermission();
+      }
+      return allowed;
     } catch (e) {
       debugPrint('Reminder permission failed: $e');
       return false;
@@ -69,28 +78,39 @@ class PhoneReminders implements ReminderScheduler {
   }
 
   @override
-  Future<void> schedule(List<ReminderSlot> slots) async {
+  Future<void> schedule(List<ReminderSlot> slots, {DateTime? notBefore}) async {
     try {
       await _initOnce;
       await _plugin.cancelAll();
       final now = tz.TZDateTime.now(tz.local);
+      final from = notBefore == null
+          ? null
+          : tz.TZDateTime.from(notBefore, tz.local);
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      final exact = await android?.canScheduleExactNotifications() ?? false;
       for (final s in slots) {
         final text = reminderText(s);
-        await _plugin.zonedSchedule(
-          id: s.id,
-          title: text.title,
-          body: text.body,
-          scheduledDate: nextAt(now, s),
-          notificationDetails: NotificationDetails(
-            android: AndroidNotificationDetails(
-              'closing',
-              S.reminderChannel,
-              channelDescription: S.reminderChannelHelp,
+        for (final (k, at) in reminderTimes(now, s, notBefore: from).indexed) {
+          await _plugin.zonedSchedule(
+            id: s.id * 10 + k,
+            title: text.title,
+            body: text.body,
+            scheduledDate: at,
+            notificationDetails: NotificationDetails(
+              android: AndroidNotificationDetails(
+                'closing',
+                S.reminderChannel,
+                channelDescription: S.reminderChannelHelp,
+              ),
             ),
-          ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-        );
+            androidScheduleMode: exact
+                ? AndroidScheduleMode.exactAllowWhileIdle
+                : AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        }
       }
     } catch (e) {
       // A reminder that fails to set must never stop the app.
@@ -99,8 +119,43 @@ class PhoneReminders implements ReminderScheduler {
   }
 }
 
-/// The next time on or after [now] that falls on [s]'s weekday and time.
-tz.TZDateTime nextAt(tz.TZDateTime now, ReminderSlot s) {
+/// How many weeks of reminders are set ahead. They are set again each time
+/// the app opens, so they only stop after this many weeks without opening it.
+const reminderWeeks = 6;
+
+/// The times [s] rings over the next [reminderWeeks] weeks, the first not
+/// before [notBefore]. One-off alarms, not a weekly repeat: Android's weekly
+/// repeat always starts this week, so a night already packed up would still
+/// ring.
+List<tz.TZDateTime> reminderTimes(
+  tz.TZDateTime now,
+  ReminderSlot s, {
+  tz.TZDateTime? notBefore,
+}) {
+  final first = nextAt(now, s, notBefore: notBefore);
+  return [
+    for (var k = 0; k < reminderWeeks; k++)
+      tz.TZDateTime(
+        first.location,
+        first.year,
+        first.month,
+        first.day + 7 * k,
+        first.hour,
+        first.minute,
+      ),
+  ];
+}
+
+/// The next time after [now] (and not before [notBefore]) that falls on
+/// [s]'s weekday and time.
+tz.TZDateTime nextAt(
+  tz.TZDateTime now,
+  ReminderSlot s, {
+  tz.TZDateTime? notBefore,
+}) {
+  if (notBefore != null && notBefore.isAfter(now)) {
+    now = notBefore.subtract(const Duration(seconds: 1));
+  }
   var at = tz.TZDateTime(
     now.location,
     now.year,
@@ -126,18 +181,37 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>(
   (ref) => PhoneReminders(),
 );
 
-/// The reminders this phone should have, and the language of their words,
-/// or null while still loading.
+/// When tonight is packed up and no stall is still open: the end of tonight
+/// (4am), so tonight's reminder is skipped. Otherwise null.
+DateTime? doneUntil(StallSnapshot snap, DateTime now) {
+  final night = nightDateFor(now);
+  final key = nightKey(night);
+  final open = snap.stalls.any((s) => s.floatEndSen == null);
+  final packed = snap.stalls.any(
+    (s) => s.night == key && s.floatEndSen != null,
+  );
+  if (open || !packed) return null;
+  return DateTime(night.year, night.month, night.day + 1, nightEndsHour);
+}
+
+/// The reminders this phone should have, the language of their words and
+/// the end of tonight when it is already packed up, or null while loading.
 final wantedRemindersProvider =
-    Provider<({List<ReminderSlot> slots, String language})?>((ref) {
+    Provider<
+      ({List<ReminderSlot> slots, String language, DateTime? notBefore})?
+    >((ref) {
       final settings = ref.watch(deviceSettingsProvider).value;
       final snap = ref.watch(stallSnapshotProvider).value;
       if (settings == null || snap == null) return null;
       final lang = ref.watch(languageProvider).code;
       if (!settings.closingReminder || !snap.profile.stallSetUp) {
-        return (slots: const <ReminderSlot>[], language: lang);
+        return (slots: const <ReminderSlot>[], language: lang, notBefore: null);
       }
-      return (slots: reminderSlots(snap.jadual), language: lang);
+      return (
+        slots: reminderSlots(snap.jadual),
+        language: lang,
+        notBefore: doneUntil(snap, ref.watch(clockProvider)()),
+      );
     });
 
 /// Keeps the phone's reminders in step with the jadual, the switch and the
@@ -147,9 +221,12 @@ void keepRemindersInStep(WidgetRef ref) {
     if (now == null) return;
     if (before != null &&
         before.language == now.language &&
+        before.notBefore == now.notBefore &&
         listEquals(before.slots, now.slots)) {
       return;
     }
-    ref.read(reminderSchedulerProvider).schedule(now.slots);
+    ref
+        .read(reminderSchedulerProvider)
+        .schedule(now.slots, notBefore: now.notBefore);
   }, fireImmediately: true);
 }

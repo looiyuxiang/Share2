@@ -88,7 +88,12 @@ class _StartBodyState extends ConsumerState<StartBody> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final float = floatSen ?? await _askFloat(null, S.startSelling);
+      final float =
+          floatSen ??
+          await _askFloat(
+            null,
+            widget.night == null ? S.startSelling : S.addThisNight,
+          );
       if (float == null || !mounted) return;
       final earlier = widget.night;
       final id = await ref
@@ -165,15 +170,16 @@ class _StartBodyState extends ConsumerState<StartBody> {
       setState(() => _placePick = (id: pick.id));
       return;
     }
-    await context.push('/stall/setup');
-    // The place just added is the one they want.
-    final before = {for (final p in places) p.id};
-    final added = (await ref.read(stallRepoProvider).load()).activePlaces.where(
-      (p) => !before.contains(p.id),
+    final draft = await showFormSheet<({String name, int feeSen})>(
+      context,
+      (_) => const _NewPlaceForm(),
     );
-    if (mounted && added.isNotEmpty) {
-      setState(() => _placePick = (id: added.last.id));
-    }
+    if (draft == null || !mounted) return;
+    final id = await ref
+        .read(stallRepoProvider)
+        .addPlace(name: draft.name, feeSen: draft.feeSen);
+    // The place just added is the one they want.
+    if (mounted) setState(() => _placePick = (id: id));
   }
 
   @override
@@ -188,10 +194,13 @@ class _StartBodyState extends ConsumerState<StartBody> {
         : guess.place;
     final float = _floatTyped ?? guess.floatSen;
     final text = Theme.of(context).textTheme;
+    // An earlier night: it is added, not started.
+    final missed = widget.night != null;
     return BottomActionPage(
       fromBottom: true,
+      spread: false,
       action: MainButton(
-        label: S.startSelling,
+        label: missed ? S.addThisNight : S.startSelling,
         icon: Icons.storefront,
         onPressed: _busy
             ? null
@@ -201,11 +210,15 @@ class _StartBodyState extends ConsumerState<StartBody> {
         widget.top,
         [
           const SizedBox(height: 16),
-          Text(S.readyTonight, style: text.headlineSmall),
-          if (jadualLine(widget.book, night) case final line?) ...[
-            const SizedBox(height: 4),
-            Text(line, style: text.bodyLarge),
-          ],
+          Text(
+            missed ? S.addThisNight : S.readyTonight,
+            style: text.headlineSmall,
+          ),
+          if (!missed)
+            if (jadualLine(widget.book, night) case final line?) ...[
+              const SizedBox(height: 4),
+              Text(line, style: text.bodyLarge),
+            ],
           const SizedBox(height: 12),
           Card(
             margin: EdgeInsets.zero,
@@ -251,6 +264,59 @@ class _StartBodyState extends ConsumerState<StartBody> {
       ],
     );
   }
+}
+
+/// A new place: its name and stall fee, nothing more. Days and closing
+/// time can be set later in the stall details.
+class _NewPlaceForm extends StatefulWidget {
+  const _NewPlaceForm();
+
+  @override
+  State<_NewPlaceForm> createState() => _NewPlaceFormState();
+}
+
+class _NewPlaceFormState extends State<_NewPlaceForm> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _fee = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _fee.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_form.currentState!.validate()) return;
+    Navigator.pop(context, (name: _name.text.trim(), feeSen: senOf(_fee)));
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _form,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(S.newPlace, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _name,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            labelText: S.placeName,
+            border: const OutlineInputBorder(),
+          ),
+          validator: (v) => (v ?? '').trim().isEmpty ? S.needPlaceName : null,
+        ),
+        const SizedBox(height: 16),
+        MoneyField(controller: _fee, label: S.stallFee),
+        const SizedBox(height: 16),
+        MainButton(label: S.save, onPressed: _save),
+      ],
+    ),
+  );
 }
 
 class _PlaceTile extends StatelessWidget {

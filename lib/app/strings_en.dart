@@ -986,4 +986,24 @@ class WordsEn {
   String get csvYes => 'Yes';
   String get csvNo => 'No';
   String get csvNoStall => 'No (stall)';
+
+  // Fixes from the 23 Dec test
+  String get qrAskAll => 'QR money tonight, all stalls?';
+  String get qrAskAllHelp =>
+      'Type the total for all your stalls tonight, not just this one. '
+      'It is shared between the stalls by their cash sales, so this stall\'s '
+      'share can change until the last one is packed up.';
+  String get cashBelowZeroTitle => 'Please check the cash';
+  String cashBelowZero(String working) =>
+      '$working.\n\nCash sales can\'t be below zero. Check the cash in the box, '
+      'your starting cash, and what you paid from the box.';
+  String get checkAgain => 'Check again';
+  String get changeStart => 'Change starting cash';
+  String get leavePackUpAsk =>
+      'Leave pack up? Nothing is saved yet. This stall stays open until '
+      'you pack it up.';
+  String get leave => 'Leave';
+  String get keepPackingUp => 'Keep packing up';
+  String get addThisNight => 'Add this night';
+  String get needPlaceName => 'Give the place a name';
 }

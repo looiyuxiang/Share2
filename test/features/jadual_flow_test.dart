@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:share2_money/app/strings.dart';
 import 'package:share2_money/data/database.dart';
+import 'package:share2_money/data/lock_repo.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/money/jadual.dart';
 
@@ -225,7 +226,11 @@ void main() {
     await tapText(tester, S.addMissedNight);
     // Tuesday's place on the schedule is filled in.
     expect(find.text('Taman Melati'), findsOneWidget);
-    await startFirstNight(tester);
+    // An earlier night is added, not started tonight.
+    expect(find.text(S.readyTonight), findsNothing);
+    await tapText(tester, S.addThisNight);
+    await typeKeys(tester, '50');
+    await tapText(tester, S.addThisNight);
     // Straight on to packing up that night.
     await typeKeys(tester, '250');
     await tapText(tester, S.next);
@@ -241,5 +246,77 @@ void main() {
       ('2026-12-15', 5000, 25000, 1500),
     );
     expect(find.text('RM185.00'), findsWidgets);
+  });
+
+  testWidgets('packed up tonight: tonight\'s reminder waits a week', (
+    tester,
+  ) async {
+    final reminders = FakeReminders();
+    await pumpApp(
+      tester,
+      reminders: reminders,
+      seed: (repo) async {
+        await _twoPlaces(repo);
+        await LockRepo(repo.db).setClosingReminder(true);
+      },
+    );
+    expect(reminders.slots, isNotEmpty);
+    expect(reminders.notBefore, isNull);
+
+    await startFirstNight(tester);
+    // Still selling: the reminder stays for tonight.
+    expect(reminders.notBefore, isNull);
+    await packUpWith(tester, cash: '150');
+    // Packed up: nothing rings before the night ends at 4am.
+    expect(reminders.notBefore, DateTime(2026, 12, 17, 4));
+    expect(reminders.slots, isNotEmpty);
+  });
+
+  testWidgets('a new place from Start is a small box, then picked', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester, seed: _twoPlaces);
+    await tester.tap(find.byIcon(Icons.place_outlined));
+    await settle(tester);
+    await tapText(tester, S.newPlace);
+    // Only a name and a fee, not the whole stall details page.
+    expect(find.text(S.setupTitle), findsNothing);
+    await tapText(tester, S.save);
+    expect(find.text(S.needPlaceName), findsOneWidget);
+    await tester.enterText(field(S.placeName), 'Bazar Ramadan');
+    await tester.enterText(field(S.stallFee), '12');
+    await settle(tester);
+    await tapText(tester, S.save);
+    expect(find.text('Bazar Ramadan'), findsOneWidget);
+    expect(find.text(S.feeLine('RM12.00')), findsOneWidget);
+    final places = (await tester.runAsync(() => StallRepo(db).load()))!.places;
+    expect(places.map((p) => p.name), contains('Bazar Ramadan'));
+  });
+
+  testWidgets('two stalls tonight: Pack up asks QR for all stalls', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (repo) async {
+        await _twoPlaces(repo);
+        final places = (await repo.load()).places;
+        for (final p in places) {
+          await repo.startStall(
+            night: DateTime(2026, 12, 16),
+            placeId: p.id,
+            floatStartSen: 5000,
+            feeSen: p.feeSen,
+            now: DateTime(2026, 12, 16, 18),
+          );
+        }
+      },
+    );
+    await tapText(tester, S.packUp);
+    await tapText(tester, 'Taman Melati');
+    await typeKeys(tester, '100');
+    await tapText(tester, S.next);
+    expect(find.text(S.qrAskAll), findsOneWidget);
+    expect(find.text(S.qrAskAllHelp), findsOneWidget);
   });
 }

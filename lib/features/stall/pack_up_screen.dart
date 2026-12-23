@@ -8,6 +8,7 @@ import '../../data/database.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
+import '../../money/stall.dart';
 import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import '../common/money_pad.dart';
@@ -93,6 +94,13 @@ class _PackUpState extends ConsumerState<_PackUp>
   late final bool _hadTotal = widget.book.qrIn(_night).usesTotal;
 
   int _step = _cash;
+
+  /// Another stall on the same night, open or packed up.
+  bool get _manyStalls =>
+      widget.book.snap.stalls
+          .where((s) => s.night == widget.stall.night)
+          .length >
+      1;
   bool _busy = false;
   late final _typed = [
     _textOf(widget.stall.floatEndSen),
@@ -119,19 +127,98 @@ class _PackUpState extends ConsumerState<_PackUp>
     _slide.forward(from: 0);
   }
 
-  void _back() => _step == _cash || _step == _result
-      ? Navigator.of(context).pop()
-      : _go(_step - 1);
+  /// Back goes one question back. From the first question it leaves, but
+  /// asks first when the stall is not packed up yet: nothing is saved, and
+  /// the stall stays open.
+  Future<void> _back() async {
+    if (_step == _result) return Navigator.of(context).pop();
+    if (_step != _cash) return _go(_step - 1);
+    if (widget.stall.floatEndSen == null) {
+      final leave = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(S.leavePackUpAsk),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(S.leave),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(S.keepPackingUp),
+            ),
+          ],
+        ),
+      );
+      if (leave != true) return;
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  int _sen(int step) => parseSen(_typed[step]) ?? 0;
+
+  /// The cash side of tonight from the answers so far.
+  StallEntry get _entry => StallEntry(
+    floatStart: widget.stall.floatStartSen,
+    floatEnd: _sen(_cash),
+    cashForSupplies: _sen(_paid),
+    cashTaken: widget.stall.cashTakenSen,
+    fee: widget.stall.feeSen,
+    feeFromBox: _feeFromBox && widget.stall.feeSen > 0,
+  );
+
+  /// Cash sales below zero can't be right: says so with the working and
+  /// goes back to the box count. True when the cash adds up.
+  Future<bool> _cashAddsUp() async {
+    final entry = _entry;
+    if (entry.cashSales >= 0) return true;
+    final change = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(S.cashBelowZeroTitle),
+        content: Text(S.cashBelowZero(entry.cashWorking)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(S.changeStart),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(S.checkAgain),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return false;
+    if (change == true) await _changeStart();
+    if (mounted) _go(_cash);
+    return false;
+  }
+
+  Future<void> _changeStart() async {
+    final sen = await askMoney(
+      context,
+      title: S.floatStart,
+      help: S.floatStartHelp,
+      typed: senText(widget.stall.floatStartSen),
+      nextLabel: S.save,
+    );
+    if (sen == null || !mounted) return;
+    await ref
+        .read(stallRepoProvider)
+        .updateStall(widget.stall.copyWith(floatStartSen: sen));
+  }
 
   /// Saved before the result shows: many sellers read it and put the phone
   /// away.
   Future<void> _save() async {
     if (_busy) return;
+    if (!await _cashAddsUp()) return;
     _busy = true;
     // Fix comes back here with the stall already packed up.
     final first = widget.stall.floatEndSen == null;
     try {
-      int sen(int step) => parseSen(_typed[step]) ?? 0;
+      int sen(int step) => _sen(step);
       await ref
           .read(stallRepoProvider)
           .packUp(
@@ -181,7 +268,7 @@ class _PackUpState extends ConsumerState<_PackUp>
     mustFix: mustFix,
     optional: optional,
     extra: extra,
-    onBack: _back,
+    onBack: () => _back(),
     onNext: (_) => onNext(),
   );
 
@@ -200,11 +287,15 @@ class _PackUpState extends ConsumerState<_PackUp>
         onNext: () => _go(_qr),
       ),
       _qr => _pad(
-        title: S.qrAsk,
+        // With two stalls tonight the QR total is for both: they share one
+        // e-wallet, so it is split between them by cash sales.
+        title: _manyStalls ? S.qrAskAll : S.qrAsk,
         help: _hadTotal
             ? S.qrAskAgain(rm(_qrBefore))
             : had.count > 0
             ? S.qrAskHave(had.count, rm(had.payments))
+            : _manyStalls
+            ? S.qrAskAllHelp
             : S.qrAskHelp,
         nextLabel: (sen) => sen == 0 ? S.noQrTonight : S.next,
         // The payments already added are real money, so they are the least.
@@ -224,7 +315,9 @@ class _PackUpState extends ConsumerState<_PackUp>
                 value: _feeFromBox,
                 onChanged: (v) => setState(() => _feeFromBox = v),
               ),
-        onNext: () => _go(_goods),
+        onNext: () async {
+          if (await _cashAddsUp()) _go(_goods);
+        },
       ),
       _goods => _pad(
         title: S.goodsAsk,
@@ -245,7 +338,7 @@ class _PackUpState extends ConsumerState<_PackUp>
       ),
     };
     return PopScope(
-      canPop: _step == _cash || _step == _result,
+      canPop: _step == _result,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _back();
       },
