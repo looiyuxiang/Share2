@@ -74,6 +74,7 @@ String stallNightsCsv(StallBook book) {
           csvAmount(n.qrIn),
           csvAmount(n.fees),
           csvAmount(n.cashForSupplies),
+          csvAmount(n.goodsCost),
           csvAmount(n.qrOut),
           csvAmount(n.stockSen),
           csvAmount(n.costs),
@@ -81,6 +82,6 @@ String stallNightsCsv(StallBook book) {
           n.resting ? S.csvYes : '',
         ],
     ],
-    amountColumns: {3, 4, 5, 6, 7, 8, 9, 10},
+    amountColumns: {3, 4, 5, 6, 7, 8, 9, 10, 11},
   );
 }

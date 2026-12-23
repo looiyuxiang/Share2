@@ -67,11 +67,12 @@ class WordsMs implements WordsEn {
   String get placesTitle => 'Tempat anda berniaga';
   @override
   String get placesHint =>
-      'Tambah setiap pasar malam dan sewa tapaknya. Anda boleh ubah kemudian.';
+      'Tambah setiap pasar malam dan sewa tapak untuk satu malam. Bayar ikut '
+      'bulan atau tahun? Bahagi dengan bilangan malam anda.';
   @override
   String get placeName => 'Tempat';
   @override
-  String get stallFee => 'Sewa tapak';
+  String get stallFee => 'Sewa tapak satu malam';
   @override
   String get addPlace => 'Tambah tempat lain';
   @override
@@ -247,7 +248,7 @@ class WordsMs implements WordsEn {
   @override
   String get whichStall => 'Gerai yang mana?';
   @override
-  String packUpStep(int n) => 'Tutup gerai, $n daripada 3';
+  String packUpStep(int n) => 'Tutup gerai, $n daripada 4';
   @override
   String cashAskHelp(String start) =>
       'Kira semua, termasuk duit pecahan $start.';
@@ -275,7 +276,23 @@ class WordsMs implements WordsEn {
   @override
   String get paidAskHelp => 'Ais, gas, beg plastik. Ia dikira sebagai kos.';
   @override
+  String get paidAskHelpFee => 'Ais, gas, upah pembantu. Bukan sewa tapak.';
+  @override
+  String feeFromBox(String fee) => 'Sewa tapak $fee dibayar dari kotak';
+  @override
   String get nothingPaid => 'Tiada bayaran';
+  @override
+  String get goodsAsk => 'Berapa modal barang malam ini?';
+  @override
+  String get goodsAskHelp =>
+      'Ayam, beras, cawan, atau barang yang dijual. Jangan masukkan apa yang dibayar dari kotak.';
+  @override
+  String goodsStock(String sum) =>
+      'Stok yang dibeli ($sum malam ini) sudah dikira.';
+  @override
+  String goodsLast(String sum) => 'Kali lepas: $sum.';
+  @override
+  String get noGoods => 'Tiada modal lain';
   @override
   String get seeResult => 'Lihat hasil';
   @override
@@ -342,6 +359,8 @@ class WordsMs implements WordsEn {
   String get stallFees => 'Sewa tapak';
   @override
   String get suppliesCash => 'Dibayar dari kotak';
+  @override
+  String get goodsCost => 'Modal barang';
   @override
   String get qrOut => 'Dibayar melalui QR';
   @override
@@ -1289,10 +1308,12 @@ class WordsMs implements WordsEn {
     String end,
     String start,
     String supplies,
-    String taken,
-  ) =>
+    String taken, {
+    String? fee,
+  }) =>
       'Jualan tunai $sales = duit akhir $end − duit pecahan $start '
-      '+ dibayar dari kotak $supplies + diambil untuk diri sendiri $taken';
+      '+ dibayar dari kotak $supplies + diambil untuk diri sendiri $taken'
+      '${fee == null ? '' : ' + sewa tapak dari kotak $fee'}';
   @override
   String get notPackedUp => 'Gerai belum ditutup';
   @override
@@ -1310,10 +1331,12 @@ class WordsMs implements WordsEn {
     String fees,
     String supplies,
     String qrOut,
-    String stock,
-  ) =>
+    String stock, {
+    String? goods,
+  }) =>
       'Kos $costs = sewa tapak $fees + dibayar dari kotak $supplies '
-      '+ dibayar melalui QR $qrOut + stok $stock';
+      '+ dibayar melalui QR $qrOut + stok $stock'
+      '${goods == null ? '' : ' + modal barang $goods'}';
   @override
   String eachNightWorking(int sold) =>
       'Setiap satu = jumlah malam ÷ $sold terjual';
@@ -1537,6 +1560,7 @@ class WordsMs implements WordsEn {
     'QR masuk (RM)',
     'Sewa tapak (RM)',
     'Bekalan dibayar tunai (RM)',
+    'Modal barang (RM)',
     'Dibayar melalui QR (RM)',
     'Stok diguna (RM)',
     'Kos (RM)',

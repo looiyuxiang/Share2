@@ -87,6 +87,7 @@ class NightLines extends StatelessWidget {
         row(S.salesLabel, n.sales, bold: true),
         const SizedBox(height: 8),
         if (n.fees != 0) row(S.stallFees, n.fees),
+        if (n.goodsCost != 0) row(S.goodsCost, n.goodsCost),
         if (n.cashForSupplies != 0) row(S.suppliesCash, n.cashForSupplies),
         if (n.qrOut != 0) row(S.qrOut, n.qrOut),
         for (final c in n.stock) row('${S.stockUsed}: ${c.working}', c.sen),

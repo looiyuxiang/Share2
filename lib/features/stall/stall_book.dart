@@ -13,7 +13,15 @@ import '../../data/qr_rules.dart';
 
 /// All stall nights worked out from the saved rows.
 class StallBook {
-  StallBook._(this.snap, this.nights, this.rows, this.spread, this._qr);
+  StallBook._(
+    this.snap,
+    this.nights,
+    this.rows,
+    this.spread,
+    this._qr,
+    this._buys,
+    this._selling,
+  );
 
   final StallSnapshot snap;
 
@@ -25,6 +33,8 @@ class StallBook {
   final Map<DateTime, List<Stall>> rows;
   final StockSpread spread;
   final Map<DateTime, NightQr> _qr;
+  final List<StockBuy> _buys;
+  final List<DateTime> _selling;
 
   factory StallBook.from(StallSnapshot snap) {
     final rows = <DateTime, List<Stall>>{};
@@ -69,7 +79,7 @@ class StallBook {
       for (final d in keys)
         if (calc(d).selling) d,
     ];
-    final spread = spreadStock([
+    final buys = [
       for (final s in snap.stock)
         StockBuy(
           id: '${s.id}',
@@ -78,7 +88,8 @@ class StallBook {
           cost: s.costSen,
           nights: s.nights,
         ),
-    ], selling);
+    ];
+    final spread = spreadStock(buys, selling);
 
     return StallBook._(
       snap,
@@ -86,6 +97,8 @@ class StallBook {
       rows,
       spread,
       qrIn,
+      buys,
+      selling,
     );
   }
 
@@ -98,6 +111,8 @@ class StallBook {
     fee: s.feeSen,
     cashForSupplies: s.cashForSuppliesSen,
     cashTaken: s.cashTakenSen,
+    goodsCost: s.goodsCostSen,
+    feeFromBox: s.feeFromBox,
   );
 
   /// Stalls started but not packed up, oldest first. They stay on Tonight
@@ -183,6 +198,39 @@ class StallBook {
       floatSen: before.firstOrNull?.floatStartSen,
     );
   }
+
+  /// Bought stock counted on [night], also while it is not packed up yet, so
+  /// the seller can leave it out of tonight's goods.
+  int stockOn(DateTime night) => spreadStock(_buys, {
+    ..._selling,
+    night,
+  }).on(night).fold(0, (a, c) => a + c.sen);
+
+  /// Stalls packed up before [s], the same place first, newest first.
+  Iterable<Stall> _packedBefore(Stall s) {
+    final all = snap.stalls.reversed.where(
+      (x) =>
+          x.id != s.id &&
+          x.floatEndSen != null &&
+          x.night.compareTo(s.night) <= 0,
+    );
+    return [
+      ...all.where((x) => x.placeId == s.placeId),
+      ...all.where((x) => x.placeId != s.placeId),
+    ];
+  }
+
+  /// Whether the fee of [s] was most likely paid from the box: as answered
+  /// before, else as last time there was a fee.
+  bool feeFromBoxGuess(Stall s) => s.floatEndSen != null
+      ? s.feeFromBox
+      : _packedBefore(s).where((x) => x.feeSen > 0).firstOrNull?.feeFromBox ??
+            false;
+
+  /// What the goods cost last time, to compare with. Null if never typed.
+  int? lastGoodsCost(Stall s) => _packedBefore(
+    s,
+  ).where((x) => x.goodsCostSen > 0).firstOrNull?.goodsCostSen;
 
   /// "Taman Melati · Adik": the place, and who runs it when it is not you.
   String stallName(Stall s) {

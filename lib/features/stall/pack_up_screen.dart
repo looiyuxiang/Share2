@@ -42,7 +42,7 @@ Future<void> openPackUp(BuildContext context, StallBook book) async {
   if (id != null && context.mounted) await context.push('/packup/$id');
 }
 
-/// Pack up: three money questions, one on each page, then the result.
+/// Pack up: four money questions, one on each page, then the result.
 class PackUpScreen extends ConsumerWidget {
   const PackUpScreen({super.key, required this.stallId});
   final int stallId;
@@ -79,7 +79,7 @@ class _PackUp extends ConsumerStatefulWidget {
 
 class _PackUpState extends ConsumerState<_PackUp>
     with SingleTickerProviderStateMixin {
-  static const _cash = 0, _qr = 1, _paid = 2, _result = 3;
+  static const _cash = 0, _qr = 1, _paid = 2, _goods = 3, _result = 4;
 
   /// Each new question slides in. Until it has, taps do nothing, so a double
   /// tap on Next can't answer the next question too.
@@ -102,7 +102,9 @@ class _PackUpState extends ConsumerState<_PackUp>
           ? null
           : widget.stall.cashForSuppliesSen,
     ),
+    _textOf(widget.stall.goodsCostSen == 0 ? null : widget.stall.goodsCostSen),
   ];
+  late bool _feeFromBox = widget.book.feeFromBoxGuess(widget.stall);
 
   static String _textOf(int? sen) => sen == null ? '' : senText(sen);
 
@@ -137,6 +139,8 @@ class _PackUpState extends ConsumerState<_PackUp>
             floatEndSen: sen(_cash),
             qrTotalSen: sen(_qr),
             cashForSuppliesSen: sen(_paid),
+            feeFromBox: _feeFromBox && widget.stall.feeSen > 0,
+            goodsCostSen: sen(_goods),
             now: ref.read(clockProvider)(),
           );
       if (!mounted) return;
@@ -164,6 +168,7 @@ class _PackUpState extends ConsumerState<_PackUp>
     String? Function(int sen)? warning,
     bool mustFix = false,
     bool optional = true,
+    Widget? extra,
   }) => MoneyPad(
     key: ValueKey(_step),
     step: S.packUpStep(_step + 1),
@@ -175,6 +180,7 @@ class _PackUpState extends ConsumerState<_PackUp>
     warning: warning,
     mustFix: mustFix,
     optional: optional,
+    extra: extra,
     onBack: _back,
     onNext: (_) => onNext(),
   );
@@ -182,6 +188,7 @@ class _PackUpState extends ConsumerState<_PackUp>
   @override
   Widget build(BuildContext context) {
     final start = widget.stall.floatStartSen;
+    final fee = widget.stall.feeSen;
     final had = widget.book.qrIn(_night);
     final page = switch (_step) {
       _cash => _pad(
@@ -208,8 +215,27 @@ class _PackUpState extends ConsumerState<_PackUp>
       ),
       _paid => _pad(
         title: S.paidAsk,
-        help: S.paidAskHelp,
-        nextLabel: (sen) => sen == 0 ? S.nothingPaid : S.seeResult,
+        help: fee == 0 ? S.paidAskHelp : S.paidAskHelpFee,
+        nextLabel: (sen) => sen == 0 ? S.nothingPaid : S.next,
+        extra: fee == 0
+            ? null
+            : _FeeTick(
+                fee: fee,
+                value: _feeFromBox,
+                onChanged: (v) => setState(() => _feeFromBox = v),
+              ),
+        onNext: () => _go(_goods),
+      ),
+      _goods => _pad(
+        title: S.goodsAsk,
+        help: [
+          S.goodsAskHelp,
+          if (widget.book.stockOn(_night) case final stock when stock > 0)
+            S.goodsStock(rm(stock)),
+          if (widget.book.lastGoodsCost(widget.stall) case final last?)
+            S.goodsLast(rm(last)),
+        ].join('\n'),
+        nextLabel: (sen) => sen == 0 ? S.noGoods : S.seeResult,
         onNext: _save,
       ),
       _ => _Result(
@@ -239,6 +265,31 @@ class _PackUpState extends ConsumerState<_PackUp>
       ),
     );
   }
+}
+
+/// "Stall fee RM15.00 was paid from the box". That cash is missing from the
+/// count, so without this the fee would be taken off twice.
+class _FeeTick extends StatelessWidget {
+  const _FeeTick({
+    required this.fee,
+    required this.value,
+    required this.onChanged,
+  });
+  final int fee;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(top: 8),
+    clipBehavior: Clip.antiAlias,
+    child: CheckboxListTile(
+      value: value,
+      onChanged: (v) => onChanged(v ?? false),
+      controlAffinity: ListTileControlAffinity.leading,
+      title: Text(S.feeFromBox(rm(fee))),
+    ),
+  );
 }
 
 /// The night's profit or loss with its full working. Already saved.

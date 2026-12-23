@@ -43,9 +43,10 @@ class WordsEn {
   String get productHint => 'For example: matcha, burger, cakes';
   String get placesTitle => 'Where you sell';
   String get placesHint =>
-      'Add each night market and its stall fee. You can change these later.';
+      'Add each night market and its stall fee for one night. Pay by the '
+      'month or year? Divide it by your nights.';
   String get placeName => 'Place';
-  String get stallFee => 'Stall fee';
+  String get stallFee => 'Stall fee for one night';
   String get addPlace => 'Add another place';
   String get removePlace => 'Remove place';
   String get needStallName => 'Give your stall a name';
@@ -149,7 +150,7 @@ class WordsEn {
   String get floatAsk => 'Starting cash?';
   String get stallMore => 'Nights, report and stock';
   String get whichStall => 'Which stall?';
-  String packUpStep(int n) => 'Pack up, $n of 3';
+  String packUpStep(int n) => 'Pack up, $n of 4';
   String cashAskHelp(String start) =>
       'Count everything, with your starting $start.';
   String cashLow(String start) =>
@@ -165,7 +166,16 @@ class WordsEn {
   String get noQrTonight => 'No QR tonight';
   String get paidAsk => 'Paid for anything from the box?';
   String get paidAskHelp => 'Ice, gas, plastic bags. It is counted as a cost.';
+  String get paidAskHelpFee => 'Ice, gas, helper. Not the stall fee.';
+  String feeFromBox(String fee) => 'Stall fee $fee was paid from the box';
   String get nothingPaid => 'Nothing paid';
+  String get goodsAsk => 'What did tonight\'s goods cost?';
+  String get goodsAskHelp =>
+      'Chicken, rice, cups, or the goods you sold. Leave out what you paid from the box.';
+  String goodsStock(String sum) =>
+      'Your bought stock ($sum tonight) is already counted.';
+  String goodsLast(String sum) => 'Last time: $sum.';
+  String get noGoods => 'Nothing to add';
   String get seeResult => 'See result';
   String tonightIs(bool loss) => loss ? 'Loss tonight' : 'Profit tonight';
   String resultIs(String word) => '$word = sales − costs';
@@ -203,6 +213,7 @@ class WordsEn {
   String get costsLabel => 'Costs';
   String get stallFees => 'Stall fees';
   String get suppliesCash => 'Paid from the box';
+  String get goodsCost => 'Cost of goods';
   String get qrOut => 'Paid by QR';
   String get stockUsed => 'Stock used';
   String get otherCosts => 'Other costs';
@@ -751,10 +762,12 @@ class WordsEn {
     String end,
     String start,
     String supplies,
-    String taken,
-  ) =>
+    String taken, {
+    String? fee,
+  }) =>
       'Cash sales $sales = box at the end $end − starting cash $start '
-      '+ paid from the box $supplies + taken for yourself $taken';
+      '+ paid from the box $supplies + taken for yourself $taken'
+      '${fee == null ? '' : ' + stall fee from the box $fee'}';
   String get notPackedUp => 'Not packed up yet';
   String stockWorking(String name, String cost, int nights) =>
       '$name: $cost ÷ $nights nights';
@@ -767,10 +780,12 @@ class WordsEn {
     String fees,
     String supplies,
     String qrOut,
-    String stock,
-  ) =>
+    String stock, {
+    String? goods,
+  }) =>
       'Costs $costs = stall fee $fees + paid from the box $supplies '
-      '+ paid by QR $qrOut + stock $stock';
+      '+ paid by QR $qrOut + stock $stock'
+      '${goods == null ? '' : ' + cost of goods $goods'}';
   String eachNightWorking(int sold) => 'Each = night total ÷ $sold sold';
   String eachMonthWorking(int sold) => 'Each = month total ÷ $sold sold';
   String monthWorking(String sales, String costs) =>
@@ -928,6 +943,7 @@ class WordsEn {
     'QR in (RM)',
     'Stall fees (RM)',
     'Supplies paid in cash (RM)',
+    'Cost of goods (RM)',
     'Paid by QR (RM)',
     'Stock used (RM)',
     'Costs (RM)',

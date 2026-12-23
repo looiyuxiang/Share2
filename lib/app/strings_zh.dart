@@ -65,11 +65,11 @@ class WordsZh implements WordsEn {
   @override
   String get placesTitle => '你在哪里摆摊';
   @override
-  String get placesHint => '添加每个夜市和它的摊位费。以后可以修改。';
+  String get placesHint => '添加每个夜市和它每晚的摊位费。按月或按年付？除以你摆摊的晚数。';
   @override
   String get placeName => '地点';
   @override
-  String get stallFee => '摊位费';
+  String get stallFee => '每晚摊位费';
   @override
   String get addPlace => '再添加一个地点';
   @override
@@ -233,7 +233,7 @@ class WordsZh implements WordsEn {
   @override
   String get whichStall => '哪个摊位？';
   @override
-  String packUpStep(int n) => '收摊，第 $n 步，共 3 步';
+  String packUpStep(int n) => '收摊，第 $n 步，共 4 步';
   @override
   String cashAskHelp(String start) => '全部都数，包括开摊时的 $start。';
   @override
@@ -255,7 +255,21 @@ class WordsZh implements WordsEn {
   @override
   String get paidAskHelp => '冰、煤气、塑料袋。这些会算进成本。';
   @override
+  String get paidAskHelpFee => '冰、煤气、帮手的工钱。不包括摊位费。';
+  @override
+  String feeFromBox(String fee) => '摊位费 $fee 是从钱箱付的';
+  @override
   String get nothingPaid => '没有';
+  @override
+  String get goodsAsk => '今晚的货成本多少？';
+  @override
+  String get goodsAskHelp => '鸡肉、米、杯子，或卖掉的货。从钱箱付的不用再写。';
+  @override
+  String goodsStock(String sum) => '已进的存货（今晚 $sum）已经算进去了。';
+  @override
+  String goodsLast(String sum) => '上次：$sum。';
+  @override
+  String get noGoods => '没有其他成本';
   @override
   String get seeResult => '看结果';
   @override
@@ -318,6 +332,8 @@ class WordsZh implements WordsEn {
   String get stallFees => '摊位费';
   @override
   String get suppliesCash => '从钱箱付的';
+  @override
+  String get goodsCost => '货的成本';
   @override
   String get qrOut => '用 QR 付的';
   @override
@@ -1164,10 +1180,12 @@ class WordsZh implements WordsEn {
     String end,
     String start,
     String supplies,
-    String taken,
-  ) =>
+    String taken, {
+    String? fee,
+  }) =>
       '现金销售 $sales = 收摊现金 $end − 开摊现金 $start '
-      '+ 从钱箱付的 $supplies + 自己拿走 $taken';
+      '+ 从钱箱付的 $supplies + 自己拿走 $taken'
+      '${fee == null ? '' : ' + 从钱箱付的摊位费 $fee'}';
   @override
   String get notPackedUp => '还没收摊';
   @override
@@ -1185,10 +1203,12 @@ class WordsZh implements WordsEn {
     String fees,
     String supplies,
     String qrOut,
-    String stock,
-  ) =>
+    String stock, {
+    String? goods,
+  }) =>
       '成本 $costs = 摊位费 $fees + 从钱箱付的 $supplies '
-      '+ 用 QR 付的 $qrOut + 存货 $stock';
+      '+ 用 QR 付的 $qrOut + 存货 $stock'
+      '${goods == null ? '' : ' + 货的成本 $goods'}';
   @override
   String eachNightWorking(int sold) => '每份 = 当晚总数 ÷ 卖出 $sold 份';
   @override
@@ -1401,6 +1421,7 @@ class WordsZh implements WordsEn {
     'QR 收入 (RM)',
     '摊位费 (RM)',
     '现金买用品 (RM)',
+    '货的成本 (RM)',
     'QR 付出 (RM)',
     '用掉的存货 (RM)',
     '成本 (RM)',

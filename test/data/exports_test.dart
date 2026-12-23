@@ -87,6 +87,8 @@ void main() {
       floatEndSen: 32050,
       qrTotalSen: 840,
       cashForSuppliesSen: 0,
+      feeFromBox: false,
+      goodsCostSen: 10000,
       now: DateTime(2026, 12, 15, 23),
     );
     await repo.updateStall(
@@ -96,7 +98,7 @@ void main() {
     final lines = csv.split('\r\n');
     expect(
       lines[1],
-      '2026-12-15,Taman Melati,40,270.50,8.40,15.00,0.00,0.00,0.00,15.00,263.90,',
+      '2026-12-15,Taman Melati,40,270.50,8.40,15.00,0.00,100.00,0.00,0.00,115.00,163.90,',
     );
   });
 }

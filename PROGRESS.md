@@ -36,6 +36,15 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Cost of goods and stall fee at pack up (23 Dec)
+
+- **A 4th question at pack up: what did tonight's goods cost?** Chicken, rice, or the goods sold, paid from outside the cash box. Before this, a food seller's profit left out the biggest cost. It says when bought stock is already counted for the night, and what was typed last time. Nothing to add is one tap.
+- **The stall fee is taken off once.** A tick on question 3 says the fee was paid from the box; cash sales then add it back. Before, a fee paid from the box was missing from the count and was a cost too. The tick is remembered for each place.
+- **The stall fee box says it is for one night,** with a hint to divide a monthly or yearly fee.
+- Both show in the working, the month breakdown, the CSV export and Fix this stall. Old nights keep the profit they showed.
+- Database version 12 (stalls: cost of goods, fee from the box), with a migration test.
+- Tested with 3 pretend sellers, not real ones. The new BM and Chinese words still need a reader.
+
 ### Usage counts, asleep until Firebase (23 Dec)
 
 - On first open the app will ask "May we count how this app is used?" with Yes and No, in English, BM or Chinese: the seller picks the language on that page. Nothing is counted before Yes. Me gets a switch to change it.
@@ -46,7 +55,7 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 ### Easier stall night (22 Dec)
 
 - **One hand, few taps.** The one gold button is always at the bottom. Start is 1 tap: the place, its fee and the starting cash are remembered, with Change beside each. While selling, the page shows your QR.
-- **Pack up is 3 questions, one on each page,** with big number keys: cash in the box, QR total, paid from the box. A normal night is 5 taps plus the numbers. The result is saved before it shows; Fix goes back to the questions.
+- **Pack up is 3 questions (4 since 23 Dec), one on each page,** with big number keys: cash in the box, QR total, paid from the box. A normal night is 5 taps plus the numbers. The result is saved before it shows; Fix goes back to the questions.
 - **QR total.** The seller can type one QR total for the night. It already has the single payments inside it, so they are never added together: the bigger one counts, and the working says which (`NightQr` in `lib/money/stall.dart`). It is saved as a QR payment with the source `total`, so there is no database change.
 - **Less used things moved** to "Nights, report and stock" on the Stall tab: last nights, report, QR payments, my QR, bought stock, another stall. Number sold, fee and cash taken for yourself are under "Add number sold or other details" on the result, or by opening the night later.
 - Known limit: statements have no time. A QR payment made after midnight that is inside the typed total, and is also on a statement under the next day, lands on the next day.

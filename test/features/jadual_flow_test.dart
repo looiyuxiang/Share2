@@ -146,6 +146,7 @@ void main() {
     await tapText(tester, S.next);
     await tapText(tester, S.noQrTonight);
     await tapText(tester, S.nothingPaid);
+    await tapText(tester, S.noGoods);
 
     final Stall s = (await tester.runAsync(
       () => db.select(db.stalls).getSingle(),

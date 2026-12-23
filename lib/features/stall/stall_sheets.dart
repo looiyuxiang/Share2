@@ -12,7 +12,7 @@ import '../common/fields.dart';
 import 'stall_book.dart';
 
 /// Every number of a stall that is packed up, to fix one. Without [counted]
-/// it leaves out the three answers of pack up, right after they were given.
+/// it leaves out the amounts typed at pack up, right after they were given.
 Future<void> showStallSheet(
   BuildContext context,
   Stall stall, {
@@ -45,6 +45,8 @@ class _StallFormState extends ConsumerState<_StallForm> {
   late final _fee = _amount(widget.stall.feeSen);
   late final _supplies = _amount(widget.stall.cashForSuppliesSen);
   late final _taken = _amount(widget.stall.cashTakenSen);
+  late final _goods = _amount(widget.stall.goodsCostSen);
+  late bool _feeFromBox = widget.stall.feeFromBox;
   late final _runBy = TextEditingController(text: widget.stall.runBy);
 
   static TextEditingController _amount(int? sen, {bool keepZero = false}) =>
@@ -70,6 +72,7 @@ class _StallFormState extends ConsumerState<_StallForm> {
       _fee,
       _supplies,
       _taken,
+      _goods,
       _runBy,
     ]) {
       c.dispose();
@@ -82,6 +85,8 @@ class _StallFormState extends ConsumerState<_StallForm> {
     floatEnd: parseSen(_floatEnd.text),
     cashForSupplies: senOf(_supplies),
     cashTaken: senOf(_taken),
+    fee: senOf(_fee),
+    feeFromBox: _feeFromBox,
   );
 
   Future<void> _save() async {
@@ -96,6 +101,8 @@ class _StallFormState extends ConsumerState<_StallForm> {
             feeSen: senOf(_fee),
             cashForSuppliesSen: senOf(_supplies),
             cashTakenSen: senOf(_taken),
+            goodsCostSen: senOf(_goods),
+            feeFromBox: _feeFromBox && senOf(_fee) > 0,
             runBy: _runBy.text.trim(),
           ),
           qrTotalSen: widget.counted ? senOf(_qr) : null,
@@ -151,6 +158,11 @@ class _StallFormState extends ConsumerState<_StallForm> {
           helper: S.cashForSuppliesHelp,
           onChanged: refresh,
         ),
+        MoneyField(
+          controller: _goods,
+          label: S.goodsCost,
+          helper: S.goodsAskHelp,
+        ),
       ],
       CountField(controller: _sold, label: S.soldLabel, helper: S.soldHelp),
       MoneyField(
@@ -159,7 +171,15 @@ class _StallFormState extends ConsumerState<_StallForm> {
         helper: S.cashTakenHelp,
         onChanged: refresh,
       ),
-      MoneyField(controller: _fee, label: S.stallFee),
+      MoneyField(controller: _fee, label: S.stallFee, onChanged: refresh),
+      if (senOf(_fee) > 0)
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: _feeFromBox,
+          onChanged: (v) => setState(() => _feeFromBox = v ?? false),
+          title: Text(S.feeFromBox(rm(senOf(_fee)))),
+        ),
       MoneyField(
         controller: _floatStart,
         label: S.floatStart,

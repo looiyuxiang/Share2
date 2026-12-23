@@ -14,6 +14,8 @@ class StallEntry {
     this.fee = 0,
     this.cashForSupplies = 0,
     this.cashTaken = 0,
+    this.goodsCost = 0,
+    this.feeFromBox = false,
   });
 
   final String? placeId;
@@ -31,11 +33,22 @@ class StallEntry {
   /// Cash taken out of the box for yourself. It was a sale, not a cost.
   final int cashTaken;
 
+  /// What tonight's goods cost, paid from outside the box: chicken, rice.
+  final int goodsCost;
+
+  /// The stall fee was paid out of the box.
+  final bool feeFromBox;
+  int get _feeFromBox => feeFromBox ? fee : 0;
+
   bool get packedUp => floatStart != null && floatEnd != null;
 
-  /// Cash sales = float at end − float at start + cash for supplies + cash taken.
-  int get cashSales =>
-      packedUp ? floatEnd! - floatStart! + cashForSupplies + cashTaken : 0;
+  /// Cash sales = float at end − float at start + everything that left the box
+  /// during the night: cash for supplies, cash taken, and the stall fee if it
+  /// was paid from the box. Without the fee here it would be taken off twice:
+  /// once as missing sales and once as a cost.
+  int get cashSales => packedUp
+      ? floatEnd! - floatStart! + cashForSupplies + cashTaken + _feeFromBox
+      : 0;
 
   String get cashWorking => packedUp
       ? S.cashWorking(
@@ -44,6 +57,7 @@ class StallEntry {
           rm(floatStart!),
           rm(cashForSupplies),
           rm(cashTaken),
+          fee: _feeFromBox == 0 ? null : rm(_feeFromBox),
         )
       : S.notPackedUp;
 }
@@ -163,7 +177,8 @@ class StallResult {
   final int sharedCosts;
 
   int get sales => cashSales + qrIn;
-  int get costs => entry.cashForSupplies + entry.fee + sharedCosts;
+  int get costs =>
+      entry.cashForSupplies + entry.fee + entry.goodsCost + sharedCosts;
   int get profit => sales - costs;
 
   /// Null when no number sold was entered.
@@ -198,11 +213,12 @@ class NightResult {
   int get cashForSupplies => _sum((s) => s.entry.cashForSupplies);
   int get cashTaken => _sum((s) => s.entry.cashTaken);
   int get fees => _sum((s) => s.entry.fee);
+  int get goodsCost => _sum((s) => s.entry.goodsCost);
   int get sold => _sum((s) => s.entry.sold);
   int get stockSen => stock.fold(0, (a, c) => a + c.sen);
 
   int get sales => cashSales + qrIn;
-  int get costs => cashForSupplies + qrOut + fees + stockSen;
+  int get costs => cashForSupplies + qrOut + fees + goodsCost + stockSen;
   int get profit => sales - costs;
 
   /// Null unless every stall entered its number sold: one stall's count must
@@ -231,6 +247,7 @@ class NightResult {
     rm(cashForSupplies),
     rm(qrOut),
     rm(stockSen),
+    goods: goodsCost == 0 ? null : rm(goodsCost),
   );
 }
 
@@ -238,7 +255,8 @@ class NightResult {
 String profitText(int sen) => '${sen < 0 ? S.rugi : S.untung} ${rm(sen.abs())}';
 
 /// Works out one night. Night profit = cash sales + business QR in −
-/// (stall fee + cash for supplies + business QR out + stock share).
+/// (stall fee + cash for supplies + tonight's goods + business QR out + stock
+/// share).
 ///
 /// With two or more stalls, QR money and shared costs (QR out and stock) are
 /// split by number sold if every stall entered it, otherwise by cash sales.
@@ -330,7 +348,8 @@ class StallMonth {
   int get sold => _sum((d) => d.sold);
   int get fees => _sum((d) => d.fees);
   int get stock => _sum((d) => d.stockSen);
-  int get otherCosts => costs - stock - fees;
+  int get goodsCost => _sum((d) => d.goodsCost);
+  int get otherCosts => costs - stock - fees - goodsCost;
   int get untungDays => days.where((d) => d.profit > 0).length;
   int get rugiDays => days.where((d) => d.profit < 0).length;
 

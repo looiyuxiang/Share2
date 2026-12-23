@@ -50,6 +50,70 @@ void main() {
     },
   );
 
+  test(
+    'pack up guesses: same place first, and stock already counted',
+    () async {
+      await repo.saveSetup(
+        stallName: 'Ayam Kak Yah',
+        product: 'Ayam',
+        places: const [
+          PlaceDraft(name: 'Taman Melati', feeSen: 1500),
+          PlaceDraft(name: 'Setia Jaya', feeSen: 2000),
+        ],
+      );
+      final [melati, setia] = (await repo.load()).places;
+      Future<int> start(int d, Place p) => repo.startStall(
+        night: day(2026, 12, d),
+        placeId: p.id,
+        floatStartSen: 10000,
+        feeSen: p.feeSen,
+        now: DateTime(2026, 12, d, 18),
+      );
+      Future<void> pack(int id, int d, {required bool box, int goods = 0}) =>
+          repo.packUp(
+            stallId: id,
+            floatEndSen: 20000,
+            qrTotalSen: 0,
+            cashForSuppliesSen: 0,
+            feeFromBox: box,
+            goodsCostSen: goods,
+            now: DateTime(2026, 12, d, 23),
+          );
+
+      final first = await start(15, melati);
+      var b = await book();
+      expect(b.feeFromBoxGuess(b.stall(first)!), isFalse); // never answered
+      expect(b.lastGoodsCost(b.stall(first)!), isNull);
+      await pack(first, 15, box: true, goods: 18200);
+
+      final other = await start(16, setia);
+      b = await book();
+      expect(b.feeFromBoxGuess(b.stall(other)!), isTrue); // only one to go by
+      await pack(other, 16, box: false, goods: 9000);
+
+      final again = await start(22, melati);
+      b = await book();
+      expect(b.feeFromBoxGuess(b.stall(again)!), isTrue);
+      expect(b.lastGoodsCost(b.stall(again)!), 18200);
+
+      // Stock for 6 nights, bought today: its share is known before pack up.
+      expect(b.stockOn(day(2026, 12, 22)), 0);
+      await repo.addStock(
+        name: 'Cawan',
+        bought: day(2026, 12, 22),
+        costSen: 21000,
+        nights: 6,
+      );
+      b = await book();
+      expect(b.stockOn(day(2026, 12, 22)), 3500);
+      await pack(again, 22, box: true, goods: 10000);
+      b = await book();
+      expect(b.stockOn(day(2026, 12, 22)), 3500); // the same once packed up
+      // 100.00 + 15.00 fee − (15.00 + 100.00 + 35.00)
+      expect(b.night(day(2026, 12, 22))!.profit, -3500);
+    },
+  );
+
   test('start, pack up, untung with working', () async {
     final placeId = await setUpStall();
     final night = day(2026, 12, 15);
@@ -67,6 +131,8 @@ void main() {
       floatEndSen: 32050,
       qrTotalSen: 0,
       cashForSuppliesSen: 1200,
+      feeFromBox: false,
+      goodsCostSen: 0,
       now: DateTime(2026, 12, 15, 23),
     );
     await repo.updateStall(
@@ -119,6 +185,8 @@ void main() {
         floatEndSen: 15000,
         qrTotalSen: 0,
         cashForSuppliesSen: 0,
+        feeFromBox: false,
+        goodsCostSen: 0,
         now: DateTime(2026, 12, 16, 0, 30),
       );
       final b = await book();
@@ -144,6 +212,8 @@ void main() {
         floatEndSen: 9000,
         qrTotalSen: 0,
         cashForSuppliesSen: 0,
+        feeFromBox: false,
+        goodsCostSen: 0,
         now: DateTime(2026, 12, 10, 23),
       );
       await repo.addQr(
@@ -184,6 +254,8 @@ void main() {
         floatEndSen: 10000,
         qrTotalSen: 0,
         cashForSuppliesSen: 0,
+        feeFromBox: false,
+        goodsCostSen: 0,
         now: DateTime(2026, 12, d, 23),
       );
     }
@@ -245,6 +317,8 @@ void main() {
         floatEndSen: 18650,
         qrTotalSen: qrTotal,
         cashForSuppliesSen: 620,
+        feeFromBox: false,
+        goodsCostSen: 0,
         now: DateTime(2026, 12, 15, 23),
       );
       return id;
@@ -316,6 +390,8 @@ void main() {
         floatEndSen: 18650,
         qrTotalSen: 0,
         cashForSuppliesSen: 620,
+        feeFromBox: false,
+        goodsCostSen: 0,
         now: DateTime(2026, 12, 15, 23, 30),
       );
       expect((await book()).night(night)!.qrIn, 0);
