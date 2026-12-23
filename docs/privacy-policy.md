@@ -1,14 +1,14 @@
 # Share2 Money: Privacy Policy
 
-_Last updated: 17 December 2026. DRAFT: fill in the parts marked [TO FILL] before publishing._
+_Last updated: 23 December 2026_
 
 Share2 Money helps pasar malam sellers track their stall, their own money and split bills. This policy says what the app does with your information.
 
 ## The short version
 
-- Your records stay on your phone. The app has no account, no sign-in and no server that holds your records.
+- Your records are kept on your phone. We never receive them. The app has no account, no sign-in and no server that holds your records.
 - We do not sell or share your information, and the app shows no ads.
-- If the app crashes, a crash report is sent so we can fix the problem. It holds no records of your money. (See "Crash reports".)
+- This version of the app has no internet permission, so it cannot send anything by itself.
 
 ## What the app keeps on your phone
 
@@ -35,21 +35,15 @@ If you turn on the closing-time reminder, the app asks Android to show a notific
 
 ## Android's own backup
 
-Android may copy app data to your Google account's backup, if you turned that on in your phone's settings, so it comes back on a new phone. Google runs that backup, not us. [TO FILL: keep or turn off, see PROGRESS.md decision C.]
+Android may copy app data to your Google account's backup, if you turned that on in your phone's settings, so it comes back on a new phone. Google runs that backup, not us. You can turn it off in your phone's settings.
 
 ## Fingerprint unlock
 
 If you turn on fingerprint unlock, Android checks your fingerprint or face. The app only learns "yes" or "no"; it never gets your fingerprint.
 
-## Crash reports
+## Internet and crash reports
 
-[TO FILL when Firebase Crashlytics is added.] When the app crashes, Firebase Crashlytics (a Google service) receives a crash report: the error, the part of the app's code that failed, your phone model, Android version, app version, and a random ID for this app install. It never includes your records, amounts, descriptions or names. Google keeps crash reports for 90 days. Google's privacy policy: https://policies.google.com/privacy
-
-## Usage counts
-
-[TO FILL when Firebase Analytics is added: remove this line. Until then the app does not ask and counts nothing.] The first time you open the app, it asks if we may count how the app is used. If you say "Yes", Firebase Analytics (a Google service) receives the names of things that happened, such as "night started" or "bill saved", with the time, a random ID for this app install, your phone model, Android and app version, and your rough area (worked out from a shortened internet address). It never receives your RM amounts, profit or loss, names, places, photos or statements. We use the counts only to see which parts of the app are hard to use.
-
-If you say "No", nothing is counted and the app works the same. You can change your answer anytime in Me. Turning it off stops new counts and gives the app a new random ID.
+This version of the app has no internet permission. It sends us no crash reports and no usage reports. If a later version does, we will update this policy first.
 
 ## Friends' names
 
@@ -65,7 +59,7 @@ Because we hold none of your records, we cannot delete or return them for you.
 
 ## Children
 
-The app is for adults who run a stall or manage their own money. It is not directed at children under 13.
+The app is for adults (18 and over) who run a stall or manage their own money. It is not made for children.
 
 ## Changes
 
@@ -73,4 +67,6 @@ If this policy changes, the new version will be in the app's store listing with 
 
 ## Contact
 
-[TO FILL: developer name and support email]
+Share2 Money is made by [TO FILL: developer name, the same as on Google Play].
+
+Privacy questions: [TO FILL: support email]

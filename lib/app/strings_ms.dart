@@ -519,6 +519,22 @@ class WordsMs implements WordsEn {
   String get isMoneyIn => 'Ini duit masuk';
   @override
   String savedAs(String what, String amount) => 'Disimpan: $what $amount';
+
+  // Add spending, for the stall
+  @override
+  String get forMyStall => 'Untuk gerai saya';
+  @override
+  String get forMyStallHelp =>
+      'Dibayar dengan duit sendiri, bukan dari kotak. Ditolak daripada untung malam itu.';
+  @override
+  String stallCostSaved(String amount, String from) =>
+      'Disimpan sebagai kos gerai: $amount. Dikira pada malam berniaga pertama mulai $from. Jangan masukkan lagi semasa tutup gerai.';
+  @override
+  String get stallGoods => 'Barang untuk gerai';
+  @override
+  String removeCostAsk(String what) =>
+      '$what: buang kos ini? Malam lain yang berkongsi kosnya juga akan berubah.';
+
   @override
   String get undo => 'Buat asal';
   @override
@@ -726,7 +742,7 @@ class WordsMs implements WordsEn {
       'berniaga.';
   @override
   String get calendarLegend =>
-      '+ untung · − rugi · – hari rehat · • hari jadual';
+      '+ untung · − rugi · × hari rehat · • hari jadual';
   @override
   String get sellingDay => 'Hari jadual';
   @override
@@ -1374,7 +1390,7 @@ class WordsMs implements WordsEn {
   String get notPackedUp => 'Gerai belum ditutup';
   @override
   String stockWorking(String name, String cost, int nights) =>
-      '$name: $cost ÷ $nights malam';
+      nights == 1 ? '$name: $cost' : '$name: $cost ÷ $nights malam';
   @override
   String stallWorking(String result, String sales, String costs) =>
       '$result = jualan $sales − kos $costs';

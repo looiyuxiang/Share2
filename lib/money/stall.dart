@@ -92,7 +92,10 @@ class StockCharge {
   final int cost;
   final int nights;
 
-  String get working => S.stockWorking(name, rm(cost), nights);
+  /// What was bought; a cost added without a note has no name.
+  String get label => name.isEmpty ? S.stallGoods : name;
+
+  String get working => S.stockWorking(label, rm(cost), nights);
 }
 
 class StockSpread {

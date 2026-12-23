@@ -14,7 +14,7 @@ import 'calendar_screen.dart';
 import 'month_grid.dart';
 
 /// The mark a day cell shows, so colour is never the only signal:
-/// + untung, − rugi, – rest day.
+/// + untung, − rugi, × rest day.
 /// • a coming night on your jadual.
 enum StallDayMark { none, untung, rugi, even, rest, jadual }
 
@@ -70,7 +70,7 @@ AsyncValue<MonthView> stallMonthView(
         StallDayMark.untung => (colours.untung.withValues(alpha: 0.22), '+'),
         StallDayMark.rugi => (colours.rugi.withValues(alpha: 0.22), '−'),
         StallDayMark.even => (colours.mute.withValues(alpha: 0.15), '0'),
-        StallDayMark.rest => (colours.mute.withValues(alpha: 0.22), '–'),
+        StallDayMark.rest => (colours.mute.withValues(alpha: 0.22), '×'),
         StallDayMark.jadual => (null, '•'),
         StallDayMark.none => (null, ''),
       };

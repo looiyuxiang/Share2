@@ -68,10 +68,14 @@ class BigTile extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
+    this.note,
     required this.onTap,
   });
   final IconData icon;
   final String label;
+
+  /// One smaller line under the word, for a choice that needs explaining.
+  final String? note;
   final VoidCallback? onTap;
 
   static const _side = 12.0, _icon = 24.0, _space = 8.0;
@@ -97,7 +101,18 @@ class BigTile extends StatelessWidget {
         children: [
           Icon(icon, size: _icon, color: scheme.primary),
           const SizedBox(width: _space),
-          Expanded(child: Text(label)),
+          Expanded(
+            child: note == null
+                ? Text(label)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label),
+                      const SizedBox(height: 2),
+                      Text(note!, style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+          ),
         ],
       ),
     );

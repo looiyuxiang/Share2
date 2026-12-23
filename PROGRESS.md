@@ -36,6 +36,14 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Stall costs from Add spending, and Play pictures (23 Dec)
+
+- **Add spending → For my stall:** the cost comes off your first selling night from that day, and is not counted in Money too. For goods paid with your own money, not from the cash box. Saved as bought stock for 1 night, so there is no database change.
+- Pack up already says how much bought stock is counted, so it is not typed twice. **Trap:** a cost paid from the box belongs in pack up question 3, not here.
+- Bought stock can be taken out from the night's page. Before, used-up stock could not be removed.
+- Calendar: a rest day is now ×. It looked almost the same as the − of a loss.
+- **Play pictures** in `docs/play/pictures/`, made from the real screens by `tool/play_pictures.dart`. The store text now says 4 pack up questions.
+
 ### Easier Money, Calendar and Split bill (23 Dec)
 
 - **Money** shows one number, what you spent this month. The gold button is Add spending: type the amount on big number keys, then one tap on what it was for saves it, with Undo. A note, another day and "It is money in" are optional.

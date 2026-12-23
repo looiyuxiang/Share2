@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
+import '../../app/usage.dart';
 import '../../data/money_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/categories.dart';
@@ -12,6 +13,7 @@ import '../common/fields.dart';
 import '../common/money_pad.dart';
 import '../common/step_slide.dart';
 import '../common/tiles.dart';
+import '../stall/stall_book.dart';
 import 'tx_widgets.dart';
 
 /// Add spending: how much, then one tap on what it was for. That tap saves
@@ -74,6 +76,41 @@ class _AddSpendingScreenState extends ConsumerState<AddSpendingScreen> {
     }
   }
 
+  /// Stock that lasts one night: the first selling night from that day pays
+  /// for it. It is the stall's cost, so it is not in Money as well.
+  Future<void> _saveForStall() async {
+    if (_busy) return;
+    _busy = true;
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(stallRepoProvider);
+    try {
+      final id = await repo.addStock(
+        name: _note,
+        bought: _date,
+        costSen: _sen,
+        nights: 1,
+      );
+      if (!mounted) return;
+      ref.read(usageProvider).count(UsageEvent.stockAdded);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        SnackBar(
+          persist: false,
+          duration: const Duration(seconds: 8),
+          content: Text(S.stallCostSaved(rm(_sen), dayLabel(_date))),
+          action: SnackBarAction(
+            label: S.undo,
+            onPressed: () => repo.deleteStock(id),
+          ),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(S.somethingWrong)));
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> _askNote() async {
     final note = await askText(
       context,
@@ -92,6 +129,8 @@ class _AddSpendingScreenState extends ConsumerState<AddSpendingScreen> {
 
   Widget _whatPage() {
     final text = Theme.of(context).textTheme;
+    final hasStall =
+        ref.watch(stallBookProvider).value?.snap.profile.stallSetUp ?? false;
     return Scaffold(
       body: BottomActionPage(
         fromBottom: true,
@@ -136,6 +175,18 @@ class _AddSpendingScreenState extends ConsumerState<AddSpendingScreen> {
               ],
             ),
             const SizedBox(height: 16),
+            if (!_moneyIn && hasStall)
+              TileGrid(
+                oneInARow: true,
+                tiles: [
+                  BigTile(
+                    icon: Icons.storefront_outlined,
+                    label: S.forMyStall,
+                    note: S.forMyStallHelp,
+                    onTap: _saveForStall,
+                  ),
+                ],
+              ),
             TileGrid(
               tiles: [
                 for (final c in categoriesFor(
