@@ -6,6 +6,7 @@ import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/jadual.dart';
 import '../../money/stall.dart';
+import '../../money/tng_fee.dart';
 
 export '../../data/qr_rules.dart';
 
@@ -166,6 +167,41 @@ class StallBook {
 
   /// The night's QR money in: the typed total or the single payments.
   NightQr qrIn(DateTime night) => _qr[night] ?? const NightQr();
+
+  /// The TNG answer for [night]: as given before, else the same as the last
+  /// night answered. "Part of it" is a new amount every night, so then there
+  /// is none.
+  TngAnswer? tngGuess(DateTime night) {
+    final key = nightKey(night);
+    if (snap.tng[key] case final answer?) return answer;
+    final before = snap.tng.keys.where((k) => k.compareTo(key) < 0).toList()
+      ..sort();
+    final last = snap.tng[before.lastOrNull];
+    return last?.part == TngPart.part ? null : last;
+  }
+
+  /// TNG merchant money in one calendar month. A night counts in the month it
+  /// started.
+  TngMonth tngMonth(int y, int m) {
+    var collected = 0;
+    final notMarked = <DateTime, int>{};
+    for (final d in _qr.keys.toList()..sort()) {
+      final sen = qrIn(d).sen;
+      if (d.year != y || d.month != m || sen == 0) continue;
+      final answer = snap.tng[nightKey(d)];
+      if (answer != null) {
+        collected += answer.of(sen);
+      } else if (rows.containsKey(d)) {
+        // Only a night with a stall can be marked.
+        notMarked[d] = sen;
+      }
+    }
+    return TngMonth(
+      month: DateTime(y, m),
+      collected: collected,
+      notMarked: notMarked,
+    );
+  }
 
   Stall? stall(int id) {
     for (final s in snap.stalls) {

@@ -24,6 +24,7 @@ class MoneyPad extends StatefulWidget {
     this.mustFix = false,
     this.optional = false,
     this.extra,
+    this.extraMayScroll = false,
   });
 
   /// "Pack up, 1 of 4"
@@ -50,6 +51,10 @@ class MoneyPad extends StatefulWidget {
 
   /// One small question that belongs to this one, just above the amount.
   final Widget? extra;
+
+  /// At large text, [extra] scrolls with the question so the number keys stay
+  /// on the screen. Only for a question that can be left open.
+  final bool extraMayScroll;
 
   @override
   State<MoneyPad> createState() => _MoneyPadState();
@@ -180,7 +185,9 @@ class _MoneyPadState extends State<MoneyPad> {
             // Too short to pin the keys (a phone on its side): it all scrolls.
             // An extra question needs its own room.
             final extra = widget.extra == null ? 0 : 160 * scale;
-            if (box.maxHeight < 400 + 100 * scale + extra) {
+            final short = box.maxHeight < 400 + 100 * scale + extra;
+            final scrollExtra = short && widget.extraMayScroll;
+            if (short && (!scrollExtra || box.maxHeight < 400 + 100 * scale)) {
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
@@ -200,10 +207,21 @@ class _MoneyPadState extends State<MoneyPad> {
                   Expanded(
                     child: Align(
                       alignment: Alignment.topLeft,
-                      child: SingleChildScrollView(child: question),
+                      child: SingleChildScrollView(
+                        child: scrollExtra
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  question,
+                                  const SizedBox(height: 8),
+                                  widget.extra!,
+                                ],
+                              )
+                            : question,
+                      ),
                     ),
                   ),
-                  ?widget.extra,
+                  if (!scrollExtra) ?widget.extra,
                   amount,
                   keys,
                   const SizedBox(height: 12),

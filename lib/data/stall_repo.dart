@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../money/dates.dart';
 import '../money/jadual.dart';
+import '../money/tng_fee.dart';
 import 'database.dart';
 import 'qr_rules.dart';
 
@@ -17,6 +18,7 @@ class StallSnapshot {
     required this.qr,
     required this.stock,
     this.qrTotals = const {},
+    this.tng = const {},
   });
 
   final Profile profile;
@@ -33,6 +35,9 @@ class StallSnapshot {
 
   /// Night key → the QR total typed at pack up.
   final Map<String, int> qrTotals;
+
+  /// Night key → how much of its QR money was TNG. Missing = not answered.
+  final Map<String, TngAnswer> tng;
 
   bool get hasSample =>
       places.any((p) => p.sample) ||
@@ -111,9 +116,8 @@ class StallRepo {
               (s) => OrderingTerm(expression: s.id),
             ]))
             .get();
-    final resting = await (db.select(
-      db.stallNights,
-    )..where((n) => n.resting.equals(true))).get();
+    final marks = await db.select(db.stallNights).get();
+    final resting = marks.where((n) => n.resting);
     final qr = await (db.select(
       db.qrPayments,
     )..orderBy([(q) => OrderingTerm(expression: q.at)])).get();
@@ -136,6 +140,11 @@ class StallRepo {
       qrTotals: {
         for (final q in qr)
           if (q.source == qrTotalSource) q.night: q.sen,
+      },
+      tng: {
+        for (final n in marks)
+          if (TngPart.of(n.tngPart) case final part?)
+            n.night: TngAnswer(part, n.tngSen),
       },
       stock: stock,
     );
@@ -248,6 +257,7 @@ class StallRepo {
     required int cashForSuppliesSen,
     required bool feeFromBox,
     required int goodsCostSen,
+    TngAnswer? tng,
     required DateTime now,
   }) => db.transaction(() async {
     final row = db.select(db.stalls)..where((s) => s.id.equals(stallId));
@@ -262,15 +272,39 @@ class StallRepo {
       ),
     );
     await setQrTotal(night, qrTotalSen);
+    if (tng != null) await setTng(night, tng);
   });
 
   /// Saves every field of a stall, for fixing a night later. Without a
   /// [qrTotalSen] the night's QR total stays as it is.
-  Future<void> updateStall(Stall s, {int? qrTotalSen}) =>
+  Future<void> updateStall(Stall s, {int? qrTotalSen, TngAnswer? tng}) =>
       db.transaction(() async {
         await db.update(db.stalls).replace(s);
         if (qrTotalSen != null) await setQrTotal(s.night, qrTotalSen);
+        if (tng != null) await setTng(s.night, tng);
       });
+
+  /// How much of the night's QR money was TNG. A rest-day mark stays.
+  Future<void> setTng(String night, TngAnswer a) => db
+      .into(db.stallNights)
+      .insertOnConflictUpdate(
+        StallNightsCompanion.insert(
+          night: night,
+          tngPart: Value(a.part.name),
+          tngSen: Value(a.part == TngPart.part ? a.sen : 0),
+        ),
+      );
+
+  /// A night with no stall left keeps only its rest-day mark.
+  Future<void> _clearLooseTng() =>
+      (db.update(db.stallNights)..where(
+            (n) => n.night.isNotInQuery(
+              db.selectOnly(db.stalls)..addColumns([db.stalls.night]),
+            ),
+          ))
+          .write(
+            const StallNightsCompanion(tngPart: Value(''), tngSen: Value(0)),
+          );
 
   /// The one QR total of a night, in place of an earlier one. Nothing is kept
   /// when it says no more than the single payments already do.
@@ -318,6 +352,7 @@ class StallRepo {
             (q) => q.night.equals(row.night) & q.source.equals(qrTotalSource),
           ))
           .go();
+      await _clearLooseTng();
     }
   });
 
@@ -424,6 +459,7 @@ class StallRepo {
     await (db.delete(db.stockBuys)..where((s) => s.sample.equals(true))).go();
     await (db.delete(db.stalls)..where((s) => s.sample.equals(true))).go();
     await (db.delete(db.stallNights)..where((n) => n.sample.equals(true))).go();
+    await _clearLooseTng();
     // A sample place your own nights used becomes yours; the rest go.
     final used =
         await (db.selectOnly(db.stalls, distinct: true)

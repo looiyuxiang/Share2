@@ -45,7 +45,8 @@ class Places extends Table {
   BoolColumn get sample => boolean().withDefault(const Constant(false))();
 }
 
-/// Only for nights marked "Not selling". Stall rows on that night are kept.
+/// What belongs to a whole night, not to one stall: marked "Not selling"
+/// (stall rows on that night are kept), and how much QR money was TNG.
 class StallNights extends Table {
   TextColumn get night => text()();
   BoolColumn get resting => boolean().withDefault(const Constant(false))();
@@ -56,6 +57,11 @@ class StallNights extends Table {
 
   /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v10).
   TextColumn get restReason => text().withDefault(const Constant(''))();
+
+  /// How much of the night's QR money came through a TNG merchant QR: 'none',
+  /// 'all', 'part' ([tngSen] of it), or '' (not answered) (v13).
+  TextColumn get tngPart => text().withDefault(const Constant(''))();
+  IntColumn get tngSen => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {night};

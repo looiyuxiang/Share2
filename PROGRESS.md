@@ -36,6 +36,16 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### TNG fee counter (27 Dec)
+
+- **From 1 January 2027 TNG takes 0.5%** of the money a TNG merchant QR collects. RM4,000.00 or less in a month: all of it is paid back by the 20th of the next month. Above that, the fee is on the whole month ([Malay Mail](https://www.malaymail.com/news/tech-gadgets/2026/12/14/will-you-pay-more-to-scan-a-tng-ewallet-qr-code-from-jan-1-2027-no-the-merchant-does/247160)). RM4,100.00 × 0.5% = RM20.50.
+- **Pack up → QR money** asks how much of it was TNG merchant QR: None, All of it, or Part of it. None and All are remembered for the next night. It can be left open, so pack up is still four questions.
+- **Stall → Nights, report and stock → TNG fee counter** shows the month's TNG money out of RM4,000.00, the fee, the refund and what you pay, with the working. Nights not marked are listed, to open and mark. From RM3,200.00 a line shows on Stall too.
+- **The fee is not taken off the profit.** It is only known at the end of the month, and we don't know yet if TNG's own totals are before or after the fee. Check a real January screenshot, then decide.
+- A night counts in the month it started, so a payment after midnight on the last night of a month can land in the wrong month.
+- **Database version 13:** `stall_nights` gets `tng_part` and `tng_sen`. Old nights start as not marked.
+- To check: a real phone, and the new words with a BM and a Chinese speaker.
+
 ### SST on the food only (27 Dec)
 
 - **Typed rates in Split bill charged SST on food + service charge.** Customs' food and beverage guide (question 8) says service charge is not subject to service tax. RM100.00 food with 10% service and 6% SST is now RM100.00 + RM10.00 + RM6.00 = **RM116.00**, not RM116.60. The sample receipt and the help text in all three languages are fixed too.
