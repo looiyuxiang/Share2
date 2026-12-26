@@ -887,7 +887,7 @@ class WordsZh implements WordsEn {
   @override
   String get chargesHowAmounts => '按每个人吃了多少来分。';
   @override
-  String get chargesHowRates => '服务费按食物算，SST 按食物 + 服务费算。';
+  String get chargesHowRates => '服务费和 SST 都只按食物价钱算。';
   @override
   String get rateHint => '请输入百分比，例如 6 或 10';
   @override

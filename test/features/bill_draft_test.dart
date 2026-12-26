@@ -223,19 +223,16 @@ void main() {
   });
 
   group('sample receipt', () {
-    test(
-      'matches the old HTML sample: RM75.00 + RM7.50 + RM4.95 = RM87.45',
-      () {
-        final t = sampleTotals();
-        expect((t.food, t.service, t.sst, t.total), (7500, 750, 495, 8745));
-        final d = withSample(BillDraft.fresh(''));
-        expect(d.title, 'Restoran Ali Maju');
-        expect(d.items, hasLength(5));
-        expect(d.mode, ChargeMode.amounts);
-        expect(d.split.billTotal, 8745);
-        expect(d.canSave, isFalse);
-      },
-    );
+    test('adds up: RM75.00 + 10% RM7.50 + 6% of RM75.00 RM4.50 = RM87.00', () {
+      final t = sampleTotals();
+      expect((t.food, t.service, t.sst, t.total), (7500, 750, 450, 8700));
+      final d = withSample(BillDraft.fresh(''));
+      expect(d.title, 'Restoran Ali Maju');
+      expect(d.items, hasLength(5));
+      expect(d.mode, ChargeMode.amounts);
+      expect(d.split.billTotal, 8700);
+      expect(d.canSave, isFalse);
+    });
 
     test('tapped by two: shares add up to the receipt and you never lose', () {
       var d = withSample(BillDraft.fresh('')).addPerson('Ali');
@@ -249,10 +246,10 @@ void main() {
       expect(d.canSave, isTrue);
       final s = d.split;
       final shares = {for (final p in s.shares) p.personId: p.sen};
-      // Exact: Ali 2200 × 8745 ÷ 7500 = 2565.2; you 5300 × 8745 ÷ 7500 = 6179.8.
-      expect(shares, {meId: 6179, ali(d): 2566});
-      expect(s.sharesTotal, 8745);
-      expect(d.receiptCheck, 'Receipt total RM87.45 matches the bill.');
+      // Exact: Ali 2200 × 8700 ÷ 7500 = 2552; you 5300 × 8700 ÷ 7500 = 6148.
+      expect(shares, {meId: 6148, ali(d): 2552});
+      expect(s.sharesTotal, 8700);
+      expect(d.receiptCheck, 'Receipt total RM87.00 matches the bill.');
     });
 
     test('a different printed total is pointed out', () {
@@ -263,12 +260,12 @@ void main() {
     });
   });
 
-  test('rates: 10% service then 6% SST on food + service', () {
+  test('rates: 10% service then 6% SST, both on the food', () {
     final d = BillDraft.fresh('')
         .addItem(name: 'Mee', priceSen: 1000)
         .copyWith(mode: ChargeMode.rates, serviceBp: 1000, sstBp: 600);
     expect(d.split.service, 100);
-    expect(d.split.sst, 66);
+    expect(d.split.sst, 60);
   });
 
   test('start over keeps your friends, drops the items', () {

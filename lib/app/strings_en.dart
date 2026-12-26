@@ -548,7 +548,7 @@ class WordsEn {
   String get receiptTotal => 'Total printed on the receipt';
   String get chargesHowAmounts => 'Shared by how much each person ate.';
   String get chargesHowRates =>
-      'Service charge on the food, then SST on food + service charge.';
+      'Service charge and SST are both worked out on the food only.';
   String get rateHint => 'Type a rate like 6 or 10';
   String get whoPaid => 'Who paid the bill?';
   String receiptMatches(String total) =>

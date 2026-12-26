@@ -36,6 +36,12 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### SST on the food only (27 Dec)
+
+- **Typed rates in Split bill charged SST on food + service charge.** Customs' food and beverage guide (question 8) says service charge is not subject to service tax. RM100.00 food with 10% service and 6% SST is now RM100.00 + RM10.00 + RM6.00 = **RM116.00**, not RM116.60. The sample receipt and the help text in all three languages are fixed too.
+- Amounts copied from a receipt are kept as printed, also when a shop works out SST another way. Saved bills keep the amounts they were saved with. No database change.
+- To check: alcohol is taxed at 8%, and one rate covers the whole bill. With alcohol, copy the printed SST.
+
 ### Says why before "Alarms & reminders" (24 Dec)
 
 - Turning the closing reminder on now explains why Android's page opens, with Not now and Open settings. Not now keeps the reminder, but Android may ring it late.

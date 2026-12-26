@@ -966,8 +966,7 @@ class WordsMs implements WordsEn {
       'Dibahagi ikut banyak mana setiap orang makan.';
   @override
   String get chargesHowRates =>
-      'Caj perkhidmatan atas makanan, kemudian SST atas makanan + caj '
-      'perkhidmatan.';
+      'Caj perkhidmatan dan SST dikira atas harga makanan sahaja.';
   @override
   String get rateHint => 'Taip kadar seperti 6 atau 10';
   @override

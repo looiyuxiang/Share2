@@ -59,11 +59,14 @@ class BillCharges {
   final int? serviceSen;
   final int? sstSen;
 
-  /// Worked out once for the whole bill. SST is charged on food + service.
+  /// Worked out once for the whole bill. SST is charged on the
+  /// food only: Customs' food and beverage guide (question 8) says service
+  /// charge is not subject to service tax. A shop that prints another SST
+  /// amount is entered as amounts.
   ({int service, int sst}) forFood(int foodSen) {
     if (serviceSen != null) return (service: serviceSen!, sst: sstSen!);
     final service = percentOf(foodSen, serviceBp);
-    return (service: service, sst: percentOf(foodSen + service, sstBp));
+    return (service: service, sst: percentOf(foodSen, sstBp));
   }
 }
 

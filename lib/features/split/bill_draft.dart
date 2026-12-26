@@ -342,11 +342,11 @@ const sampleItems = [
 const sampleServiceBp = 1000; // 10%
 const sampleSstBp = 600; // 6%
 
-/// The receipt prints service charge on food and SST on food + service.
+/// The receipt prints service charge on food and SST on food.
 ({int food, int service, int sst, int total}) sampleTotals() {
   final food = sampleItems.fold(0, (a, x) => a + x.$2 * x.$3);
   final service = percentOf(food, sampleServiceBp);
-  final sst = percentOf(food + service, sampleSstBp);
+  final sst = percentOf(food, sampleSstBp);
   return (food: food, service: service, sst: sst, total: food + service + sst);
 }
 
