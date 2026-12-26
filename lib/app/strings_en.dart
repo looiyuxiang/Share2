@@ -548,7 +548,7 @@ class WordsEn {
   String get receiptTotal => 'Total printed on the receipt';
   String get chargesHowAmounts => 'Shared by how much each person ate.';
   String get chargesHowRates =>
-      'Service charge on the food, then SST on food + service charge.';
+      'Service charge and SST are both worked out on the food only.';
   String get rateHint => 'Type a rate like 6 or 10';
   String get whoPaid => 'Who paid the bill?';
   String receiptMatches(String total) =>
@@ -1011,4 +1011,35 @@ class WordsEn {
   String get keepPackingUp => 'Keep packing up';
   String get addThisNight => 'Add this night';
   String get needPlaceName => 'Give the place a name';
+
+  // TNG fee counter
+  String get tngTitle => 'TNG fee counter';
+  String get tngHint => 'TNG merchant QR money and the 0.5% fee';
+  String tngThisMonth(String sum, String limit) =>
+      'TNG this month: $sum of $limit';
+  String get tngAsk => 'How much of it was TNG merchant QR?';
+  String get tngNone => 'None';
+  String get tngAll => 'All of it';
+  String get tngPart => 'Part of it';
+  String tngPartOf(String sum) => 'Part: $sum';
+  String get tngPartAsk => 'How much was TNG?';
+  String get tngPartHelp =>
+      'Only money paid to your TNG merchant QR. Leave out your bank\'s QR and your personal QR.';
+  String tngTooMuch(String sum) =>
+      'The TNG part ($sum) can\'t be more than all the QR money.';
+  String get tngCollected => 'Through your TNG merchant QR';
+  String tngOfLimit(String limit) => 'of $limit';
+  String tngLeft(String left, String limit) =>
+      '$left more until $limit. Up to there, the whole fee is paid back.';
+  String tngOver(String limit) =>
+      'Over $limit, so there is no refund. The fee is on the whole month, the first $limit too.';
+  String get tngNoFeeYet =>
+      'No fee for this month. It starts on 1 January 2027.';
+  String get tngFee => 'Fee TNG takes';
+  String tngRefund(String day) => 'Paid back by $day';
+  String get tngCost => 'You pay';
+  String tngNotMarked(int n, String sum) =>
+      '$n night${n == 1 ? '' : 's'} with $sum QR money not marked as TNG or not, so not counted here. Open the night, tap the stall and choose.';
+  String get tngNotes =>
+      'This is an estimate from the numbers you type. TNG rounds the fee on each payment, so its number can differ by a few sen. The fee is not taken off your profit in this app. Money paid to a bank\'s QR is not counted here.';
 }

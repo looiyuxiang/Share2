@@ -52,27 +52,28 @@ void main() {
     await tapText(tester, S.seeShares);
     expect(find.text(S.whoPaysWhat), findsOneWidget);
     // Every line of the working shows without a tap, and the total.
-    // Ali: RM12.00 + RM10.00 + RM22.00 ÷ RM75.00 × RM12.45 + a sen.
+    // Ali: RM12.00 + RM10.00 + RM22.00 ÷ RM75.00 × RM12.00.
     expect(find.text('Nasi Lemak Ayam: 1 × RM12.00'), findsOneWidget);
     expect(
-      find.text('Service charge + SST: RM22.00 ÷ RM75.00 food × RM12.45'),
+      find.text('Service charge + SST: RM22.00 ÷ RM75.00 food × RM12.00'),
       findsOneWidget,
     );
     expect(find.text(S.paysYou), findsOneWidget);
-    expect(find.text('RM25.66'), findsNWidgets(2)); // Ali, and Ali's total
+    expect(find.text('RM25.52'), findsNWidgets(2)); // Ali, and Ali's total
     await scrollTo(tester, find.text(S.youPaidTheBill));
-    expect(find.text('RM61.79'), findsWidgets); // me, the payer
+    expect(find.text('RM61.48'), findsWidgets); // me, the payer
     await scrollTo(
       tester,
-      find.text('Receipt total RM87.45 matches the bill.'),
+      find.text('Receipt total RM87.00 matches the bill.'),
     );
-    expect(find.text(S.roundingNote), findsOneWidget);
+    // Both shares come out in whole sen, so there is no rounding to explain.
+    expect(find.text(S.roundingNote), findsNothing);
 
     await tapText(tester, S.saveBill);
     expect(find.text(S.billSaved), findsOneWidget);
     expect(find.text(S.sendTo('Ali')), findsOneWidget);
     expect(
-      find.text('0 of 1 paid back · RM25.66 still owed to you'),
+      find.text('0 of 1 paid back · RM25.52 still owed to you'),
       findsOneWidget,
     );
     expect(find.textContaining(S.youPaid), findsWidgets);
@@ -83,7 +84,7 @@ void main() {
     await tester.tap(find.text(S.tabMoney));
     await settle(tester);
     expect(find.text(S.friendsOweYou), findsOneWidget);
-    expect(find.text('RM25.66'), findsOneWidget);
+    expect(find.text('RM25.52'), findsOneWidget);
 
     // Mark Ali paid from the bill.
     await tapText(tester, S.friendsOweYou);

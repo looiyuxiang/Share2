@@ -9,12 +9,14 @@ import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
 import '../../money/stall.dart';
+import '../../money/tng_fee.dart';
 import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import '../common/money_pad.dart';
 import 'night_lines.dart';
 import 'stall_book.dart';
 import 'stall_sheets.dart';
+import 'tng_choice.dart';
 
 /// Opens pack up. With two or more stalls open it asks which one first.
 Future<void> openPackUp(BuildContext context, StallBook book) async {
@@ -113,6 +115,7 @@ class _PackUpState extends ConsumerState<_PackUp>
     _textOf(widget.stall.goodsCostSen == 0 ? null : widget.stall.goodsCostSen),
   ];
   late bool _feeFromBox = widget.book.feeFromBoxGuess(widget.stall);
+  late TngAnswer? _tng = widget.book.tngGuess(_night);
 
   static String _textOf(int? sen) => sen == null ? '' : senText(sen);
 
@@ -228,6 +231,7 @@ class _PackUpState extends ConsumerState<_PackUp>
             cashForSuppliesSen: sen(_paid),
             feeFromBox: _feeFromBox && widget.stall.feeSen > 0,
             goodsCostSen: sen(_goods),
+            tng: _tng,
             now: ref.read(clockProvider)(),
           );
       if (!mounted) return;
@@ -256,6 +260,7 @@ class _PackUpState extends ConsumerState<_PackUp>
     bool mustFix = false,
     bool optional = true,
     Widget? extra,
+    bool extraMayScroll = false,
   }) => MoneyPad(
     key: ValueKey(_step),
     step: S.packUpStep(_step + 1),
@@ -268,6 +273,7 @@ class _PackUpState extends ConsumerState<_PackUp>
     mustFix: mustFix,
     optional: optional,
     extra: extra,
+    extraMayScroll: extraMayScroll,
     onBack: () => _back(),
     onNext: (_) => onNext(),
   );
@@ -299,9 +305,15 @@ class _PackUpState extends ConsumerState<_PackUp>
             : S.qrAskHelp,
         nextLabel: (sen) => sen == 0 ? S.noQrTonight : S.next,
         // The payments already added are real money, so they are the least.
-        warning: (sen) =>
-            sen < had.payments ? S.qrTooLow(rm(had.payments)) : null,
+        warning: (sen) => sen < had.payments
+            ? S.qrTooLow(rm(had.payments))
+            : tngTooMuch(_tng, sen),
         mustFix: true,
+        extra: TngChoice(
+          value: _tng,
+          onChanged: (a) => setState(() => _tng = a),
+        ),
+        extraMayScroll: true,
         onNext: () => _go(_paid),
       ),
       _paid => _pad(

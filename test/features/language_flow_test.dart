@@ -87,6 +87,8 @@ Future<void> tour(
   await look('Stall, more');
   await visit(S.report);
   await visit(S.paymentsToCheck(1));
+  await tapText(tester, S.stallMore);
+  await visit(S.tngTitle);
   await tapTab(tester, S.tabMoney);
   await look('Money');
   await visit(S.seeAll);

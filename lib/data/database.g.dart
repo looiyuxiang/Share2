@@ -1020,8 +1020,37 @@ class $StallNightsTable extends StallNights
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _tngPartMeta = const VerificationMeta(
+    'tngPart',
+  );
   @override
-  List<GeneratedColumn> get $columns => [night, resting, sample, restReason];
+  late final GeneratedColumn<String> tngPart = GeneratedColumn<String>(
+    'tng_part',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _tngSenMeta = const VerificationMeta('tngSen');
+  @override
+  late final GeneratedColumn<int> tngSen = GeneratedColumn<int>(
+    'tng_sen',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    night,
+    resting,
+    sample,
+    restReason,
+    tngPart,
+    tngSen,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1060,6 +1089,18 @@ class $StallNightsTable extends StallNights
         restReason.isAcceptableOrUnknown(data['rest_reason']!, _restReasonMeta),
       );
     }
+    if (data.containsKey('tng_part')) {
+      context.handle(
+        _tngPartMeta,
+        tngPart.isAcceptableOrUnknown(data['tng_part']!, _tngPartMeta),
+      );
+    }
+    if (data.containsKey('tng_sen')) {
+      context.handle(
+        _tngSenMeta,
+        tngSen.isAcceptableOrUnknown(data['tng_sen']!, _tngSenMeta),
+      );
+    }
     return context;
   }
 
@@ -1085,6 +1126,14 @@ class $StallNightsTable extends StallNights
         DriftSqlType.string,
         data['${effectivePrefix}rest_reason'],
       )!,
+      tngPart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tng_part'],
+      )!,
+      tngSen: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tng_sen'],
+      )!,
     );
   }
 
@@ -1104,11 +1153,18 @@ class StallNight extends DataClass implements Insertable<StallNight> {
 
   /// Why you rested: 'hujan', 'takBuka', or '' (no reason given) (v10).
   final String restReason;
+
+  /// How much of the night's QR money came through a TNG merchant QR: 'none',
+  /// 'all', 'part' ([tngSen] of it), or '' (not answered) (v13).
+  final String tngPart;
+  final int tngSen;
   const StallNight({
     required this.night,
     required this.resting,
     required this.sample,
     required this.restReason,
+    required this.tngPart,
+    required this.tngSen,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1117,6 +1173,8 @@ class StallNight extends DataClass implements Insertable<StallNight> {
     map['resting'] = Variable<bool>(resting);
     map['sample'] = Variable<bool>(sample);
     map['rest_reason'] = Variable<String>(restReason);
+    map['tng_part'] = Variable<String>(tngPart);
+    map['tng_sen'] = Variable<int>(tngSen);
     return map;
   }
 
@@ -1126,6 +1184,8 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       resting: Value(resting),
       sample: Value(sample),
       restReason: Value(restReason),
+      tngPart: Value(tngPart),
+      tngSen: Value(tngSen),
     );
   }
 
@@ -1139,6 +1199,8 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       resting: serializer.fromJson<bool>(json['resting']),
       sample: serializer.fromJson<bool>(json['sample']),
       restReason: serializer.fromJson<String>(json['restReason']),
+      tngPart: serializer.fromJson<String>(json['tngPart']),
+      tngSen: serializer.fromJson<int>(json['tngSen']),
     );
   }
   @override
@@ -1149,6 +1211,8 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       'resting': serializer.toJson<bool>(resting),
       'sample': serializer.toJson<bool>(sample),
       'restReason': serializer.toJson<String>(restReason),
+      'tngPart': serializer.toJson<String>(tngPart),
+      'tngSen': serializer.toJson<int>(tngSen),
     };
   }
 
@@ -1157,11 +1221,15 @@ class StallNight extends DataClass implements Insertable<StallNight> {
     bool? resting,
     bool? sample,
     String? restReason,
+    String? tngPart,
+    int? tngSen,
   }) => StallNight(
     night: night ?? this.night,
     resting: resting ?? this.resting,
     sample: sample ?? this.sample,
     restReason: restReason ?? this.restReason,
+    tngPart: tngPart ?? this.tngPart,
+    tngSen: tngSen ?? this.tngSen,
   );
   StallNight copyWithCompanion(StallNightsCompanion data) {
     return StallNight(
@@ -1171,6 +1239,8 @@ class StallNight extends DataClass implements Insertable<StallNight> {
       restReason: data.restReason.present
           ? data.restReason.value
           : this.restReason,
+      tngPart: data.tngPart.present ? data.tngPart.value : this.tngPart,
+      tngSen: data.tngSen.present ? data.tngSen.value : this.tngSen,
     );
   }
 
@@ -1180,13 +1250,16 @@ class StallNight extends DataClass implements Insertable<StallNight> {
           ..write('night: $night, ')
           ..write('resting: $resting, ')
           ..write('sample: $sample, ')
-          ..write('restReason: $restReason')
+          ..write('restReason: $restReason, ')
+          ..write('tngPart: $tngPart, ')
+          ..write('tngSen: $tngSen')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(night, resting, sample, restReason);
+  int get hashCode =>
+      Object.hash(night, resting, sample, restReason, tngPart, tngSen);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1194,7 +1267,9 @@ class StallNight extends DataClass implements Insertable<StallNight> {
           other.night == this.night &&
           other.resting == this.resting &&
           other.sample == this.sample &&
-          other.restReason == this.restReason);
+          other.restReason == this.restReason &&
+          other.tngPart == this.tngPart &&
+          other.tngSen == this.tngSen);
 }
 
 class StallNightsCompanion extends UpdateCompanion<StallNight> {
@@ -1202,12 +1277,16 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
   final Value<bool> resting;
   final Value<bool> sample;
   final Value<String> restReason;
+  final Value<String> tngPart;
+  final Value<int> tngSen;
   final Value<int> rowid;
   const StallNightsCompanion({
     this.night = const Value.absent(),
     this.resting = const Value.absent(),
     this.sample = const Value.absent(),
     this.restReason = const Value.absent(),
+    this.tngPart = const Value.absent(),
+    this.tngSen = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StallNightsCompanion.insert({
@@ -1215,6 +1294,8 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
     this.resting = const Value.absent(),
     this.sample = const Value.absent(),
     this.restReason = const Value.absent(),
+    this.tngPart = const Value.absent(),
+    this.tngSen = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : night = Value(night);
   static Insertable<StallNight> custom({
@@ -1222,6 +1303,8 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
     Expression<bool>? resting,
     Expression<bool>? sample,
     Expression<String>? restReason,
+    Expression<String>? tngPart,
+    Expression<int>? tngSen,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1229,6 +1312,8 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
       if (resting != null) 'resting': resting,
       if (sample != null) 'sample': sample,
       if (restReason != null) 'rest_reason': restReason,
+      if (tngPart != null) 'tng_part': tngPart,
+      if (tngSen != null) 'tng_sen': tngSen,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1238,6 +1323,8 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
     Value<bool>? resting,
     Value<bool>? sample,
     Value<String>? restReason,
+    Value<String>? tngPart,
+    Value<int>? tngSen,
     Value<int>? rowid,
   }) {
     return StallNightsCompanion(
@@ -1245,6 +1332,8 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
       resting: resting ?? this.resting,
       sample: sample ?? this.sample,
       restReason: restReason ?? this.restReason,
+      tngPart: tngPart ?? this.tngPart,
+      tngSen: tngSen ?? this.tngSen,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1264,6 +1353,12 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
     if (restReason.present) {
       map['rest_reason'] = Variable<String>(restReason.value);
     }
+    if (tngPart.present) {
+      map['tng_part'] = Variable<String>(tngPart.value);
+    }
+    if (tngSen.present) {
+      map['tng_sen'] = Variable<int>(tngSen.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1277,6 +1372,8 @@ class StallNightsCompanion extends UpdateCompanion<StallNight> {
           ..write('resting: $resting, ')
           ..write('sample: $sample, ')
           ..write('restReason: $restReason, ')
+          ..write('tngPart: $tngPart, ')
+          ..write('tngSen: $tngSen, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6984,6 +7081,8 @@ typedef $$StallNightsTableCreateCompanionBuilder =
       Value<bool> resting,
       Value<bool> sample,
       Value<String> restReason,
+      Value<String> tngPart,
+      Value<int> tngSen,
       Value<int> rowid,
     });
 typedef $$StallNightsTableUpdateCompanionBuilder =
@@ -6992,6 +7091,8 @@ typedef $$StallNightsTableUpdateCompanionBuilder =
       Value<bool> resting,
       Value<bool> sample,
       Value<String> restReason,
+      Value<String> tngPart,
+      Value<int> tngSen,
       Value<int> rowid,
     });
 
@@ -7021,6 +7122,16 @@ class $$StallNightsTableFilterComposer
 
   ColumnFilters<String> get restReason => $composableBuilder(
     column: $table.restReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tngPart => $composableBuilder(
+    column: $table.tngPart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tngSen => $composableBuilder(
+    column: $table.tngSen,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7053,6 +7164,16 @@ class $$StallNightsTableOrderingComposer
     column: $table.restReason,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tngPart => $composableBuilder(
+    column: $table.tngPart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tngSen => $composableBuilder(
+    column: $table.tngSen,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$StallNightsTableAnnotationComposer
@@ -7077,6 +7198,12 @@ class $$StallNightsTableAnnotationComposer
     column: $table.restReason,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get tngPart =>
+      $composableBuilder(column: $table.tngPart, builder: (column) => column);
+
+  GeneratedColumn<int> get tngSen =>
+      $composableBuilder(column: $table.tngSen, builder: (column) => column);
 }
 
 class $$StallNightsTableTableManager
@@ -7114,12 +7241,16 @@ class $$StallNightsTableTableManager
                 Value<bool> resting = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
                 Value<String> restReason = const Value.absent(),
+                Value<String> tngPart = const Value.absent(),
+                Value<int> tngSen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StallNightsCompanion(
                 night: night,
                 resting: resting,
                 sample: sample,
                 restReason: restReason,
+                tngPart: tngPart,
+                tngSen: tngSen,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7128,12 +7259,16 @@ class $$StallNightsTableTableManager
                 Value<bool> resting = const Value.absent(),
                 Value<bool> sample = const Value.absent(),
                 Value<String> restReason = const Value.absent(),
+                Value<String> tngPart = const Value.absent(),
+                Value<int> tngSen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StallNightsCompanion.insert(
                 night: night,
                 resting: resting,
                 sample: sample,
                 restReason: restReason,
+                tngPart: tngPart,
+                tngSen: tngSen,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../money/sen.dart';
 import '../../money/stall.dart';
+import '../../money/tng_fee.dart';
 import '../common/fields.dart';
 import 'stall_book.dart';
 import 'stock_sheet.dart';
@@ -25,6 +28,8 @@ class _StallMore extends ConsumerWidget {
     final book = ref.watch(stallBookProvider).value;
     if (book == null) return const SizedBox();
     final toCheck = book.toCheck().length;
+    final today = nightDateFor(ref.watch(clockProvider)());
+    final tng = book.tngMonth(today.year, today.month);
 
     void open(String path) {
       Navigator.of(context).pop();
@@ -76,6 +81,14 @@ class _StallMore extends ConsumerWidget {
           S.qrPayments,
           () => open('/stall/qr'),
           note: toCheck > 0 ? S.paymentsToCheck(toCheck) : null,
+        ),
+        item(
+          Icons.percent,
+          S.tngTitle,
+          () => open('/stall/tng'),
+          note: tng.collected > 0
+              ? S.tngThisMonth(rm(tng.collected), rm(tngFreeLimitSen))
+              : S.tngHint,
         ),
         item(
           Icons.qr_code,

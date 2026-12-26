@@ -78,7 +78,8 @@ void main() {
   group('payer never loses (decision A)', () {
     // In the HTML, service charge and SST rounded per person left the payer
     // 2 sen short on this bill: shares 3502 + 3186 + 2870 + 2555 = RM121.13
-    // against a bill of RM121.15 (found by running split.html in Node).
+    // against a bill of RM121.15 (found by running split.html in Node, which
+    // also charged SST on the service charge; the bill is RM120.52 here).
     const prices = [3004, 2733, 2462, 2191];
     final items = [
       for (var i = 0; i < 4; i++)
@@ -94,29 +95,29 @@ void main() {
     test('charges are worked out once for the whole bill', () {
       expect(s.food, 10390);
       expect(s.service, 1039);
-      expect(s.sst, 686); // 6% of RM114.29 = RM6.8574
-      expect(s.billTotal, 12115);
+      expect(s.sst, 623); // 6% of RM103.90 food = RM6.234, not of the service
+      expect(s.billTotal, 12052);
       expect(
         s.working,
-        'Bill RM121.15 = food RM103.90 + service charge RM10.39 + SST RM6.86',
+        'Bill RM120.52 = food RM103.90 + service charge RM10.39 + SST RM6.23',
       );
     });
 
     test('shares add up to the bill and the payer pays exact rounded down', () {
-      final f = BigInt.from(10390), bill = BigInt.from(12115);
+      final f = BigInt.from(10390), bill = BigInt.from(12052);
       expectFair(s, 'p0', {
         for (var i = 0; i < 4; i++)
           'p$i': Rational(BigInt.from(prices[i]) * bill, f),
       });
-      // exact: 3502.74, 3186.75, 2870.75, 2554.76
-      expect(amounts(s), {'p0': 3502, 'p1': 3187, 'p2': 2871, 'p3': 2555});
+      // exact: 3484.53, 3170.17, 2855.82, 2541.48
+      expect(amounts(s), {'p0': 3484, 'p1': 3170, 'p2': 2856, 'p3': 2542});
     });
 
     test('working shows the charge share and the rounding', () {
       final p1 = s.shares[1];
       expect(p1.lines.map((l) => l.toString()), [
         'Item 1: 1 × RM27.33: RM27.33',
-        'Service charge + SST: RM27.33 ÷ RM103.90 food × RM17.25: RM4.54',
+        'Service charge + SST: RM27.33 ÷ RM103.90 food × RM16.62: RM4.37',
       ]);
       final p0 = s.shares[0];
       expect(p0.lines.last.label, 'Rounding (payer never loses)');
@@ -171,6 +172,17 @@ void main() {
     );
     expect(s.billTotal, 1061);
     expect(amounts(s), {'x': 531, 'y': 530});
+  });
+
+  test('SST is on the food only, never on the service charge', () {
+    // RM100.00 + 10% service RM10.00 + 6% SST RM6.00 = RM116.00.
+    const rates = BillCharges.rates(serviceBp: 1000, sstBp: 600);
+    expect(rates.forFood(10000), (service: 1000, sst: 600));
+    // The service charge makes no difference to the SST.
+    expect(const BillCharges.rates(sstBp: 600).forFood(10000).sst, 600);
+    // Amounts printed on the receipt are kept as they are.
+    const printed = BillCharges.amounts(service: 1000, sst: 660);
+    expect(printed.forFood(10000), (service: 1000, sst: 660));
   });
 
   test('more taps than units is refused', () {

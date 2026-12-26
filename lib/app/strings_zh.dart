@@ -887,7 +887,7 @@ class WordsZh implements WordsEn {
   @override
   String get chargesHowAmounts => '按每个人吃了多少来分。';
   @override
-  String get chargesHowRates => '服务费按食物算，SST 按食物 + 服务费算。';
+  String get chargesHowRates => '服务费和 SST 都只按食物价钱算。';
   @override
   String get rateHint => '请输入百分比，例如 6 或 10';
   @override
@@ -1524,4 +1524,50 @@ class WordsZh implements WordsEn {
   String get addThisNight => '添加这一晚';
   @override
   String get needPlaceName => '请填地点名称';
+
+  @override
+  String get tngTitle => 'TNG 手续费计数';
+  @override
+  String get tngHint => 'TNG 商家 QR 收入和 0.5% 手续费';
+  @override
+  String tngThisMonth(String sum, String limit) => 'TNG 本月：$sum / $limit';
+  @override
+  String get tngAsk => '其中多少是 TNG 商家 QR 收的？';
+  @override
+  String get tngNone => '没有';
+  @override
+  String get tngAll => '全部';
+  @override
+  String get tngPart => '一部分';
+  @override
+  String tngPartOf(String sum) => '一部分：$sum';
+  @override
+  String get tngPartAsk => 'TNG 收了多少？';
+  @override
+  String get tngPartHelp => '只填付到你的 TNG 商家 QR 的钱，不包括银行 QR 和个人 QR。';
+  @override
+  String tngTooMuch(String sum) => 'TNG 的部分（$sum）不能多过全部 QR 收入。';
+  @override
+  String get tngCollected => '经你的 TNG 商家 QR 收的钱';
+  @override
+  String tngOfLimit(String limit) => '上限 $limit';
+  @override
+  String tngLeft(String left, String limit) =>
+      '离 $limit 还有 $left。不超过这个数，手续费全部退回。';
+  @override
+  String tngOver(String limit) => '超过 $limit，所以不退手续费。整个月都要算，包括前面的 $limit。';
+  @override
+  String get tngNoFeeYet => '这个月没有手续费。2027 年 1 月 1 日才开始。';
+  @override
+  String get tngFee => 'TNG 收的手续费';
+  @override
+  String tngRefund(String day) => '$day 或之前退回';
+  @override
+  String get tngCost => '你要付';
+  @override
+  String tngNotMarked(int n, String sum) =>
+      '有 $n 晚共 $sum 的 QR 收入还没标明是不是 TNG，所以没算进来。打开那一晚，点摊位再选。';
+  @override
+  String get tngNotes =>
+      '这是按你填的数字估算的。TNG 每笔付款分开四舍五入，所以可能差几分钱。这个应用没有从赚的钱里扣掉手续费。付到银行 QR 的钱不算在这里。';
 }

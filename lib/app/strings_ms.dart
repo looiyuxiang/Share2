@@ -966,8 +966,7 @@ class WordsMs implements WordsEn {
       'Dibahagi ikut banyak mana setiap orang makan.';
   @override
   String get chargesHowRates =>
-      'Caj perkhidmatan atas makanan, kemudian SST atas makanan + caj '
-      'perkhidmatan.';
+      'Caj perkhidmatan dan SST dikira atas harga makanan sahaja.';
   @override
   String get rateHint => 'Taip kadar seperti 6 atau 10';
   @override
@@ -1675,4 +1674,55 @@ class WordsMs implements WordsEn {
   String get addThisNight => 'Tambah malam tersebut';
   @override
   String get needPlaceName => 'Beri nama tempat ini';
+
+  @override
+  String get tngTitle => 'Kira fi TNG';
+  @override
+  String get tngHint => 'Duit QR peniaga TNG dan fi 0.5%';
+  @override
+  String tngThisMonth(String sum, String limit) =>
+      'TNG bulan ini: $sum daripada $limit';
+  @override
+  String get tngAsk => 'Berapa daripadanya QR peniaga TNG?';
+  @override
+  String get tngNone => 'Tiada';
+  @override
+  String get tngAll => 'Semua';
+  @override
+  String get tngPart => 'Sebahagian';
+  @override
+  String tngPartOf(String sum) => 'Sebahagian: $sum';
+  @override
+  String get tngPartAsk => 'Berapa duit TNG?';
+  @override
+  String get tngPartHelp =>
+      'Hanya duit yang dibayar ke QR peniaga TNG anda. Jangan masukkan QR bank dan QR peribadi.';
+  @override
+  String tngTooMuch(String sum) =>
+      'Bahagian TNG ($sum) tidak boleh lebih daripada semua duit QR.';
+  @override
+  String get tngCollected => 'Melalui QR peniaga TNG anda';
+  @override
+  String tngOfLimit(String limit) => 'daripada $limit';
+  @override
+  String tngLeft(String left, String limit) =>
+      '$left lagi sebelum sampai $limit. Setakat itu, semua fi dipulangkan.';
+  @override
+  String tngOver(String limit) =>
+      'Lebih daripada $limit, jadi fi tidak dipulangkan. Fi dikira atas seluruh bulan, termasuk $limit yang pertama.';
+  @override
+  String get tngNoFeeYet =>
+      'Tiada fi untuk bulan ini. Ia bermula 1 Januari 2027.';
+  @override
+  String get tngFee => 'Fi yang TNG ambil';
+  @override
+  String tngRefund(String day) => 'Dipulangkan sebelum atau pada $day';
+  @override
+  String get tngCost => 'Anda bayar';
+  @override
+  String tngNotMarked(int n, String sum) =>
+      '$n malam dengan duit QR $sum belum ditanda TNG atau bukan, jadi tidak dikira di sini. Buka malam itu, tekan gerai dan pilih.';
+  @override
+  String get tngNotes =>
+      'Ini anggaran daripada nombor yang anda taip. TNG membundarkan fi bagi setiap bayaran, jadi nombornya boleh berbeza beberapa sen. Fi ini tidak ditolak daripada untung dalam aplikasi ini. Duit yang dibayar ke QR bank tidak dikira di sini.';
 }

@@ -86,6 +86,9 @@ void main() {
       tester,
       find.text('Receipt total RM87.45 matches the bill.'),
     );
+    // This receipt prints SST on the service charge too (RM4.95): kept as
+    // printed. RM87.45 ÷ 2 leaves an odd sen, so the rounding is explained.
+    await scrollTo(tester, find.text(S.roundingNote));
     // The bill's title, from the shop name.
     await scrollTo(tester, find.text('Restoran Ali Maju'));
   });

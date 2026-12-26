@@ -38,15 +38,15 @@ void main() {
     await repo.save(tapped(), date: day(2026, 12, 17), now: now);
     final b = await only();
     expect(b.bill.title, 'Restoran Ali Maju');
-    expect(b.total, 8745);
-    expect(b.bill.receiptTotalSen, 8745);
+    expect(b.total, 8700);
+    expect(b.bill.receiptTotalSen, 8700);
     expect(
       b.people.map((p) => '${p.name} ${p.shareSen} ${p.isPayer} ${p.paid}'),
-      ['Xiang 6179 true true', 'Ali 2566 false false'],
+      ['Xiang 6148 true true', 'Ali 2552 false false'],
     );
     final ali = b.people[1];
     final lines = SavedBillView.workingOf(ali);
-    expect(lines.fold(0, (a, l) => a + l.sen), 2566);
+    expect(lines.fold(0, (a, l) => a + l.sen), 2552);
     expect(lines.first.label, 'Nasi Lemak Ayam: 1 × RM12.00');
     expect(b.items, hasLength(5));
     expect(b.items.first.taps, '1,0,0'); // Ali first, then you twice
@@ -63,7 +63,7 @@ void main() {
   test('you paid: Ali owes you until marked paid (bug 4)', () async {
     await repo.save(tapped(), date: day(2026, 12, 17), now: now);
     var o = owedSummary((await repo.load()).map((b) => b.toMoney()));
-    expect(o.owedToYou, 2566);
+    expect(o.owedToYou, 2552);
     expect(o.youOwe, 0);
 
     await repo.setPaid((await only()).people[1].id, true);
@@ -78,13 +78,13 @@ void main() {
     () async {
       await repo.save(tapped(aliPaid: true), date: day(2026, 12, 17), now: now);
       final b = await only();
-      // Payer Ali rounds down; you round up.
-      expect(b.people.map((p) => p.shareSen), [6180, 2565]);
+      // Exact here: 5300 and 2200 × 8700 ÷ 7500, so nothing to round.
+      expect(b.people.map((p) => p.shareSen), [6148, 2552]);
       expect(groupMessage(b), contains('Ali paid. Please pay back:'));
       expect(personMessage(b, b.people[0]), contains('Please pay Ali.'));
       final o = owedSummary([b.toMoney()]);
       expect(o.owedToYou, 0);
-      expect(o.youOwe, 6180);
+      expect(o.youOwe, 6148);
     },
   );
 
@@ -117,10 +117,10 @@ void main() {
       startsWith('Hi Ali! Your share for Restoran Ali Maju (Thu 17 Dec 2026):'),
     );
     expect(msg, contains('• Nasi Lemak Ayam: 1 × RM12.00 = RM12.00'));
-    expect(msg, contains('Total: RM25.66'));
+    expect(msg, contains('Total: RM25.52'));
     expect(msg, contains('Please pay me.'));
     expect(groupMessage(b), contains('I paid. Please pay back:'));
-    expect(groupMessage(b), contains('• Ali: RM25.66'));
+    expect(groupMessage(b), contains('• Ali: RM25.52'));
     final uri = whatsAppUri('Hi & bye');
     expect(uri.toString(), 'whatsapp://send?text=Hi%20%26%20bye');
   });

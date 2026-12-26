@@ -13,7 +13,7 @@ Share2 Money helps pasar malam sellers track their stall, their own money and sp
 ## What the app keeps on your phone
 
 - Your stall: its name, what you sell, your places, their stall fees, weekdays (jadual) and closing times, why you rested a night, each night's float, sales, costs and number sold, stock you bought.
-- QR payments you add or that come from statements you upload, and whether each one is for business or personal.
+- QR payments you add or that come from statements you upload, whether each one is for business or personal, and how much of a night's QR money came through a TNG merchant QR.
 - Your own money: transactions you type in or upload from bank and e-wallet statements (date, description, amount, category, bank name).
 - Split bills: bill items, the names you type for friends, each person's share and whether they paid.
 - Settings, such as your daily spending limit and the app's theme.

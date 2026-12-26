@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:share2_money/data/database.dart';
 import 'package:share2_money/data/stall_repo.dart';
 import 'package:share2_money/features/stall/stall_book.dart';
+import 'package:share2_money/money/dates.dart';
 
 /// The profiles table as versions 2 and 3 made it, before step 4 added
 /// the daily limit and salary threshold columns.
@@ -89,12 +90,22 @@ String _withoutJadual(String sql) {
   return old;
 }
 
-/// stall_nights as versions 5 to 9 made it, before the rest reason.
-String _withoutRestReason(String sql) {
+/// stall_nights as versions 10 to 12 made it, before the TNG part.
+String _withoutTng(String sql) {
   final old = sql.replaceFirst(
-    ', "rest_reason" TEXT NOT NULL DEFAULT \'\'',
+    ', "tng_part" TEXT NOT NULL DEFAULT \'\', '
+        '"tng_sen" INTEGER NOT NULL DEFAULT 0',
     '',
   );
+  expect(old.contains('tng'), isFalse);
+  return old;
+}
+
+/// stall_nights as versions 5 to 9 made it, before the rest reason.
+String _withoutRestReason(String sql) {
+  final old = _withoutTng(
+    sql,
+  ).replaceFirst(', "rest_reason" TEXT NOT NULL DEFAULT \'\'', '');
   expect(old.contains('rest_reason'), isFalse);
   return old;
 }
@@ -145,6 +156,9 @@ Future<List<String>> oldSchema(
           'stall_nights' when version < 10 => _withoutRestReason(
             r.read<String>('sql'),
           ),
+          'stall_nights' when version < 13 => _withoutTng(
+            r.read<String>('sql'),
+          ),
           'places' when version < 10 => _withoutJadual(r.read<String>('sql')),
           'device_settings' when version < 11 => _deviceSettingsAt(
             r.read<String>('sql'),
@@ -176,6 +190,7 @@ const _v8Tables = [..._v7Tables, 'qr_pictures'];
 const _v9Tables = _v8Tables;
 const _v10Tables = _v9Tables;
 const _v11Tables = _v10Tables;
+const _v12Tables = _v11Tables;
 
 /// A phone on [version] with [tables] and the rows in [inserts].
 AppDatabase phoneAt(int version, List<String> tables, List<String> inserts) =>
@@ -198,7 +213,7 @@ Future<int> userVersion(AppDatabase db) async =>
     );
 
 void main() {
-  test('1 → 12: creates every table', () async {
+  test('1 → 13: creates every table', () async {
     final db = phoneAt(1, const [], const []);
     addTearDown(db.close);
     final tables = await db
@@ -214,7 +229,7 @@ void main() {
         'qr_pictures',
       ]),
     );
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
 
     // And the new tables work.
     final id = await db
@@ -223,7 +238,7 @@ void main() {
     expect(id, 1);
   });
 
-  test('2 → 12: adds bills and money, keeps stall data', () async {
+  test('2 → 13: adds bills and money, keeps stall data', () async {
     final db = phoneAt(2, await oldSchema(_v2Tables, version: 2), const [
       "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
       "INSERT INTO profiles (id, seller_name) VALUES (1, 'Aina')",
@@ -238,10 +253,10 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     expect(await db.select(db.bills).get(), isEmpty);
     expect(await db.select(db.transactions).get(), isEmpty);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
   });
 
-  test('3 → 12: adds transactions and limit settings, keeps bills', () async {
+  test('3 → 13: adds transactions and limit settings, keeps bills', () async {
     final db = phoneAt(3, await oldSchema(_v3Tables, version: 3), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Matcha Aina', 1)",
       'INSERT INTO bills (title, date, food_sen, service_sen, sst_sen, created_at) '
@@ -256,7 +271,7 @@ void main() {
     expect(profile.salaryThresholdSen, 50000);
     final bill = await db.select(db.bills).getSingle();
     expect(bill.foodSen, 7500);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
 
     await db
         .into(db.transactions)
@@ -275,7 +290,7 @@ void main() {
   });
 
   test(
-    '4 → 12: stall nights get a sample flag, keeping your rest days',
+    '4 → 13: stall nights get a sample flag, keeping your rest days',
     () async {
       final db = phoneAt(4, await oldSchema(_v4Tables, version: 4), const [
         "INSERT INTO stall_nights (night, resting) VALUES ('2026-12-01', 1)",
@@ -292,12 +307,12 @@ void main() {
       expect(night.sample, isFalse); // yours, so clearing the sample keeps it
       expect((await db.select(db.transactions).getSingle()).sen, 990);
       expect((await db.select(db.profiles).getSingle()).ownDailyLimitSen, 4000);
-      expect(await userVersion(db), 12);
+      expect(await userVersion(db), 13);
     },
   );
 
   test(
-    '5 → 12: QR payments get a statement link, keeping every payment',
+    '5 → 13: QR payments get a statement link, keeping every payment',
     () async {
       final db = phoneAt(5, await oldSchema(_v5Tables, version: 5), const [
         'INSERT INTO qr_payments (at, night, description, sen, money_in, source, '
@@ -311,11 +326,11 @@ void main() {
       expect(q.decision, 'business');
       expect(q.txId, isNull);
       expect(q.hasTime, isTrue);
-      expect(await userVersion(db), 12);
+      expect(await userVersion(db), 13);
     },
   );
 
-  test("6 → 12: adds this phone's settings, keeping every record", () async {
+  test("6 → 13: adds this phone's settings, keeping every record", () async {
     final db = phoneAt(6, await oldSchema(_v6Tables, version: 6), const [
       'INSERT INTO transactions (date, description, sen, money_in, category, '
           "source, created_at) VALUES ('2026-12-01', 'GRAB RIDE', 1500, 0, "
@@ -331,10 +346,10 @@ void main() {
         .into(db.deviceSettings)
         .insert(DeviceSettingsCompanion.insert(id: const Value(1)));
     expect((await db.select(db.deviceSettings).getSingle()).pinHash, '');
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
   });
 
-  test('7 → 12: adds the QR picture and theme, keeping the lock', () async {
+  test('7 → 13: adds the QR picture and theme, keeping the lock', () async {
     final db = phoneAt(7, await oldSchema(_v7Tables, version: 7), const [
       "INSERT INTO device_settings (id, pin_hash, pin_salt) VALUES (1, 'h', 's')",
       "INSERT INTO profiles (id, stall_name) VALUES (1, 'Kuih Mak Long')",
@@ -355,10 +370,10 @@ void main() {
           QrPicturesCompanion.insert(id: const Value(1), picture: 'AA=='),
         );
     expect(await db.select(db.qrPictures).get(), hasLength(1));
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
   });
 
-  test('8 → 12: adds the language, keeping the lock and theme', () async {
+  test('8 → 13: adds the language, keeping the lock and theme', () async {
     final db = phoneAt(8, await oldSchema(_v8Tables, version: 8), const [
       'INSERT INTO device_settings (id, pin_hash, pin_salt, theme) '
           "VALUES (1, 'h', 's', 'dark')",
@@ -370,10 +385,10 @@ void main() {
     expect((d.pinHash, d.theme, d.language), ('h', 'dark', 'en'));
     expect(d.usageChoice, 'notAsked');
     expect((await db.select(db.qrPictures).getSingle()).picture, 'AA==');
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
   });
 
-  test('11 → 12: old nights keep the profit they showed', () async {
+  test('11 → 13: old nights keep the profit they showed', () async {
     final db = phoneAt(11, await oldSchema(_v11Tables, version: 11), const [
       "INSERT INTO profiles (id, stall_name, stall_set_up) VALUES (1, 'Kuih', 1)",
       'INSERT INTO stalls (night, float_start_sen, float_end_sen, fee_sen, '
@@ -387,11 +402,32 @@ void main() {
     expect(snap.stalls.single.feeFromBox, isFalse);
     // 301.00 − 100.00 + 52.00 − 15.00 − 52.00
     expect(StallBook.from(snap).nights.values.single.profit, 18600);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
+  });
+
+  test('12 → 13: old nights are not marked as TNG or not', () async {
+    final db = phoneAt(12, await oldSchema(_v12Tables, version: 12), const [
+      'INSERT INTO stalls (night, float_start_sen, float_end_sen, started_at) '
+          "VALUES ('2026-12-15', 10000, 30000, 0)",
+      'INSERT INTO qr_payments (at, night, sen, money_in, source, decision) '
+          "VALUES (0, '2026-12-15', 5000, 1, 'total', 'business')",
+      'INSERT INTO stall_nights (night, resting, rest_reason) '
+          "VALUES ('2026-12-16', 1, 'hujan')",
+    ]);
+    addTearDown(db.close);
+
+    final book = StallBook.from(await StallRepo(db).load());
+    expect(book.nights[day(2026, 12, 15)]!.profit, 25000);
+    expect(book.isResting(day(2026, 12, 16)), isTrue);
+    expect(book.snap.restReasons, {'2026-12-16': 'hujan'});
+    final m = book.tngMonth(2026, 12);
+    expect(m.collected, 0);
+    expect(m.notMarked, {day(2026, 12, 15): 5000});
+    expect(await userVersion(db), 13);
   });
 
   test(
-    '9 → 12: adds the weekly schedule and rest reasons, keeping data',
+    '9 → 13: adds the weekly schedule and rest reasons, keeping data',
     () async {
       final db = phoneAt(9, await oldSchema(_v9Tables, version: 9), const [
         "INSERT INTO places (name, fee_sen) VALUES ('Taman Melati', 1500)",
@@ -414,12 +450,12 @@ void main() {
         ('h', 'dark', 'ms', false),
       );
       expect(d.usageChoice, 'notAsked');
-      expect(await userVersion(db), 12);
+      expect(await userVersion(db), 13);
     },
   );
 
   test(
-    '10 → 12: usage counts start as not asked, keeping the schedule',
+    '10 → 13: usage counts start as not asked, keeping the schedule',
     () async {
       final db = phoneAt(10, await oldSchema(_v10Tables, version: 10), const [
         'INSERT INTO places (name, fee_sen, days, closes_at) '
@@ -445,7 +481,7 @@ void main() {
         ('h', 'dark', 'zh', true),
       );
       expect(d.usageChoice, 'notAsked');
-      expect(await userVersion(db), 12);
+      expect(await userVersion(db), 13);
     },
   );
 }

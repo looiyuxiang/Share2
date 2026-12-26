@@ -7,7 +7,9 @@ import '../../data/lock_repo.dart';
 import '../../data/qr_picture_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../money/sen.dart';
 import '../../money/stall.dart';
+import '../../money/tng_fee.dart';
 import '../common/bottom_action.dart';
 import '../common/fields.dart';
 import 'my_qr_screen.dart';
@@ -112,6 +114,7 @@ class _Tonight extends ConsumerWidget {
     final unsaved = device == null
         ? 0
         : book.nightsSinceBackup(device.lastBackupAt);
+    final tng = book.tngMonth(tonight.year, tonight.month);
     final notes = [
       if (book.snap.hasSample) const _SampleBanner(),
       if (toCheck > 0)
@@ -136,6 +139,18 @@ class _Tonight extends ConsumerWidget {
             title: Text(S.backupDue(unsaved)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/stall/backup'),
+          ),
+        ),
+      if (tng.hasFee && tng.collected >= tngNearLimitSen)
+        Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            minTileHeight: 56,
+            leading: const Icon(Icons.percent),
+            title: Text(S.tngThisMonth(rm(tng.collected), rm(tngFreeLimitSen))),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/stall/tng'),
           ),
         ),
       const _MoreButton(),

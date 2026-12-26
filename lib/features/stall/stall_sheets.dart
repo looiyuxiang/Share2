@@ -8,8 +8,10 @@ import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
 import '../../money/sen.dart';
 import '../../money/stall.dart';
+import '../../money/tng_fee.dart';
 import '../common/fields.dart';
 import 'stall_book.dart';
+import 'tng_choice.dart';
 
 /// Every number of a stall that is packed up, to fix one. Without [counted]
 /// it leaves out the amounts typed at pack up, right after they were given.
@@ -47,6 +49,9 @@ class _StallFormState extends ConsumerState<_StallForm> {
   late final _taken = _amount(widget.stall.cashTakenSen);
   late final _goods = _amount(widget.stall.goodsCostSen);
   late bool _feeFromBox = widget.stall.feeFromBox;
+
+  /// Only what was answered: an old night starts with nothing picked.
+  TngAnswer? _tng;
   late final _runBy = TextEditingController(text: widget.stall.runBy);
 
   static TextEditingController _amount(int? sen, {bool keepZero = false}) =>
@@ -60,6 +65,7 @@ class _StallFormState extends ConsumerState<_StallForm> {
     final book = ref.read(stallBookProvider).value;
     _qrNow = book?.qrIn(parseNightKey(widget.stall.night)) ?? const NightQr();
     _qr = _amount(_qrNow.sen);
+    _tng = book?.snap.tng[widget.stall.night];
   }
 
   @override
@@ -125,6 +131,7 @@ class _StallFormState extends ConsumerState<_StallForm> {
             runBy: _runBy.text.trim(),
           ),
           qrTotalSen: widget.counted ? senOf(_qr) : null,
+          tng: widget.counted ? _tng : null,
         );
     if (mounted) Navigator.of(context).pop();
   }
@@ -168,9 +175,11 @@ class _StallFormState extends ConsumerState<_StallForm> {
           controller: _qr,
           label: S.qrTotalLabel,
           helper: S.qrTotalHelp,
-          check: (sen) =>
-              sen < _qrNow.payments ? S.qrTooLow(rm(_qrNow.payments)) : null,
+          check: (sen) => sen < _qrNow.payments
+              ? S.qrTooLow(rm(_qrNow.payments))
+              : tngTooMuch(_tng, sen),
         ),
+        TngChoice(value: _tng, onChanged: (a) => setState(() => _tng = a)),
         MoneyField(
           controller: _supplies,
           label: S.cashForSupplies,

@@ -29,6 +29,7 @@ import '../features/stall/screenshots_screen.dart';
 import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
 import '../features/stall/start_screen.dart';
+import '../features/stall/tng_screen.dart';
 import 'strings.dart';
 import 'usage.dart';
 
@@ -94,6 +95,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'report',
                   builder: (context, state) => const ReportScreen(),
+                ),
+                GoRoute(
+                  path: 'tng',
+                  builder: (context, state) => const TngScreen(),
                 ),
                 GoRoute(
                   path: 'qr',

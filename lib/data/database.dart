@@ -27,6 +27,7 @@ part 'database.g.dart';
 ///     and the closing-time reminder switch
 /// 11: this phone's answer to "may the app count how it is used"
 /// 12: stalls keep what tonight's goods cost, and if the fee came from the box
+/// 13: how much of a night's QR money came through a TNG merchant QR
 @DriftDatabase(
   tables: [
     Profiles,
@@ -49,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -117,6 +118,11 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 2 && from < 12) {
         await m.addColumn(stalls, stalls.goodsCostSen);
         await m.addColumn(stalls, stalls.feeFromBox);
+      }
+      // Versions 2 to 12 made stall_nights without these.
+      if (from >= 2 && from < 13) {
+        await m.addColumn(stallNights, stallNights.tngPart);
+        await m.addColumn(stallNights, stallNights.tngSen);
       }
     },
     beforeOpen: (details) async {
