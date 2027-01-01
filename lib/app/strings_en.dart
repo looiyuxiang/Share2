@@ -1042,4 +1042,109 @@ class WordsEn {
       '$n night${n == 1 ? '' : 's'} with $sum QR money not marked as TNG or not, so not counted here. Open the night, tap the stall and choose.';
   String get tngNotes =>
       'This is an estimate from the numbers you type. TNG rounds the fee on each payment, so its number can differ by a few sen. The fee is not taken off your profit in this app. Money paid to a bank\'s QR is not counted here.';
+
+  // Saving online (web version)
+  String get onlineTitle => 'Save online';
+  String get savesByItself => 'Every change is saved online by itself';
+  String get onlineWhy =>
+      'Your records are only in this browser. If it is cleared, they are gone. With an account, every change is also saved online by itself, and you can open your records on another phone or computer.';
+  String get onlineCard =>
+      'Your records are only in this browser. Tap to save them online.';
+  String get onlineChooseCard =>
+      'This browser and your online copy are different. Tap to choose.';
+  String get onlineSignInCard =>
+      'New changes are not being saved online. Tap to sign in again.';
+  String get makeAccount => 'Make an account';
+  String get haveAccount => 'I have an account';
+  String get signIn => 'Sign in';
+  String get accountName => 'Account name';
+  String get accountNameHelp =>
+      'Your phone number, or any name you will remember';
+  String get accountNameShort => 'At least 3 letters or numbers';
+  String get newPassword => 'New password';
+  String get passwordShort => 'At least 8 letters or numbers';
+  String get showPassword => 'Show password';
+  String get forgotPassword => 'Forgot your password?';
+  String get recoveryCode => 'Recovery code';
+  String get recoveryCodeHelp => 'The 16 letters and numbers you wrote down';
+  String get setNewPassword => 'Set new password';
+  String get writeCodeDown => 'Write this code down';
+  String get writeCodeWhy =>
+      'It is the only way back in if you forget your password. It is shown only once, and nobody can look it up for you.';
+  String get copyCode => 'Copy the code';
+  String get codeCopied => 'Code copied.';
+  String get codeWritten => 'I wrote it down';
+  String signedInAs(String name) => 'Signed in as $name';
+  String get savedOnline => 'Saved online';
+  String savedOnlineAt(String when) => 'Last change saved: $when';
+  String get savingOnline => 'Saving…';
+  String get notSavedYet => 'Not saved online yet';
+  String get noInternet =>
+      'No internet right now. Your records are safe in this browser and will be saved online when you are connected.';
+  String get tryAgain => 'Try again';
+  String get noConnection =>
+      'Can\'t reach the server. Check your internet and try again.';
+  String get wrongSignIn => 'The account name or password is wrong.';
+  String get wrongCode => 'The account name or recovery code is wrong.';
+  String get nameTaken =>
+      'That name is already used. Pick another, or sign in if it is yours.';
+  String get tooManySignIns =>
+      'Too many tries. Wait 15 minutes, then try again.';
+  String get signedOutOnline =>
+      'You have been signed out. Sign in again to keep saving online.';
+  String get onlineTooBig =>
+      'There are too many records to save online. Make a backup file instead.';
+  String get onlineTooNew =>
+      'Your online copy was made by a newer version. Close this page and open it again.';
+  String get onlineDamaged =>
+      'The online copy can\'t be read. Nothing here was changed.';
+  String get onlineChanged =>
+      'Your records changed in the middle of this. Try again.';
+  String get chooseTitle => 'Which records do you want to use?';
+  String get chooseWhy =>
+      'They were changed in two places. The one you don\'t pick is kept for 30 days under older saves.';
+  String get copyHere => 'In this browser';
+  String get copyOnline => 'Online copy';
+  String copyHas(int nights, int txs, int bills) =>
+      '$nights stall night${nights == 1 ? '' : 's'}, $txs transaction${txs == 1 ? '' : 's'}, $bills bill${bills == 1 ? '' : 's'}';
+  String get copyEmpty => 'No records: they were deleted';
+  String copyFrom(String when) => 'Saved $when';
+  String get useThis => 'Use this one';
+  String get olderSaves => 'Older saves';
+  String get noOlderSaves => 'No older saves yet.';
+  String goBackAsk(String when, String what) =>
+      'Go back to the save from $when? It has $what. What you have now is kept under older saves.';
+  String get goBack => 'Go back to it';
+  String get wentBack => 'Done. You are back at that save.';
+  String get signOut => 'Sign out';
+  String get signOutAsk =>
+      'Your records are saved online first, then removed from this browser. Sign in again to see them.';
+  String get signOutNotSaved =>
+      'Not signed out, because your latest records are not saved online yet. Connect to the internet and try again.';
+  String get notMyAccount => 'Use a different account';
+  String notMyAccountAsk(String name) =>
+      'This removes the records of $name from this browser. Changes not saved online yet are lost.';
+  String get removeHere => 'Remove from this browser';
+  String get deleteAccount => 'Delete online account';
+  String get deleteAccountWhy =>
+      'Deletes the account and every copy of your records online. The records in this browser stay.';
+  String get deleteAccountAsk =>
+      'Delete your online account? This can\'t be undone.';
+  String get accountDeleted => 'Online account deleted.';
+  String get photoOnlyInApp =>
+      'Reading photos only works in the Android app for now. Here, type it in.';
+  String get backupWhyWeb =>
+      'A backup file keeps all your records: stall nights, QR payments, money and split bills. Keep one somewhere outside this browser, also if you save online.';
+  String get deleteAllWhyWeb =>
+      'Deletes every stall night, QR payment, transaction, split bill and your stall setup from this browser. If you are signed in, every online copy is deleted too. Make a backup file first if you may want them back.';
+  String get deleteAllAskWeb =>
+      'Delete every record here and online? This can\'t be undone.';
+  List<String> get dataFactsWeb => const [
+    // Keep in step with docs/privacy-policy.md.
+    'Your records are kept in this browser. Nothing is saved online unless you make an account.',
+    'With an account, a copy of your records is kept on our server at Cloudflare. Only someone signed in to your account can open it in the app.',
+    'We don\'t sell or share your records.',
+    'Statements are read in this browser. They are not sent anywhere.',
+    'Clearing the browser deletes the records in it. Online copies stay until you delete them.',
+  ];
 }

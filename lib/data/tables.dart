@@ -270,3 +270,28 @@ class QrPictures extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// One row (id 1) while this browser saves online (v14, web version only).
+/// Kept in the same database as the records, so a cleared browser loses both
+/// together and the next sign-in starts from the online copy. Never in a
+/// backup.
+@DataClassName('OnlineRow')
+class OnlineAccounts extends Table {
+  IntColumn get id => integer()();
+  TextColumn get name => text()();
+
+  /// The signed-in session. Empty = signed out by the server: sign in again.
+  TextColumn get token => text()();
+
+  /// The online save this browser's records last matched, and the
+  /// fingerprint of those records. 0 and '' before the first save.
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+  TextColumn get savedHash => text().withDefault(const Constant(''))();
+
+  /// The fingerprint of a save on its way, in case the answer never comes.
+  TextColumn get sendingHash => text().withDefault(const Constant(''))();
+  DateTimeColumn get savedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

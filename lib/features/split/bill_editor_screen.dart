@@ -160,6 +160,7 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
 
   Widget _start(BuildContext context, BillDraft d) {
     final text = Theme.of(context).textTheme;
+    final canRead = ref.watch(canReadPhotosProvider);
     return BottomActionPage(
       fromBottom: true,
       groups: [
@@ -169,23 +170,28 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
             child: Text(S.splitStart, style: text.headlineSmall),
           ),
           const SizedBox(height: 4),
-          Text(S.splitStartHelp, style: text.bodyLarge),
+          Text(
+            canRead ? S.splitStartHelp : S.photoOnlyInApp,
+            style: text.bodyLarge,
+          ),
           const SizedBox(height: 16),
         ],
         [
           TileGrid(
             oneInARow: true,
             tiles: [
-              BigTile(
-                icon: Icons.image_outlined,
-                label: S.receiptFromGallery,
-                onTap: () => _scan(PhotoFrom.gallery),
-              ),
-              BigTile(
-                icon: Icons.edit_outlined,
-                label: S.typeItems,
-                onTap: () => showItemSheet(context, null),
-              ),
+              if (canRead)
+                BigTile(
+                  icon: Icons.image_outlined,
+                  label: S.receiptFromGallery,
+                  onTap: () => _scan(PhotoFrom.gallery),
+                ),
+              if (canRead)
+                BigTile(
+                  icon: Icons.edit_outlined,
+                  label: S.typeItems,
+                  onTap: () => showItemSheet(context, null),
+                ),
               BigTile(
                 icon: Icons.local_drink_outlined,
                 label: S.quickSplit,
@@ -202,11 +208,17 @@ class _BillEditorScreenState extends ConsumerState<BillEditorScreen> {
           ),
         ],
       ],
-      action: MainButton(
-        label: S.scanReceipt,
-        icon: Icons.photo_camera_outlined,
-        onPressed: () => _scan(PhotoFrom.camera),
-      ),
+      action: !canRead
+          ? MainButton(
+              label: S.typeItems,
+              icon: Icons.edit_outlined,
+              onPressed: () => showItemSheet(context, null),
+            )
+          : MainButton(
+              label: S.scanReceipt,
+              icon: Icons.photo_camera_outlined,
+              onPressed: () => _scan(PhotoFrom.camera),
+            ),
     );
   }
 }

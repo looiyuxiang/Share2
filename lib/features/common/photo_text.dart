@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
@@ -7,6 +8,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../app/strings.dart';
 import '../../import/ocr.dart';
+
+/// ML Kit reads photos on a phone only, not in a browser.
+final canReadPhotosProvider = Provider<bool>((ref) => !kIsWeb);
 
 enum PhotoFrom { camera, gallery }
 

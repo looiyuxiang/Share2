@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -144,6 +145,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Future<void> _setReminder(bool on) async {
+    if (kIsWeb) return; // Nothing to ring when the page is closed.
     final messenger = ScaffoldMessenger.of(context);
     final settings = ref.read(lockRepoProvider);
     final reminders = ref.read(reminderSchedulerProvider);
@@ -296,18 +298,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(S.closingReminder),
-                      subtitle: Text(S.closingReminderHelp),
-                      value:
-                          ref
-                              .watch(deviceSettingsProvider)
-                              .value
-                              ?.closingReminder ??
-                          false,
-                      onChanged: _onSwitch,
-                    ),
+                    if (!kIsWeb)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(S.closingReminder),
+                        subtitle: Text(S.closingReminderHelp),
+                        value:
+                            ref
+                                .watch(deviceSettingsProvider)
+                                .value
+                                ?.closingReminder ??
+                            false,
+                        onChanged: _onSwitch,
+                      ),
                   ],
                 ],
               ),

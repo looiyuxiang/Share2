@@ -5,6 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/strings.dart';
 import '../../data/backup.dart';
 import '../../data/database.dart';
+import '../../online/online_saver.dart';
+import '../online/sign_in_form.dart';
+import '../../online/online_api.dart';
 
 /// PLACEHOLDER: the public web page of docs/privacy-policy.md, once it is
 /// online. While empty, the link is not shown.
@@ -26,7 +29,9 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: Text(S.deleteAllAsk),
+        content: Text(
+          ref.read(canSaveOnlineProvider) ? S.deleteAllAskWeb : S.deleteAllAsk,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -46,8 +51,23 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      await deleteAllRecords(ref.read(databaseProvider));
+      if (ref.read(canSaveOnlineProvider)) {
+        // Online first: if that fails, nothing is deleted anywhere.
+        await ref
+            .read(onlineSaverProvider.notifier)
+            .alone(
+              (r) async => await r.account() == null
+                  ? deleteAllRecords(r.db)
+                  : r.deleteRecords(),
+            );
+      } else {
+        await deleteAllRecords(ref.read(databaseProvider));
+      }
       messenger.showSnackBar(SnackBar(content: Text(S.allDeleted)));
+    } on OnlineException catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(onlineProblemText(e.problem))),
+      );
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(S.somethingWrong)));
     } finally {
@@ -59,6 +79,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final error = Theme.of(context).colorScheme.error;
+    final web = ref.watch(canSaveOnlineProvider);
     return Scaffold(
       appBar: AppBar(title: Text(S.yourData)),
       body: SafeArea(
@@ -71,7 +92,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final f in S.dataFacts)
+                    for (final f in web ? S.dataFactsWeb : S.dataFacts)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Row(
@@ -110,7 +131,10 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(S.deleteAllWhy, style: text.bodyLarge),
+                  Text(
+                    web ? S.deleteAllWhyWeb : S.deleteAllWhy,
+                    style: text.bodyLarge,
+                  ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(

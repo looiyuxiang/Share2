@@ -1570,4 +1570,155 @@ class WordsZh implements WordsEn {
   @override
   String get tngNotes =>
       '这是按你填的数字估算的。TNG 每笔付款分开四舍五入，所以可能差几分钱。这个应用没有从赚的钱里扣掉手续费。付到银行 QR 的钱不算在这里。';
+
+  // Saving online (web version)
+  @override
+  String get onlineTitle => '在线保存';
+  @override
+  String get savesByItself => '每次改动都会自动在线保存';
+  @override
+  String get onlineWhy =>
+      '你的记录只在这个浏览器里，一清除就没了。有了账号，每次改动都会自动在线保存，你也可以在别的手机或电脑上打开记录。';
+  @override
+  String get onlineCard => '你的记录只在这个浏览器里。点这里在线保存。';
+  @override
+  String get onlineChooseCard => '这里的记录和在线的不一样。点这里选择。';
+  @override
+  String get onlineSignInCard => '新的改动没有在线保存。点这里重新登录。';
+  @override
+  String get makeAccount => '注册账号';
+  @override
+  String get haveAccount => '我已有账号';
+  @override
+  String get signIn => '登录';
+  @override
+  String get accountName => '账号名';
+  @override
+  String get accountNameHelp => '你的手机号码，或任何你记得住的名字';
+  @override
+  String get accountNameShort => '至少 3 个字母或数字';
+  @override
+  String get newPassword => '新密码';
+  @override
+  String get passwordShort => '至少 8 个字母或数字';
+  @override
+  String get showPassword => '显示密码';
+  @override
+  String get forgotPassword => '忘记密码？';
+  @override
+  String get recoveryCode => '恢复码';
+  @override
+  String get recoveryCodeHelp => '你抄下来的 16 位字母和数字';
+  @override
+  String get setNewPassword => '设置新密码';
+  @override
+  String get writeCodeDown => '把这个码抄下来';
+  @override
+  String get writeCodeWhy => '忘记密码时，只有它能让你重新登录。它只显示一次，没有人能帮你找回。';
+  @override
+  String get copyCode => '复制恢复码';
+  @override
+  String get codeCopied => '已复制。';
+  @override
+  String get codeWritten => '我抄好了';
+  @override
+  String signedInAs(String name) => '已登录：$name';
+  @override
+  String get savedOnline => '已在线保存';
+  @override
+  String savedOnlineAt(String when) => '最近一次保存：$when';
+  @override
+  String get savingOnline => '正在保存…';
+  @override
+  String get notSavedYet => '还没有在线保存';
+  @override
+  String get noInternet => '现在没有网络。记录还在这个浏览器里，连上网后会自动在线保存。';
+  @override
+  String get tryAgain => '再试一次';
+  @override
+  String get noConnection => '连不上服务器。请检查网络再试。';
+  @override
+  String get wrongSignIn => '账号名或密码不对。';
+  @override
+  String get wrongCode => '账号名或恢复码不对。';
+  @override
+  String get nameTaken => '这个名字已经有人用了。换一个，或者如果是你的就直接登录。';
+  @override
+  String get tooManySignIns => '试太多次了。请等 15 分钟再试。';
+  @override
+  String get signedOutOnline => '你已被登出。重新登录才能继续在线保存。';
+  @override
+  String get onlineTooBig => '记录太多，无法在线保存。请改为备份成文件。';
+  @override
+  String get onlineTooNew => '在线记录来自更新的版本。请关闭这个网页再打开。';
+  @override
+  String get onlineDamaged => '在线记录无法读取。这里的记录没有改动。';
+  @override
+  String get onlineChanged => '处理时记录有变动。请再试一次。';
+  @override
+  String get chooseTitle => '你要用哪一份记录？';
+  @override
+  String get chooseWhy => '两个地方都改过。没选的那一份会在旧记录里保留 30 天。';
+  @override
+  String get copyHere => '这个浏览器里的';
+  @override
+  String get copyOnline => '在线的';
+  @override
+  String copyHas(int nights, int txs, int bills) =>
+      '$nights 晚摆摊、$txs 笔交易、$bills 张账单';
+  @override
+  String get copyEmpty => '没有记录：已删除';
+  @override
+  String copyFrom(String when) => '保存于 $when';
+  @override
+  String get useThis => '用这一份';
+  @override
+  String get olderSaves => '旧记录';
+  @override
+  String get noOlderSaves => '还没有旧记录。';
+  @override
+  String goBackAsk(String when, String what) =>
+      '回到 $when 的记录？里面有$what。现在的记录会保留在旧记录里。';
+  @override
+  String get goBack => '回到这一份';
+  @override
+  String get wentBack => '好了，已回到那一份。';
+  @override
+  String get signOut => '登出';
+  @override
+  String get signOutAsk => '会先在线保存你的记录，再从这个浏览器移除。重新登录就能看到。';
+  @override
+  String get signOutNotSaved => '还没有登出，因为最新的记录还没在线保存。请连上网络再试。';
+  @override
+  String get notMyAccount => '用别的账号';
+  @override
+  String notMyAccountAsk(String name) => '这会把 $name 的记录从这个浏览器移除。还没在线保存的改动会丢失。';
+  @override
+  String get removeHere => '从这个浏览器移除';
+  @override
+  String get deleteAccount => '删除在线账号';
+  @override
+  String get deleteAccountWhy => '删除账号和所有在线记录。这个浏览器里的记录会留下。';
+  @override
+  String get deleteAccountAsk => '删除你的在线账号？删了就不能恢复。';
+  @override
+  String get accountDeleted => '在线账号已删除。';
+  @override
+  String get photoOnlyInApp => '目前只有安卓应用能读取照片。在这里请自己输入。';
+  @override
+  String get backupWhyWeb => '备份文件保存你的全部记录：摆摊、QR 收款、收支和分账。就算有在线保存，也请在浏览器以外留一份。';
+  @override
+  String get deleteAllWhyWeb =>
+      '从这个浏览器删除所有摆摊记录、QR 收款、交易、分账和摊位资料。如果已登录，所有在线记录也会一起删除。以后可能还要的话，请先备份成文件。';
+  @override
+  String get deleteAllAskWeb => '删除这里和在线的全部记录？删了就不能恢复。';
+  @override
+  List<String> get dataFactsWeb => const [
+    // Keep in step with docs/privacy-policy.md.
+    '你的记录保存在这个浏览器里。没有注册账号，就不会在线保存。',
+    '有账号的话，我们在 Cloudflare 的服务器会保存一份。在应用里，只有登录你账号的人才能打开。',
+    '我们不会出售或分享你的记录。',
+    '结单在这个浏览器里读取，不会发送到任何地方。',
+    '清除浏览器会删除里面的记录。在线的会留着，直到你删除。',
+  ];
 }

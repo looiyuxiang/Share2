@@ -1,0 +1,16 @@
+{
+  // The web version: the app's files (build/web) and its /api, in one Worker.
+  // No database_id here: deploy.sh makes or finds the database and fills it in.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "share2-money",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../build/web",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "share2-money", "migrations_dir": "migrations" }
+  ]
+}

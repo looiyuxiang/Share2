@@ -13,6 +13,7 @@ import '../../money/dates.dart';
 import '../../money/duplicates.dart';
 import '../../money/sen.dart';
 import '../common/fields.dart';
+import '../common/photo_text.dart';
 import 'stall_book.dart';
 
 /// "+RM8.00" or "−RM8.00".
@@ -100,15 +101,17 @@ class QrScreen extends ConsumerWidget {
                     icon: const Icon(Icons.add),
                     label: Text(S.addQr),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
+                  if (ref.watch(canReadPhotosProvider))
+                    const SizedBox(height: 8),
+                  if (ref.watch(canReadPhotosProvider))
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      onPressed: () => context.push('/stall/screenshots'),
+                      icon: const Icon(Icons.screenshot_outlined),
+                      label: Text(S.addScreenshots),
                     ),
-                    onPressed: () => context.push('/stall/screenshots'),
-                    icon: const Icon(Icons.screenshot_outlined),
-                    label: Text(S.addScreenshots),
-                  ),
                 ],
               ),
       ),

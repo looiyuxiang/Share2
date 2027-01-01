@@ -6445,6 +6445,452 @@ class QrPicturesCompanion extends UpdateCompanion<QrPictureRow> {
   }
 }
 
+class $OnlineAccountsTable extends OnlineAccounts
+    with TableInfo<$OnlineAccountsTable, OnlineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OnlineAccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tokenMeta = const VerificationMeta('token');
+  @override
+  late final GeneratedColumn<String> token = GeneratedColumn<String>(
+    'token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _savedHashMeta = const VerificationMeta(
+    'savedHash',
+  );
+  @override
+  late final GeneratedColumn<String> savedHash = GeneratedColumn<String>(
+    'saved_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sendingHashMeta = const VerificationMeta(
+    'sendingHash',
+  );
+  @override
+  late final GeneratedColumn<String> sendingHash = GeneratedColumn<String>(
+    'sending_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
+    'saved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    token,
+    revision,
+    savedHash,
+    sendingHash,
+    savedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'online_accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OnlineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('token')) {
+      context.handle(
+        _tokenMeta,
+        token.isAcceptableOrUnknown(data['token']!, _tokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tokenMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('saved_hash')) {
+      context.handle(
+        _savedHashMeta,
+        savedHash.isAcceptableOrUnknown(data['saved_hash']!, _savedHashMeta),
+      );
+    }
+    if (data.containsKey('sending_hash')) {
+      context.handle(
+        _sendingHashMeta,
+        sendingHash.isAcceptableOrUnknown(
+          data['sending_hash']!,
+          _sendingHashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OnlineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OnlineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      savedHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saved_hash'],
+      )!,
+      sendingHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sending_hash'],
+      )!,
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}saved_at'],
+      ),
+    );
+  }
+
+  @override
+  $OnlineAccountsTable createAlias(String alias) {
+    return $OnlineAccountsTable(attachedDatabase, alias);
+  }
+}
+
+class OnlineRow extends DataClass implements Insertable<OnlineRow> {
+  final int id;
+  final String name;
+
+  /// The signed-in session. Empty = signed out by the server: sign in again.
+  final String token;
+
+  /// The online save this browser's records last matched, and the
+  /// fingerprint of those records. 0 and '' before the first save.
+  final int revision;
+  final String savedHash;
+
+  /// The fingerprint of a save on its way, in case the answer never comes.
+  final String sendingHash;
+  final DateTime? savedAt;
+  const OnlineRow({
+    required this.id,
+    required this.name,
+    required this.token,
+    required this.revision,
+    required this.savedHash,
+    required this.sendingHash,
+    this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['token'] = Variable<String>(token);
+    map['revision'] = Variable<int>(revision);
+    map['saved_hash'] = Variable<String>(savedHash);
+    map['sending_hash'] = Variable<String>(sendingHash);
+    if (!nullToAbsent || savedAt != null) {
+      map['saved_at'] = Variable<DateTime>(savedAt);
+    }
+    return map;
+  }
+
+  OnlineAccountsCompanion toCompanion(bool nullToAbsent) {
+    return OnlineAccountsCompanion(
+      id: Value(id),
+      name: Value(name),
+      token: Value(token),
+      revision: Value(revision),
+      savedHash: Value(savedHash),
+      sendingHash: Value(sendingHash),
+      savedAt: savedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savedAt),
+    );
+  }
+
+  factory OnlineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OnlineRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      token: serializer.fromJson<String>(json['token']),
+      revision: serializer.fromJson<int>(json['revision']),
+      savedHash: serializer.fromJson<String>(json['savedHash']),
+      sendingHash: serializer.fromJson<String>(json['sendingHash']),
+      savedAt: serializer.fromJson<DateTime?>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'token': serializer.toJson<String>(token),
+      'revision': serializer.toJson<int>(revision),
+      'savedHash': serializer.toJson<String>(savedHash),
+      'sendingHash': serializer.toJson<String>(sendingHash),
+      'savedAt': serializer.toJson<DateTime?>(savedAt),
+    };
+  }
+
+  OnlineRow copyWith({
+    int? id,
+    String? name,
+    String? token,
+    int? revision,
+    String? savedHash,
+    String? sendingHash,
+    Value<DateTime?> savedAt = const Value.absent(),
+  }) => OnlineRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    token: token ?? this.token,
+    revision: revision ?? this.revision,
+    savedHash: savedHash ?? this.savedHash,
+    sendingHash: sendingHash ?? this.sendingHash,
+    savedAt: savedAt.present ? savedAt.value : this.savedAt,
+  );
+  OnlineRow copyWithCompanion(OnlineAccountsCompanion data) {
+    return OnlineRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      token: data.token.present ? data.token.value : this.token,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      savedHash: data.savedHash.present ? data.savedHash.value : this.savedHash,
+      sendingHash: data.sendingHash.present
+          ? data.sendingHash.value
+          : this.sendingHash,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnlineRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('token: $token, ')
+          ..write('revision: $revision, ')
+          ..write('savedHash: $savedHash, ')
+          ..write('sendingHash: $sendingHash, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, token, revision, savedHash, sendingHash, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OnlineRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.token == this.token &&
+          other.revision == this.revision &&
+          other.savedHash == this.savedHash &&
+          other.sendingHash == this.sendingHash &&
+          other.savedAt == this.savedAt);
+}
+
+class OnlineAccountsCompanion extends UpdateCompanion<OnlineRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> token;
+  final Value<int> revision;
+  final Value<String> savedHash;
+  final Value<String> sendingHash;
+  final Value<DateTime?> savedAt;
+  const OnlineAccountsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.token = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.savedHash = const Value.absent(),
+    this.sendingHash = const Value.absent(),
+    this.savedAt = const Value.absent(),
+  });
+  OnlineAccountsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String token,
+    this.revision = const Value.absent(),
+    this.savedHash = const Value.absent(),
+    this.sendingHash = const Value.absent(),
+    this.savedAt = const Value.absent(),
+  }) : name = Value(name),
+       token = Value(token);
+  static Insertable<OnlineRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? token,
+    Expression<int>? revision,
+    Expression<String>? savedHash,
+    Expression<String>? sendingHash,
+    Expression<DateTime>? savedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (token != null) 'token': token,
+      if (revision != null) 'revision': revision,
+      if (savedHash != null) 'saved_hash': savedHash,
+      if (sendingHash != null) 'sending_hash': sendingHash,
+      if (savedAt != null) 'saved_at': savedAt,
+    });
+  }
+
+  OnlineAccountsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? token,
+    Value<int>? revision,
+    Value<String>? savedHash,
+    Value<String>? sendingHash,
+    Value<DateTime?>? savedAt,
+  }) {
+    return OnlineAccountsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      token: token ?? this.token,
+      revision: revision ?? this.revision,
+      savedHash: savedHash ?? this.savedHash,
+      sendingHash: sendingHash ?? this.sendingHash,
+      savedAt: savedAt ?? this.savedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (savedHash.present) {
+      map['saved_hash'] = Variable<String>(savedHash.value);
+    }
+    if (sendingHash.present) {
+      map['sending_hash'] = Variable<String>(sendingHash.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<DateTime>(savedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnlineAccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('token: $token, ')
+          ..write('revision: $revision, ')
+          ..write('savedHash: $savedHash, ')
+          ..write('sendingHash: $sendingHash, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6460,6 +6906,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $DeviceSettingsTable deviceSettings = $DeviceSettingsTable(this);
   late final $QrPicturesTable qrPictures = $QrPicturesTable(this);
+  late final $OnlineAccountsTable onlineAccounts = $OnlineAccountsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6477,6 +6924,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactions,
     deviceSettings,
     qrPictures,
+    onlineAccounts,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6729,7 +7177,16 @@ class $$ProfilesTableTableManager
                 salaryThresholdSen: salaryThresholdSen,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ProfilesTable, Profile>(table),
+                  BaseReferences<_$AppDatabase, $ProfilesTable, Profile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7030,8 +7487,10 @@ class $$PlacesTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$PlacesTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$PlacesTable, Place>(table),
+                  $$PlacesTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({stallsRefs = false}) {
@@ -7042,15 +7501,20 @@ class $$PlacesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (stallsRefs)
-                    await $_getPrefetchedData<Place, $PlacesTable, Stall>(
+                    await $_getPrefetchedDataByColumns<
+                      Place,
+                      $PlacesTable,
+                      Stall,
+                      $StallsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$PlacesTableReferences._stallsRefsTable(
                         db,
                       ),
                       managerFromTypedResult: (p0) =>
                           $$PlacesTableReferences(db, table, p0).stallsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.placeId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'place_id',
                       typedResults: items,
                     ),
                 ];
@@ -7272,7 +7736,16 @@ class $$StallNightsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$StallNightsTable, StallNight>(table),
+                  BaseReferences<_$AppDatabase, $StallNightsTable, StallNight>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7744,8 +8217,10 @@ class $$StallsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$StallsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$StallsTable, Stall>(table),
+                  $$StallsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({placeId = false}) {
@@ -8133,7 +8608,16 @@ class $$QrPaymentsTableTableManager
                 hasTime: hasTime,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$QrPaymentsTable, QrPayment>(table),
+                  BaseReferences<_$AppDatabase, $QrPaymentsTable, QrPayment>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -8340,7 +8824,16 @@ class $$StockBuysTableTableManager
                 sample: sample,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$StockBuysTable, StockRow>(table),
+                  BaseReferences<_$AppDatabase, $StockBuysTable, StockRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -8730,8 +9223,10 @@ class $$BillsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$BillsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$BillsTable, BillRow>(table),
+                  $$BillsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback:
@@ -8746,10 +9241,11 @@ class $$BillsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (billPeopleRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           BillRow,
                           $BillsTable,
-                          BillPersonRow
+                          BillPersonRow,
+                          $BillPeopleTable
                         >(
                           currentTable: table,
                           referencedTable: $$BillsTableReferences
@@ -8760,17 +9256,16 @@ class $$BillsTableTableManager
                                 table,
                                 p0,
                               ).billPeopleRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.billId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_id',
                           typedResults: items,
                         ),
                       if (billItemsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           BillRow,
                           $BillsTable,
-                          BillItemRow
+                          BillItemRow,
+                          $BillItemsTable
                         >(
                           currentTable: table,
                           referencedTable: $$BillsTableReferences
@@ -8781,10 +9276,8 @@ class $$BillsTableTableManager
                                 table,
                                 p0,
                               ).billItemsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.billId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_id',
                           typedResults: items,
                         ),
                     ];
@@ -9132,7 +9625,7 @@ class $$BillPeopleTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$BillPeopleTable, BillPersonRow>(table),
                   $$BillPeopleTableReferences(db, table, e),
                 ),
               )
@@ -9500,7 +9993,7 @@ class $$BillItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$BillItemsTable, BillItemRow>(table),
                   $$BillItemsTableReferences(db, table, e),
                 ),
               )
@@ -9847,7 +10340,16 @@ class $$TransactionsTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TransactionsTable, TxRow>(table),
+                  BaseReferences<_$AppDatabase, $TransactionsTable, TxRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10168,7 +10670,16 @@ class $$DeviceSettingsTableTableManager
                 usageChoice: usageChoice,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DeviceSettingsTable, DeviceSettingsRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DeviceSettingsTable,
+                    DeviceSettingsRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10293,7 +10804,16 @@ class $$QrPicturesTableTableManager
                 required String picture,
               }) => QrPicturesCompanion.insert(id: id, picture: picture),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$QrPicturesTable, QrPictureRow>(table),
+                  BaseReferences<_$AppDatabase, $QrPicturesTable, QrPictureRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10315,6 +10835,251 @@ typedef $$QrPicturesTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $QrPicturesTable, QrPictureRow>,
       ),
       QrPictureRow,
+      PrefetchHooks Function()
+    >;
+typedef $$OnlineAccountsTableCreateCompanionBuilder =
+    OnlineAccountsCompanion Function({
+      Value<int> id,
+      required String name,
+      required String token,
+      Value<int> revision,
+      Value<String> savedHash,
+      Value<String> sendingHash,
+      Value<DateTime?> savedAt,
+    });
+typedef $$OnlineAccountsTableUpdateCompanionBuilder =
+    OnlineAccountsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> token,
+      Value<int> revision,
+      Value<String> savedHash,
+      Value<String> sendingHash,
+      Value<DateTime?> savedAt,
+    });
+
+class $$OnlineAccountsTableFilterComposer
+    extends Composer<_$AppDatabase, $OnlineAccountsTable> {
+  $$OnlineAccountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get savedHash => $composableBuilder(
+    column: $table.savedHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sendingHash => $composableBuilder(
+    column: $table.sendingHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OnlineAccountsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OnlineAccountsTable> {
+  $$OnlineAccountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get savedHash => $composableBuilder(
+    column: $table.savedHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sendingHash => $composableBuilder(
+    column: $table.sendingHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OnlineAccountsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OnlineAccountsTable> {
+  $$OnlineAccountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get token =>
+      $composableBuilder(column: $table.token, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get savedHash =>
+      $composableBuilder(column: $table.savedHash, builder: (column) => column);
+
+  GeneratedColumn<String> get sendingHash => $composableBuilder(
+    column: $table.sendingHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$OnlineAccountsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OnlineAccountsTable,
+          OnlineRow,
+          $$OnlineAccountsTableFilterComposer,
+          $$OnlineAccountsTableOrderingComposer,
+          $$OnlineAccountsTableAnnotationComposer,
+          $$OnlineAccountsTableCreateCompanionBuilder,
+          $$OnlineAccountsTableUpdateCompanionBuilder,
+          (
+            OnlineRow,
+            BaseReferences<_$AppDatabase, $OnlineAccountsTable, OnlineRow>,
+          ),
+          OnlineRow,
+          PrefetchHooks Function()
+        > {
+  $$OnlineAccountsTableTableManager(
+    _$AppDatabase db,
+    $OnlineAccountsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OnlineAccountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OnlineAccountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OnlineAccountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> token = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String> savedHash = const Value.absent(),
+                Value<String> sendingHash = const Value.absent(),
+                Value<DateTime?> savedAt = const Value.absent(),
+              }) => OnlineAccountsCompanion(
+                id: id,
+                name: name,
+                token: token,
+                revision: revision,
+                savedHash: savedHash,
+                sendingHash: sendingHash,
+                savedAt: savedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String token,
+                Value<int> revision = const Value.absent(),
+                Value<String> savedHash = const Value.absent(),
+                Value<String> sendingHash = const Value.absent(),
+                Value<DateTime?> savedAt = const Value.absent(),
+              }) => OnlineAccountsCompanion.insert(
+                id: id,
+                name: name,
+                token: token,
+                revision: revision,
+                savedHash: savedHash,
+                sendingHash: sendingHash,
+                savedAt: savedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OnlineAccountsTable, OnlineRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OnlineAccountsTable,
+                    OnlineRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OnlineAccountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OnlineAccountsTable,
+      OnlineRow,
+      $$OnlineAccountsTableFilterComposer,
+      $$OnlineAccountsTableOrderingComposer,
+      $$OnlineAccountsTableAnnotationComposer,
+      $$OnlineAccountsTableCreateCompanionBuilder,
+      $$OnlineAccountsTableUpdateCompanionBuilder,
+      (
+        OnlineRow,
+        BaseReferences<_$AppDatabase, $OnlineAccountsTable, OnlineRow>,
+      ),
+      OnlineRow,
       PrefetchHooks Function()
     >;
 
@@ -10345,4 +11110,6 @@ class $AppDatabaseManager {
       $$DeviceSettingsTableTableManager(_db, _db.deviceSettings);
   $$QrPicturesTableTableManager get qrPictures =>
       $$QrPicturesTableTableManager(_db, _db.qrPictures);
+  $$OnlineAccountsTableTableManager get onlineAccounts =>
+      $$OnlineAccountsTableTableManager(_db, _db.onlineAccounts);
 }

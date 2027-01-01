@@ -11,6 +11,7 @@ import 'app/theme.dart';
 import 'data/lock_repo.dart';
 import 'features/lock/lock_gate.dart';
 import 'features/usage/usage_gate.dart';
+import 'online/online_saver.dart';
 
 void main() {
   // PLACEHOLDER until the Firebase project exists: see crash_report.dart.
@@ -32,6 +33,8 @@ class _Share2AppState extends ConsumerState<Share2App> {
   void initState() {
     super.initState();
     keepRemindersInStep(ref);
+    // Saves online by itself in the web version; does nothing on a phone.
+    ref.listenManual(onlineSaverProvider, (_, _) {});
   }
 
   @override

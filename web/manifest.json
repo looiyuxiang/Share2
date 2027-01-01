@@ -1,0 +1,17 @@
+{
+    "name": "Share2 Money",
+    "short_name": "Share2 Money",
+    "id": "/",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F6F0E2",
+    "theme_color": "#2E1452",
+    "description": "Stall nights, money and split bills for night market sellers.",
+    "prefer_related_applications": false,
+    "icons": [
+        { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

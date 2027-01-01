@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
 import '../common/fields.dart';
+import '../common/photo_text.dart';
 import '../common/tiles.dart';
 import '../stall/qr_screen.dart';
 import '../stall/stall_book.dart';
@@ -72,11 +73,12 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
                     label: S.addStatement,
                     onTap: () => open('/money/upload'),
                   ),
-                  BigTile(
-                    icon: Icons.screenshot_outlined,
-                    label: S.addScreenshots,
-                    onTap: stall(() => open('/stall/screenshots')),
-                  ),
+                  if (ref.watch(canReadPhotosProvider))
+                    BigTile(
+                      icon: Icons.screenshot_outlined,
+                      label: S.addScreenshots,
+                      onTap: stall(() => open('/stall/screenshots')),
+                    ),
                 ]
               : [
                   BigTile(

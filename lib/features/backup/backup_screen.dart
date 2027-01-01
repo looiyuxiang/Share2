@@ -14,6 +14,7 @@ import '../../data/lock_repo.dart';
 import '../../data/money_repo.dart';
 import '../../data/stall_repo.dart';
 import '../../money/dates.dart';
+import '../../online/online_saver.dart';
 import '../common/fields.dart';
 import '../stall/stall_book.dart';
 
@@ -162,7 +163,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Working(S.backupWhy),
+            Working(
+              ref.watch(canSaveOnlineProvider) ? S.backupWhyWeb : S.backupWhy,
+            ),
             const SizedBox(height: 12),
             Text(
               last == null

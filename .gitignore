@@ -49,3 +49,10 @@ flutter_*.log
 
 # Gradle build output
 /android/build/
+
+# Web version
+/web/sqlite3.wasm
+/web/drift_worker.js
+/server/node_modules/
+/server/.wrangler/
+/server/wrangler.deploy.jsonc

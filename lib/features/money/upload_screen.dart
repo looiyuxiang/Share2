@@ -269,11 +269,12 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               ),
               const SizedBox(height: 8),
               Working(S.chooseStatementHint),
-              TextButton.icon(
-                onPressed: _busy ? null : _photo,
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(S.statementPhoto),
-              ),
+              if (ref.watch(canReadPhotosProvider))
+                TextButton.icon(
+                  onPressed: _busy ? null : _photo,
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(S.statementPhoto),
+                ),
               if (_locked != null) ...[
                 const SizedBox(height: 16),
                 Text(S.pdfLocked),

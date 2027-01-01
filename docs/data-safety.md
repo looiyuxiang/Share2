@@ -2,6 +2,8 @@
 
 _Last updated: 22 December 2026. Keep this in step with the app and with docs/privacy-policy.md. Update it whenever the app starts sending anything off the phone._
 
+This is about the Android app only. The web version can save records online (docs/web.md) and is not on Play. If the Android app ever gets online saving, these answers must change first.
+
 Play counts data as "collected" only when it leaves the phone (to us or a third party). Records that stay on the phone, and files the user saves themselves, are not "collected".
 
 ## Version 1 as built now: use this for the closed test

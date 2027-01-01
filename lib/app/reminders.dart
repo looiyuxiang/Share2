@@ -151,6 +151,22 @@ class PhoneReminders implements ReminderScheduler {
   }
 }
 
+/// A browser can't ring when the page is closed. The switch is hidden there.
+class NoReminders implements ReminderScheduler {
+  const NoReminders();
+  @override
+  Future<bool> askPermission() async => false;
+  @override
+  Future<bool> ringsOnTime() async => true;
+  @override
+  Future<void> openAlarmPage() async {}
+  @override
+  Future<void> schedule(
+    List<ReminderSlot> slots, {
+    DateTime? notBefore,
+  }) async {}
+}
+
 /// How many weeks of reminders are set ahead. They are set again each time
 /// the app opens, so they only stop after this many weeks without opening it.
 const reminderWeeks = 6;
@@ -210,7 +226,7 @@ tz.TZDateTime nextAt(
 }
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
-  (ref) => PhoneReminders(),
+  (ref) => kIsWeb ? const NoReminders() : PhoneReminders(),
 );
 
 /// When tonight is packed up and no stall is still open: the end of tonight

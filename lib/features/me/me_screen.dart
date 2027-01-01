@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
 import '../../app/usage.dart';
+import '../../online/online_saver.dart';
 import '../common/fields.dart';
+import '../online/online_card.dart';
 import '../../data/lock_repo.dart';
 import '../../data/stall_repo.dart';
 
@@ -70,6 +72,16 @@ class MeScreen extends ConsumerWidget {
                 onTap: () => _pickLanguage(context, ref, lang),
               ),
             ),
+            if (ref.watch(canSaveOnlineProvider))
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.cloud_upload_outlined),
+                  title: Text(S.onlineTitle),
+                  subtitle: Text(onlineNote(ref) ?? S.savesByItself),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/me/online'),
+                ),
+              ),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.storefront_outlined),
