@@ -10,8 +10,10 @@ import '../../money/dates.dart';
 import '../../money/sen.dart';
 import '../../money/stall.dart';
 import '../../money/tng_fee.dart';
+import '../../online/online_saver.dart';
 import '../common/bottom_action.dart';
 import '../common/fields.dart';
+import '../online/online_card.dart';
 import 'my_qr_screen.dart';
 import 'night_lines.dart';
 import 'pack_up_screen.dart';
@@ -70,6 +72,14 @@ class _SetupIntro extends ConsumerWidget {
             ),
             child: Text(S.trySample),
           ),
+          // A new phone or a cleared browser: get the records back.
+          if (ref.watch(canSaveOnlineProvider) &&
+              ref.watch(onlineAccountProvider).value == null)
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => context.push('/stall/online'),
+              child: Text(S.haveAccount),
+            ),
         ],
       ],
     );
@@ -114,6 +124,7 @@ class _Tonight extends ConsumerWidget {
     final unsaved = device == null
         ? 0
         : book.nightsSinceBackup(device.lastBackupAt);
+    final online = onlineNote(ref);
     final tng = book.tngMonth(tonight.year, tonight.month);
     final notes = [
       if (book.snap.hasSample) const _SampleBanner(),
@@ -129,7 +140,9 @@ class _Tonight extends ConsumerWidget {
             onTap: () => context.push('/stall/qr'),
           ),
         ),
-      if (unsaved >= backupReminderNights)
+      // Practice numbers are not worth an account.
+      if (online != null && !book.snap.hasSample) OnlineCard(note: online),
+      if (unsaved >= backupReminderNights && !ref.watch(canSaveOnlineProvider))
         Card(
           margin: const EdgeInsets.only(bottom: 8),
           clipBehavior: Clip.antiAlias,

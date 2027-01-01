@@ -16,6 +16,7 @@ import '../features/money/all_tx_screen.dart';
 import '../features/money/money_screen.dart';
 import '../features/money/numbers_screen.dart';
 import '../features/money/upload_screen.dart';
+import '../features/online/online_screen.dart';
 import '../features/split/bill_editor_screen.dart';
 import '../features/split/bill_screen.dart';
 import '../features/split/quick_split_screen.dart';
@@ -30,6 +31,7 @@ import '../features/stall/setup_screen.dart';
 import '../features/stall/stall_screen.dart';
 import '../features/stall/start_screen.dart';
 import '../features/stall/tng_screen.dart';
+import '../online/online_saver.dart';
 import 'strings.dart';
 import 'usage.dart';
 
@@ -112,6 +114,7 @@ GoRouter buildRouter() => GoRouter(
                   path: 'backup',
                   builder: (context, state) => const BackupScreen(),
                 ),
+                _onlineRoute,
                 _myQrRoute,
                 _nightRoute,
               ],
@@ -175,6 +178,7 @@ GoRouter buildRouter() => GoRouter(
                   path: 'data',
                   builder: (context, state) => const YourDataScreen(),
                 ),
+                _onlineRoute,
                 _myQrRoute,
               ],
             ),
@@ -183,6 +187,16 @@ GoRouter buildRouter() => GoRouter(
       ],
     ),
   ],
+);
+
+final _onlineRoute = GoRoute(
+  path: 'online',
+  // The Android app saves on the phone only.
+  redirect: (context, state) =>
+      ProviderScope.containerOf(context).read(canSaveOnlineProvider)
+      ? null
+      : '/me',
+  builder: (context, state) => const OnlineScreen(),
 );
 
 final _myQrRoute = GoRoute(

@@ -1,0 +1,68 @@
+# The web version: tests the server and builds the page on every pull request.
+# On main it also puts it online, once the two Cloudflare secrets are set
+# (docs/web.md).
+name: Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  # Never stop in the middle of going online.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npm test
+
+  web:
+    needs: server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GO_ONLINE: ${{ github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      - name: Get Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" | tar xJ -C ~
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: tool/build_web.sh
+      - run: npm ci
+        working-directory: server
+      - name: Check it fits together
+        run: npx wrangler deploy --dry-run
+        working-directory: server
+      - name: Put it online
+        if: env.GO_ONLINE == 'true'
+        run: ./deploy.sh
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

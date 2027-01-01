@@ -1725,4 +1725,179 @@ class WordsMs implements WordsEn {
   @override
   String get tngNotes =>
       'Ini anggaran daripada nombor yang anda taip. TNG membundarkan fi bagi setiap bayaran, jadi nombornya boleh berbeza beberapa sen. Fi ini tidak ditolak daripada untung dalam aplikasi ini. Duit yang dibayar ke QR bank tidak dikira di sini.';
+
+  // Saving online (web version)
+  @override
+  String get onlineTitle => 'Simpan dalam talian';
+  @override
+  String get savesByItself =>
+      'Setiap perubahan disimpan dalam talian secara automatik';
+  @override
+  String get onlineWhy =>
+      'Rekod anda hanya ada dalam pelayar ini. Jika ia dikosongkan, rekod hilang. Dengan akaun, setiap perubahan turut disimpan dalam talian secara automatik, dan anda boleh buka rekod di telefon atau komputer lain.';
+  @override
+  String get onlineCard =>
+      'Rekod anda hanya ada dalam pelayar ini. Tekan untuk simpan dalam talian.';
+  @override
+  String get onlineChooseCard =>
+      'Rekod di sini berbeza daripada salinan dalam talian. Tekan untuk pilih.';
+  @override
+  String get onlineSignInCard =>
+      'Perubahan baharu tidak disimpan dalam talian. Tekan untuk log masuk semula.';
+  @override
+  String get makeAccount => 'Buat akaun';
+  @override
+  String get haveAccount => 'Saya sudah ada akaun';
+  @override
+  String get signIn => 'Log masuk';
+  @override
+  String get accountName => 'Nama akaun';
+  @override
+  String get accountNameHelp =>
+      'Nombor telefon anda, atau apa-apa nama yang mudah diingat';
+  @override
+  String get accountNameShort => 'Sekurang-kurangnya 3 huruf atau nombor';
+  @override
+  String get newPassword => 'Kata laluan baharu';
+  @override
+  String get passwordShort => 'Sekurang-kurangnya 8 huruf atau nombor';
+  @override
+  String get showPassword => 'Tunjuk kata laluan';
+  @override
+  String get forgotPassword => 'Lupa kata laluan?';
+  @override
+  String get recoveryCode => 'Kod pemulihan';
+  @override
+  String get recoveryCodeHelp => '16 huruf dan nombor yang anda catat';
+  @override
+  String get setNewPassword => 'Tetapkan kata laluan baharu';
+  @override
+  String get writeCodeDown => 'Catat kod ini';
+  @override
+  String get writeCodeWhy =>
+      'Ini satu-satunya cara untuk masuk semula jika anda lupa kata laluan. Ia ditunjukkan sekali sahaja, dan tiada sesiapa boleh mencarinya untuk anda.';
+  @override
+  String get copyCode => 'Salin kod';
+  @override
+  String get codeCopied => 'Kod disalin.';
+  @override
+  String get codeWritten => 'Saya sudah catat';
+  @override
+  String signedInAs(String name) => 'Log masuk sebagai $name';
+  @override
+  String get savedOnline => 'Disimpan dalam talian';
+  @override
+  String savedOnlineAt(String when) => 'Perubahan terakhir disimpan: $when';
+  @override
+  String get savingOnline => 'Sedang menyimpan…';
+  @override
+  String get notSavedYet => 'Belum disimpan dalam talian';
+  @override
+  String get noInternet =>
+      'Tiada internet sekarang. Rekod anda selamat dalam pelayar ini dan akan disimpan apabila ada sambungan.';
+  @override
+  String get tryAgain => 'Cuba semula';
+  @override
+  String get noConnection =>
+      'Tidak dapat menghubungi pelayan. Semak internet anda dan cuba semula.';
+  @override
+  String get wrongSignIn => 'Nama akaun atau kata laluan salah.';
+  @override
+  String get wrongCode => 'Nama akaun atau kod pemulihan salah.';
+  @override
+  String get nameTaken =>
+      'Nama itu sudah digunakan. Pilih nama lain, atau log masuk jika ia milik anda.';
+  @override
+  String get tooManySignIns =>
+      'Terlalu banyak percubaan. Tunggu 15 minit, kemudian cuba semula.';
+  @override
+  String get signedOutOnline =>
+      'Anda telah dilog keluar. Log masuk semula untuk terus menyimpan dalam talian.';
+  @override
+  String get onlineTooBig =>
+      'Rekod terlalu banyak untuk disimpan dalam talian. Buat fail sandaran.';
+  @override
+  String get onlineTooNew =>
+      'Salinan dalam talian dibuat oleh versi lebih baharu. Tutup halaman ini dan buka semula.';
+  @override
+  String get onlineDamaged =>
+      'Salinan dalam talian tidak dapat dibaca. Tiada apa-apa di sini yang berubah.';
+  @override
+  String get onlineChanged =>
+      'Rekod anda berubah ketika ini sedang berjalan. Cuba semula.';
+  @override
+  String get chooseTitle => 'Rekod mana yang anda mahu guna?';
+  @override
+  String get chooseWhy =>
+      'Rekod diubah di dua tempat. Yang tidak dipilih disimpan selama 30 hari dalam simpanan lama.';
+  @override
+  String get copyHere => 'Dalam pelayar ini';
+  @override
+  String get copyOnline => 'Salinan dalam talian';
+  @override
+  String copyHas(int nights, int txs, int bills) =>
+      '$nights malam berniaga, $txs transaksi, $bills bil';
+  @override
+  String get copyEmpty => 'Tiada rekod: sudah dipadam';
+  @override
+  String copyFrom(String when) => 'Disimpan $when';
+  @override
+  String get useThis => 'Guna yang ini';
+  @override
+  String get olderSaves => 'Simpanan lama';
+  @override
+  String get noOlderSaves => 'Belum ada simpanan lama.';
+  @override
+  String goBackAsk(String when, String what) =>
+      'Kembali kepada simpanan $when? Ia ada $what. Rekod sekarang disimpan dalam simpanan lama.';
+  @override
+  String get goBack => 'Kembali kepadanya';
+  @override
+  String get wentBack => 'Siap. Anda kembali kepada simpanan itu.';
+  @override
+  String get signOut => 'Log keluar';
+  @override
+  String get signOutAsk =>
+      'Rekod anda disimpan dalam talian dahulu, kemudian dibuang daripada pelayar ini. Log masuk semula untuk melihatnya.';
+  @override
+  String get signOutNotSaved =>
+      'Belum dilog keluar kerana rekod terbaharu belum disimpan dalam talian. Sambung ke internet dan cuba semula.';
+  @override
+  String get notMyAccount => 'Guna akaun lain';
+  @override
+  String notMyAccountAsk(String name) =>
+      'Ini membuang rekod $name daripada pelayar ini. Perubahan yang belum disimpan dalam talian akan hilang.';
+  @override
+  String get removeHere => 'Buang daripada pelayar ini';
+  @override
+  String get deleteAccount => 'Padam akaun dalam talian';
+  @override
+  String get deleteAccountWhy =>
+      'Memadam akaun dan semua salinan rekod anda dalam talian. Rekod dalam pelayar ini kekal.';
+  @override
+  String get deleteAccountAsk =>
+      'Padam akaun dalam talian anda? Ini tidak boleh dibatalkan.';
+  @override
+  String get accountDeleted => 'Akaun dalam talian dipadam.';
+  @override
+  String get photoOnlyInApp =>
+      'Buat masa ini, gambar hanya boleh dibaca dalam aplikasi Android. Di sini, taip sendiri.';
+  @override
+  String get backupWhyWeb =>
+      'Fail sandaran menyimpan semua rekod: malam berniaga, bayaran QR, duit dan kongsi bil. Simpan satu di luar pelayar ini, walaupun anda simpan dalam talian.';
+  @override
+  String get deleteAllWhyWeb =>
+      'Memadam setiap malam berniaga, bayaran QR, transaksi, kongsi bil dan butiran gerai daripada pelayar ini. Jika anda sudah log masuk, semua salinan dalam talian turut dipadam. Buat fail sandaran dahulu jika anda mungkin perlukannya.';
+  @override
+  String get deleteAllAskWeb =>
+      'Padam semua rekod di sini dan dalam talian? Ini tidak boleh dibatalkan.';
+  @override
+  List<String> get dataFactsWeb => const [
+    // Keep in step with docs/privacy-policy.md.
+    'Rekod anda disimpan dalam pelayar ini. Tiada apa-apa disimpan dalam talian kecuali anda buat akaun.',
+    'Dengan akaun, satu salinan rekod disimpan dalam pelayan kami di Cloudflare. Hanya orang yang log masuk ke akaun anda boleh membukanya dalam aplikasi.',
+    'Kami tidak menjual atau berkongsi rekod anda.',
+    'Penyata dibaca dalam pelayar ini dan tidak dihantar ke mana-mana.',
+    'Mengosongkan pelayar memadam rekod di dalamnya. Salinan dalam talian kekal sehingga anda memadamnya.',
+  ];
 }

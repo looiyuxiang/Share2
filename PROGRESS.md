@@ -36,6 +36,14 @@ Kept up to date while building. Newest first. Plan: `PLAN.md`. Review: `REVIEW.m
 
 ## Done
 
+### Web version with online saving (2 Jan)
+
+- The app also builds as a webpage. Me → Save online: make an account, and every change is saved online by itself. Works without internet and saves later.
+- If two devices changed, you pick which to keep; the other stays under Older saves for 30 days.
+- The Android app is as before: no account, no internet permission.
+- Database version 14 (the account of a browser). Drift updated to 2.36.0: the older one froze in a browser when uploading a statement.
+- Not online yet: needs your free Cloudflare account. Steps and limits in docs/web.md.
+
 ### TNG fee counter (27 Dec)
 
 - **From 1 January 2027 TNG takes 0.5%** of the money a TNG merchant QR collects. RM4,000.00 or less in a month: all of it is paid back by the 20th of the next month. Above that, the fee is on the whole month ([Malay Mail](https://www.malaymail.com/news/tech-gadgets/2026/12/14/will-you-pay-more-to-scan-a-tng-ewallet-qr-code-from-jan-1-2027-no-the-merchant-does/247160)). RM4,100.00 × 0.5% = RM20.50.

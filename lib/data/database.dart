@@ -28,6 +28,7 @@ part 'database.g.dart';
 /// 11: this phone's answer to "may the app count how it is used"
 /// 12: stalls keep what tonight's goods cost, and if the fee came from the box
 /// 13: how much of a night's QR money came through a TNG merchant QR
+/// 14: the account this browser saves online to (web version)
 @DriftDatabase(
   tables: [
     Profiles,
@@ -42,15 +43,26 @@ part 'database.g.dart';
     Transactions,
     DeviceSettings,
     QrPictures,
+    OnlineAccounts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  AppDatabase.onPhone() : super(driftDatabase(name: 'share2_money'));
+  AppDatabase.onPhone()
+    : super(
+        driftDatabase(
+          name: 'share2_money',
+          // Both files are put in web/ by tool/build_web.sh.
+          web: DriftWebOptions(
+            sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+            driftWorker: Uri.parse('drift_worker.js'),
+          ),
+        ),
+      );
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -123,6 +135,9 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 2 && from < 13) {
         await m.addColumn(stallNights, stallNights.tngPart);
         await m.addColumn(stallNights, stallNights.tngSen);
+      }
+      if (from < 14) {
+        await m.createTable(onlineAccounts);
       }
     },
     beforeOpen: (details) async {

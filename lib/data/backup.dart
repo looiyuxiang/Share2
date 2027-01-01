@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 
 import 'database.dart';
@@ -13,7 +14,7 @@ const backupApp = 'share2_money';
 const backupFormat = 1;
 
 /// Tables that stay with the phone.
-const _notBackedUp = {'device_settings'};
+const notBackedUp = {'device_settings', 'online_accounts'};
 
 /// Why a file can't be restored. Nothing on the phone is changed.
 enum BackupProblem {
@@ -51,7 +52,7 @@ class BackupInfo {
 }
 
 Iterable<TableInfo<Table, dynamic>> _tables(AppDatabase db) =>
-    db.allTables.where((t) => !_notBackedUp.contains(t.actualTableName));
+    db.allTables.where((t) => !notBackedUp.contains(t.actualTableName));
 
 Future<String> makeBackup(AppDatabase db, DateTime now) async {
   final tables = <String, List<Map<String, Object?>>>{};
@@ -69,6 +70,38 @@ Future<String> makeBackup(AppDatabase db, DateTime now) async {
     'tables': tables,
   });
 }
+
+/// A fingerprint of every record in [backup]: the same records always give
+/// the same one, whenever the backup was made. A column still at its default
+/// is left out, so a newer app version adding a column changes nothing.
+String recordsHash(AppDatabase db, String backup) {
+  final b = _parse(db, backup);
+  final tables = <String, Object?>{};
+  for (final t in _tables(db)) {
+    final rows = b.tables[t.actualTableName] ?? const [];
+    if (rows.isEmpty) continue;
+    final defaults = {
+      for (final c in t.$columns) c.name: _sqlDefault(c.defaultValue),
+    };
+    tables[t.actualTableName] = [
+      for (final r in rows)
+        {
+          for (final c in t.$columns)
+            if (r.containsKey(c.name) && r[c.name] != defaults[c.name])
+              c.name: r[c.name],
+        },
+    ];
+  }
+  if (tables.isEmpty) return '';
+  return sha256.convert(utf8.encode(jsonEncode(tables))).toString();
+}
+
+/// The default as the database stores it; null when there is none.
+Object? _sqlDefault(Expression<Object>? e) => switch (e) {
+  Constant<Object>(value: final bool v) => v ? 1 : 0,
+  Constant<Object>(:final value) => value,
+  _ => null,
+};
 
 /// Deletes every record (Me → Your data). This phone's settings, such as
 /// the app lock, stay.

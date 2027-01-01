@@ -1,10 +1,12 @@
 # Share2 Money: Privacy Policy
 
-_Last updated: 23 December 2026_
+_Last updated: 2 January 2027_
 
 Share2 Money helps pasar malam sellers track their stall, their own money and split bills. This policy says what the app does with your information.
 
-## The short version
+There are two versions: the Android app, and the web version you open from a link. Everything below is about the Android app, except the part called "The web version".
+
+## The short version (Android app)
 
 - Your records are kept on your phone. We never receive them. The app has no account, no sign-in and no server that holds your records.
 - We do not sell or share your information, and the app shows no ads.
@@ -21,6 +23,17 @@ Share2 Money helps pasar malam sellers track their stall, their own money and sp
 - If you turn on the app lock: a scrambled form (hash) of your PIN, never the PIN itself.
 
 All of this is kept in the app's own storage on your phone. We cannot see it.
+
+## The web version
+
+- Your records are kept in your browser. If you don't make an account, we never receive them.
+- If you make an account, every change is also saved on our server, so you can open your records on another device. We then hold: your account name, a scrambled form of your password and recovery code (never the password itself), and a copy of your records, which is everything in the list above except the app lock PIN and settings like language and theme. To stop password guessing, we also keep a scrambled form of your internet address for a short time.
+- The server and database are run for us by Cloudflare. Records travel encrypted. In the app, only someone signed in to your account can open them. We, who run the service, are technically able to read the database; we do so only if it is needed to fix a fault or the law requires it.
+- We keep the newest copy and some older ones: up to 7 days of daily copies, and up to 30 days for a copy you replaced when choosing between two. Older ones are removed the next time you save.
+- Deleting: "Delete all records" (Me → Your data) deletes the records in the browser and every online copy. "Delete online account" (Me → Save online) deletes the account and every online copy. Cloudflare's own safety copies of the database can keep deleted data for up to 7 more days.
+- Statements are read in your browser and are not sent to us. The web version does not read photos.
+- If you choose Chinese, your browser may fetch the letters from Google Fonts. Google then sees your internet address, not your records.
+- Friends' names in a split bill are part of your records, so they are in the online copy too.
 
 ## Files you choose
 
@@ -55,7 +68,7 @@ Names you type into a split bill stay on your phone. When you send a WhatsApp me
 - Clear sample data: "Clear sample" in the app.
 - Clear everything: Me → Your data → Delete all records, or uninstall the app, or clear its storage in your phone's Settings. Backup files you saved elsewhere stay until you delete them.
 
-Because we hold none of your records, we cannot delete or return them for you.
+With the Android app we hold none of your records, so we cannot delete or return them for you. For the web version, see above.
 
 ## Children
 
